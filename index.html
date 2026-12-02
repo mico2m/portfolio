@@ -155,7 +155,7 @@ nav a:hover{background:rgba(255,255,255,.14)}
 .tool img{width:100%; height:100%; object-fit:cover}
 .empty{text-align:center; color:var(--muted); padding:60px 0}
 
-footer{text-align:center; color:var(--muted); font-size:13px; padding:20px 0 40px}
+.endpad{height:70px}
 .toast{position:fixed; left:50%; bottom:24px; z-index:120; transform:translate(-50%,14px); padding:10px 18px; border-radius:999px;
   color:#fff; font-size:13.5px; background:rgba(8,10,20,.9); border:1px solid rgba(255,255,255,.25);
   -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); box-shadow:0 14px 44px rgba(0,0,0,.35);
@@ -402,7 +402,7 @@ body.edit .fab{display:block}
 .back:hover{transform:translateX(-3px); background:rgba(255,255,255,.16)}
 
 /* ---------- Botón de sonido ---------- */
-.snd{position:fixed; right:14px; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:30; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; padding:0; cursor:pointer; color:var(--text); font-size:17px; line-height:1; opacity:.75; transition:opacity .25s,transform .25s var(--ease)}
+.snd{position:fixed; right:14px; top:calc(14px + env(safe-area-inset-top)); z-index:30; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; padding:0; cursor:pointer; color:var(--text); font-size:17px; line-height:1; opacity:.75; transition:opacity .25s,transform .25s var(--ease)}
 .snd:hover{opacity:1; transform:scale(1.08)}
 .snd.off{opacity:.45}
 
@@ -498,7 +498,7 @@ body.edit .fab{display:block}
   <section class="sec" id="quotes" hidden><h2 class="kick"></h2><div class="cards" id="quotesRow"></div></section>
   <section class="sec contact" id="contact" hidden><div class="crow" id="contactRow"><div class="socials" id="socials"></div></div></section>
 </main>
-<footer id="footer"></footer>
+<div class="endpad" aria-hidden="true"></div>
 
 <!-- Modal del proyecto -->
 <div class="overlay" id="overlay" aria-hidden="true">
@@ -673,7 +673,6 @@ const initials = CONFIG.name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w
 const showInitials = () => $("#avatar").replaceChildren(h("div", { class: "avatar-in" }, initials));
 if (CONFIG.photo) $("#avatar").append(h("div", { class: "avatar-in" }, h("img", { src: CONFIG.photo, alt: CONFIG.name, onerror: showInitials })));
 else showInitials();
-$("#footer").textContent = `© ${new Date().getFullYear()} ${CONFIG.name}`;
 if (!CONFIG.links.length) $("nav").remove(); // sin enlaces en el menú, no se muestra la barra de arriba
 CONFIG.links.forEach(l => $("#links").append(h("a", { href: l.url, target: /^https?:/.test(l.url) ? "_blank" : null, rel: "noopener" }, l.label)));
 
