@@ -23,6 +23,16 @@ window.PORTFOLIO = {
     ],
     "alsoTitle": "También hago esto",
     "tagline": "Adaptado de cualquier tipo de contenido.",
+    "does": [
+      {
+        "label": "Edición de video",
+        "url": "/"
+      },
+      {
+        "label": "Animación 3D",
+        "url": "/3d"
+      }
+    ],
     "aboutFacts": [],
     "services": [],
     "quotes": [],
@@ -316,6 +326,7 @@ window.PORTFOLIO = {
         "blender"
       ],
       "description": "",
+      "featured": true,
       "coverW": 800,
       "coverSmall": "covers/en-la-boca-del-lobo-presentacion-e0a7246d-s.webp",
       "coverSmallW": 400,
