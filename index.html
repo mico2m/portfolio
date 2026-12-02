@@ -360,6 +360,8 @@ body.edit .fab{display:block}
 @keyframes bubFloat{from{translate:0 -4px}to{translate:0 5px}}
 @media (max-width:520px){.bub.on{padding:11px 22px; font-size:15.5px} .bub.off{padding:8px 15px; font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){.bub{transition:none !important}}
+.solo .bubbles,.solo .back{display:none}
+.solo-title{font-size:13px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); text-align:center; margin:30px 0 34px}
 [hidden]{display:none !important} /* que ningún display de las reglas de arriba muestre algo marcado como oculto (ej. la etiqueta de disponibilidad vacía) */
 .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 .avail{display:inline-flex; align-items:center; gap:9px; margin-top:18px; font-size:13px; color:var(--text); padding:7px 16px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18)}
@@ -1252,6 +1254,16 @@ else addEventListener("resize", layoutSoon);
   });
 }
 
+/* enlace para clientes: ?tab=Reels abre esa pestaña sola (sin las demás pestañas ni burbujas). Sirve también ?tab=Todos y ?tab=<Más relevantes> */
+{
+  const t = (new URLSearchParams(location.search).get("tab") || "").trim();
+  const norm = x => String(x).trim().toLowerCase();
+  const hit = t && [FEAT, "Todos", ...allCats].find(x => norm(x) === norm(t) && (x !== FEAT || hasFeat));
+  if (hit) {
+    active = hit; document.body.classList.add("solo");
+    const hd = $("#filters"); hd.hidden = true; hd.after(h("h2", { class: "kick solo-title" }, hit === FEAT ? "★ " + hit : hit));
+  }
+}
 renderFilters(); renderGrid();
 
 /* ---------- Cantidad de proyectos: cuenta desde 0 hasta el total de esta sección ---------- */
