@@ -366,10 +366,10 @@ body.edit .fab{display:block}
 .avail i{width:8px; height:8px; border-radius:50%; background:#5df0a0; box-shadow:0 0 0 0 rgba(93,240,160,.6); animation:pulse 2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(93,240,160,0)} 100%{box-shadow:0 0 0 0 rgba(93,240,160,0)}}
 .cta{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:24px}
-.cta a,.crow a{display:inline-flex; align-items:center; gap:8px; padding:13px 26px; border-radius:999px; font-size:15px; font-weight:600; color:#fff; text-decoration:none; transition:transform .3s var(--ease), box-shadow .3s}
-.cta a.main,.crow a.main{background:linear-gradient(135deg,#8b6bff,#ff6fa5); box-shadow:0 10px 30px -10px rgba(160,110,255,.8)}
-.cta a.ghost,.crow a.ghost{background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); font-weight:500}
-.cta a:hover,.crow a:hover{transform:translateY(-3px)}
+.cta a,.crow>a{display:inline-flex; align-items:center; gap:8px; padding:13px 26px; border-radius:999px; font-size:15px; font-weight:600; color:#fff; text-decoration:none; transition:transform .3s var(--ease), box-shadow .3s}
+.cta a.main,.crow>a.main{background:linear-gradient(135deg,#8b6bff,#ff6fa5); box-shadow:0 10px 30px -10px rgba(160,110,255,.8)}
+.cta a.ghost,.crow>a.ghost{background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); font-weight:500}
+.cta a:hover,.crow>a:hover{transform:translateY(-3px)}
 .sec{max-width:980px; margin:72px auto 0}
 .sec .kick{font-size:12px; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); margin:0 0 18px; text-align:center}
 .about{padding:28px 30px; border-radius:28px; display:grid; grid-template-columns:1.6fr 1fr; gap:28px; align-items:start}
@@ -385,9 +385,8 @@ body.edit .fab{display:block}
 .card2 q{display:block; quotes:none; font-size:16px; line-height:1.55}
 .card2 small{display:block; margin-top:14px; color:var(--muted); font-size:13px}
 .card2 small strong{color:var(--text); font-weight:600}
-.contact{padding:44px 24px; border-radius:32px; text-align:center}
-.contact h2{margin:0 0 10px; font-size:clamp(26px,4vw,38px); letter-spacing:-.03em}
-.contact p{margin:0 auto 24px; max-width:520px; color:var(--muted); line-height:1.55}
+.contact{margin:64px auto 0; text-align:center}
+.contact .socials{margin-top:0}
 .crow{display:flex; flex-wrap:wrap; gap:12px; justify-content:center}
 @media (max-width:760px){.about{grid-template-columns:1fr; padding:22px}}
 .also{margin:64px auto 8px; text-align:center}
@@ -499,7 +498,7 @@ body.edit .fab{display:block}
   <section class="sec" id="services" hidden><h2 class="kick"></h2><div class="cards" id="servicesRow"></div></section>
   <section class="sec" id="quotes" hidden><h2 class="kick"></h2><div class="cards" id="quotesRow"></div></section>
   <section class="also rise" style="--d:.2s" id="also" hidden><div class="kick" id="alsoTitle"></div><div class="row" id="alsoRow"></div></section>
-  <section class="sec contact glass" id="contact" hidden><h2 id="contactTitle"></h2><p id="contactText"></p><div class="crow" id="contactRow"></div></section>
+  <section class="sec contact" id="contact" hidden><div class="crow" id="contactRow"></div></section>
 </main>
 <footer id="footer"></footer>
 
@@ -1328,10 +1327,10 @@ renderFilters(); renderGrid();
   const qs = clean(CONFIG.quotes).filter(x => x.text);
   if (sec("quotes", CONFIG.quotesTitle || "Qué dicen", qs.length)) qs.forEach(x => $("#quotesRow").append(h("div", { class: "card2 glass" }, h("q", {}, "“" + x.text.trim() + "”"), (x.author || x.role) ? h("small", {}, h("strong", {}, x.author || ""), x.author && x.role ? " · " : "", x.role || "") : null)));
   const cv = (CONFIG.cvUrl || "").trim();
-  if (ctaUrl || cv) {
-    $("#contactTitle").textContent = (CONFIG.contactTitle || "").trim() || "¿Trabajamos juntos?";
-    const ct = (CONFIG.contactText || "").trim(); if (ct) $("#contactText").textContent = ct; else $("#contactText").remove();
-    if (ctaUrl) $("#contactRow").append(h("a", { class: "main", href: ctaUrl, target: /^https?:/.test(ctaUrl) ? "_blank" : null, rel: "noopener" }, ctaLabel));
+  // al final de la página se repite la misma pastilla «Contactame | redes» del principio
+  const sc = $("#socials");
+  if (sc || cv) {
+    if (sc) { const c = sc.cloneNode(true); c.removeAttribute("id"); c.classList.remove("rise"); c.style.removeProperty("--d"); $("#contactRow").append(c); }
     if (cv) $("#contactRow").append(h("a", { class: "ghost", href: cv, target: "_blank", rel: "noopener" }, (CONFIG.cvLabel || "").trim() || "Ver mi CV"));
     $("#contact").hidden = false;
   }
