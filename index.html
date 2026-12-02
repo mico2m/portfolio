@@ -28,11 +28,12 @@ body.locked{overflow:hidden}
 
 /* ---------- Fondo con manchas de color (lo que hace brillar el vidrio) ---------- */
 .bg{position:fixed; inset:0; z-index:-1; overflow:hidden}
-.bg i{position:absolute; border-radius:50%; filter:blur(90px); opacity:.65; animation:float 22s ease-in-out infinite alternate; will-change:transform,translate}
-.bg i:nth-child(1){width:46vw;height:46vw;left:-10vw;top:-12vw;background:#6d4aff}
-.bg i:nth-child(2){width:40vw;height:40vw;right:-8vw;top:10vh;background:#ff4f9a;animation-delay:-6s}
-.bg i:nth-child(3){width:50vw;height:50vw;left:25vw;bottom:-25vw;background:#18c6ff;animation-delay:-12s}
-.bg i:nth-child(4){width:30vw;height:30vw;right:15vw;bottom:5vh;background:#ffb347;opacity:.4;animation-delay:-3s}
+/* manchas hechas con degradados radiales (sin filter:blur): el desenfoque de 90px animado detrás del vidrio obligaba a recalcular el backdrop-filter de cada tarjeta y dejaba cuadrados/parpadeos en algunas placas de video */
+.bg i{position:absolute; border-radius:50%; opacity:.8; background:radial-gradient(closest-side,var(--c) 0%,transparent 100%); animation:float 22s ease-in-out infinite alternate; will-change:transform}
+.bg i:nth-child(1){width:66vw;height:66vw;left:-20vw;top:-22vw;--c:#6d4aff}
+.bg i:nth-child(2){width:58vw;height:58vw;right:-17vw;top:0;--c:#ff4f9a;animation-delay:-6s}
+.bg i:nth-child(3){width:70vw;height:70vw;left:15vw;bottom:-35vw;--c:#18c6ff;animation-delay:-12s}
+.bg i:nth-child(4){width:44vw;height:44vw;right:8vw;bottom:-5vh;--c:#ffb347;opacity:.45;animation-delay:-3s}
 @keyframes float{to{transform:translate(6vw,5vh) scale(1.15)}}
 
 /* ---------- Liquid glass ---------- */
@@ -343,6 +344,7 @@ body.edit .fab{display:block}
 .fsubs .chip{opacity:0; transform:translateY(-10px) scale(.94); transition:opacity .35s var(--ease), transform .45s var(--ease), background .25s, border-color .25s, box-shadow .25s}
 .fsubs.open .chip{opacity:1; transform:none; transition-delay:calc(var(--i) * 55ms + 120ms), calc(var(--i) * 55ms + 120ms), 0s, 0s, 0s}
 @media (prefers-reduced-motion:reduce){.fsubs,.fsubs .chip{transition:none !important}}
+[hidden]{display:none !important} /* que ningún display de las reglas de arriba muestre algo marcado como oculto (ej. la etiqueta de disponibilidad vacía) */
 .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 .avail{display:inline-flex; align-items:center; gap:9px; margin-top:18px; font-size:13px; color:var(--text); padding:7px 16px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18)}
 .avail i{width:8px; height:8px; border-radius:50%; background:#5df0a0; box-shadow:0 0 0 0 rgba(93,240,160,.6); animation:pulse 2s infinite}
@@ -396,7 +398,7 @@ body.edit .fab{display:block}
 .thumb img.fade.now{transition:transform .5s} /* portada que ya estaba en caché: aparece de una, sin fundido (evita el destello al cambiar de filtro) */
 
 /* ---------- Modo liviano (se activa solo en conexiones/equipos muy justos) ---------- */
-.lite .bg i{animation:none; filter:blur(60px)}
+.lite .bg i{animation:none}
 .lite .glass{-webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.08))}
 .lite .card.gold>.glow,.lite .card.gold::before{animation:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
