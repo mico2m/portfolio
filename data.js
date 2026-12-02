@@ -31,6 +31,10 @@ window.PORTFOLIO = {
       {
         "label": "Animación 3D",
         "url": "/3d"
+      },
+      {
+        "label": "Diseño gráfico",
+        "url": "/diseno"
       }
     ],
     "aboutFacts": [],
