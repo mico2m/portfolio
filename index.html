@@ -344,6 +344,20 @@ body.edit .fab{display:block}
 .fsubs .chip{opacity:0; transform:translateY(-10px) scale(.94); transition:opacity .35s var(--ease), transform .45s var(--ease), background .25s, border-color .25s, box-shadow .25s}
 .fsubs.open .chip{opacity:1; transform:none; transition-delay:calc(var(--i) * 55ms + 120ms), calc(var(--i) * 55ms + 120ms), 0s, 0s, 0s}
 @media (prefers-reduced-motion:reduce){.fsubs,.fsubs .chip{transition:none !important}}
+/* al tocar la foto: lo que hago, sale de detrás del avatar */
+.avatar{z-index:2}
+.does{display:grid; grid-template-rows:0fr; margin-top:0; transition:grid-template-rows .7s var(--ease), margin .7s var(--ease)}
+.does.open{grid-template-rows:1fr; margin:-10px 0 22px}
+.does-in{min-height:0; display:flex; flex-wrap:wrap; justify-content:center; gap:10px; padding:0 8px; position:relative; z-index:1}
+.do{display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:999px; font-size:14.5px; font-weight:500; color:var(--text); text-decoration:none;
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.28); box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 10px 26px -12px rgba(0,0,0,.6);
+  opacity:0; visibility:hidden; pointer-events:none; transform:translate(calc(var(--o) * -70px), -110px) scale(.3);
+  transition:opacity .35s var(--ease), transform .75s cubic-bezier(.2,1.1,.3,1), visibility 0s .75s, background .25s}
+.does.open .do{opacity:1; visibility:visible; pointer-events:auto; transform:none; transition-delay:calc(var(--i) * 90ms + 80ms), calc(var(--i) * 90ms + 80ms), 0s, 0s}
+.do:hover{background:rgba(255,255,255,.22)}
+.do[aria-current]{background:rgba(255,255,255,.26); border-color:rgba(255,255,255,.5)}
+.do i{width:7px; height:7px; border-radius:50%; background:linear-gradient(135deg,#8b6bff,#ff6fa5)}
+@media (prefers-reduced-motion:reduce){.does,.do{transition:none !important}}
 [hidden]{display:none !important} /* que ningún display de las reglas de arriba muestre algo marcado como oculto (ej. la etiqueta de disponibilidad vacía) */
 .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 .avail{display:inline-flex; align-items:center; gap:9px; margin-top:18px; font-size:13px; color:var(--text); padding:7px 16px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18)}
@@ -467,6 +481,7 @@ body.edit .fab{display:block}
 <main class="wrap">
   <section class="hero">
     <div class="avatar glass" id="avatar"></div>
+    <div class="does" id="does" aria-hidden="true"><div class="does-in" id="doesIn"></div></div>
     <h1 class="rise" style="--d:.2s" id="heroName"></h1>
     <div class="role rise" style="--d:.32s" id="heroRole"></div>
     <p class="rise" style="--d:.44s" id="heroText"></p>
@@ -1229,7 +1244,7 @@ else addEventListener("resize", layoutSoon);
   av.addEventListener("animationend", e => { if (e.animationName === "boing") av.classList.remove("boing"); });
   document.addEventListener("click", e => {
     const t = e.target; if (!t.closest || t.closest("#snd")) return;
-    if (t.closest(".chip")) sfx("chip");
+    if (t.closest(".chip") || t.closest(".do")) sfx("chip");
     else if (t.closest(".card")) sfx("open");
     else if (t.closest(".close") || t.classList.contains("overlay") || t.classList.contains("folder")) sfx("close");
   }, true);
@@ -1271,6 +1286,24 @@ renderFilters(); renderGrid();
       setTimeout(start, 1000); // respaldo por si la animación no dispara el evento
     }
   }
+}
+
+/* ---------- Al tocar la foto: lo que hago ---------- */
+{
+  const list = (Array.isArray(CONFIG.does) && CONFIG.does.some(x => x && x.label) ? CONFIG.does : [{ label: "Edición de video", url: "/" }, { label: "Animación 3D", url: "/3d" }]).filter(x => x && x.label);
+  const box = $("#doesIn"), wrap = $("#does"), av = $("#avatar");
+  const here = u => { try { const a = new URL(u, location.href).pathname.replace(/\/$/, "") || "/"; return a === (location.pathname.replace(/\/$/, "") || "/"); } catch (e) { return false; } };
+  list.forEach((x, i) => {
+    const cur = x.url && here(x.url);
+    box.append(h("a", { class: "do", href: x.url || "#", style: "--i:" + i + ";--o:" + (i - (list.length - 1) / 2), tabindex: "-1", "aria-current": cur ? "page" : null,
+      onclick: e => { if (!x.url || cur) { e.preventDefault(); close(); const f = $("#filters"); if (f) f.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, h("i"), x.label));
+  });
+  const set = on => { wrap.classList.toggle("open", on); wrap.setAttribute("aria-hidden", on ? "false" : "true"); av.setAttribute("aria-expanded", on ? "true" : "false"); box.querySelectorAll(".do").forEach(a => a.tabIndex = on ? 0 : -1); };
+  const close = () => set(false);
+  av.setAttribute("aria-expanded", "false"); av.setAttribute("aria-controls", "does");
+  av.addEventListener("click", () => set(!wrap.classList.contains("open")));
+  document.addEventListener("click", e => { if (!e.target.closest("#avatar") && !e.target.closest("#does")) close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
 }
 
 /* ---------- Secciones de texto: disponibilidad, contacto, sobre mí, qué hago, opiniones ---------- */
