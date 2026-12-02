@@ -344,23 +344,18 @@ body.edit .fab{display:block}
 .fsubs .chip{opacity:0; transform:translateY(-10px) scale(.94); transition:opacity .35s var(--ease), transform .45s var(--ease), background .25s, border-color .25s, box-shadow .25s}
 .fsubs.open .chip{opacity:1; transform:none; transition-delay:calc(var(--i) * 55ms + 120ms), calc(var(--i) * 55ms + 120ms), 0s, 0s, 0s}
 @media (prefers-reduced-motion:reduce){.fsubs,.fsubs .chip{transition:none !important}}
-/* al tocar la foto: lo que hago, sale hacia los costados desde detrás del avatar */
-.avwrap{position:relative; display:flex; justify-content:center; margin-bottom:26px}
-.avwrap .avatar{margin-bottom:0}
-.avatar{z-index:2}
-.does{position:absolute; inset:0; pointer-events:none; z-index:1}
-.do{position:absolute; top:calc(50% + var(--y, 0) * 46px); margin-top:-19px; display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:999px; font-size:14.5px; font-weight:500; line-height:1.25; color:var(--text); text-decoration:none; white-space:nowrap;
-  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.28); box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 10px 26px -12px rgba(0,0,0,.6);
-  opacity:0; visibility:hidden; pointer-events:none; transform:translateX(calc(var(--d) * -120px)) scale(.3);
-  transition:opacity .35s var(--ease), transform .75s cubic-bezier(.2,1.1,.3,1), visibility 0s .75s, background .25s}
-.do.l{right:100%; margin-right:14px; transform-origin:right center}
-.do.r{left:100%; margin-left:14px; transform-origin:left center}
-.does.open .do{opacity:1; visibility:visible; pointer-events:auto; transform:none; transition-delay:calc(var(--i) * 90ms + 80ms), calc(var(--i) * 90ms + 80ms), 0s, 0s}
-.do:hover{background:rgba(255,255,255,.22)}
-.do[aria-current]{background:rgba(255,255,255,.26); border-color:rgba(255,255,255,.5)}
-.do i{flex:none; width:7px; height:7px; border-radius:50%; background:linear-gradient(135deg,#8b6bff,#ff6fa5)}
-@media (max-width:640px){.do{max-width:calc(50vw - 72px - 22px); white-space:normal; font-size:13px; padding:8px 13px} .do i{display:none}}
-@media (prefers-reduced-motion:reduce){.do{transition:none !important}}
+/* lo que hago: burbujas debajo del nombre. La de la página actual va grande y marcada; las otras flotan más chicas y apagadas */
+.bubbles{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:14px; margin:6px 0 22px; min-height:56px}
+.bub{display:inline-flex; align-items:center; gap:9px; border-radius:999px; text-decoration:none; color:var(--text); white-space:nowrap;
+  transition:opacity .35s var(--ease), transform .45s var(--ease), background .3s, box-shadow .3s}
+.bub i{flex:none; width:8px; height:8px; border-radius:50%; background:linear-gradient(135deg,#8b6bff,#ff6fa5)}
+.bub.on{padding:13px 28px; font-size:17px; font-weight:600; letter-spacing:-.01em; background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,.12)); border:1px solid rgba(255,255,255,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 0 34px rgba(160,120,255,.4), 0 14px 34px -14px rgba(0,0,0,.7)}
+.bub.off{padding:9px 19px; font-size:13.5px; opacity:.5; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.2); animation:bubFloat 5s ease-in-out infinite alternate; animation-delay:calc(var(--i) * -1.7s)}
+.bub.off:hover{opacity:.95; transform:translateY(-3px) scale(1.06); background:rgba(255,255,255,.16)}
+@keyframes bubFloat{from{translate:0 -4px}to{translate:0 5px}}
+@media (max-width:520px){.bub.on{padding:11px 22px; font-size:15.5px} .bub.off{padding:8px 15px; font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.bub{transition:none !important}}
 [hidden]{display:none !important} /* que ningún display de las reglas de arriba muestre algo marcado como oculto (ej. la etiqueta de disponibilidad vacía) */
 .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 .avail{display:inline-flex; align-items:center; gap:9px; margin-top:18px; font-size:13px; color:var(--text); padding:7px 16px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18)}
@@ -483,10 +478,9 @@ body.edit .fab{display:block}
 
 <main class="wrap">
   <section class="hero">
-    <div class="avwrap"><div class="avatar glass" id="avatar"></div>
-    <div class="does" id="does" aria-hidden="true"><div class="does-in" id="doesIn"></div></div></div>
+    <div class="avatar glass" id="avatar"></div>
     <h1 class="rise" style="--d:.2s" id="heroName"></h1>
-    <div class="role rise" style="--d:.32s" id="heroRole"></div>
+    <nav class="bubbles rise" style="--d:.32s" id="bubbles" aria-label="Lo que hago"></nav>
     <p class="rise" style="--d:.44s" id="heroText"></p>
     <div class="avail rise" style="--d:.48s" id="avail" hidden></div>
     <div class="cta rise" style="--d:.52s" id="cta" hidden></div>
@@ -672,7 +666,7 @@ const durOf = v => hasVid(v) ? fmtDur(v.duration) : "";
 /* ---------- Cabecera ---------- */
 document.title = `${CONFIG.name} · ${CONFIG.title}`;
 $("#heroName").textContent = CONFIG.name;
-$("#heroRole").textContent = CONFIG.title;
+if (CONFIG.title) document.title = CONFIG.name + " · " + CONFIG.title;
 $("#heroText").textContent = CONFIG.tagline;
 const initials = CONFIG.name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
 const showInitials = () => $("#avatar").replaceChildren(h("div", { class: "avatar-in" }, initials));
@@ -1247,7 +1241,7 @@ else addEventListener("resize", layoutSoon);
   av.addEventListener("animationend", e => { if (e.animationName === "boing") av.classList.remove("boing"); });
   document.addEventListener("click", e => {
     const t = e.target; if (!t.closest || t.closest("#snd")) return;
-    if (t.closest(".chip") || t.closest(".do")) sfx("chip");
+    if (t.closest(".chip") || t.closest(".bub")) sfx("chip");
     else if (t.closest(".card")) sfx("open");
     else if (t.closest(".close") || t.classList.contains("overlay") || t.classList.contains("folder")) sfx("close");
   }, true);
@@ -1291,23 +1285,18 @@ renderFilters(); renderGrid();
   }
 }
 
-/* ---------- Al tocar la foto: lo que hago ---------- */
+/* ---------- Lo que hago: burbujas bajo el nombre ---------- */
 {
   const list = (Array.isArray(CONFIG.does) && CONFIG.does.some(x => x && x.label) ? CONFIG.does : [{ label: "Edición de video", url: "/" }, { label: "Animación 3D", url: "/3d" }]).filter(x => x && x.label);
-  const box = $("#doesIn"), wrap = $("#does"), av = $("#avatar");
-  const here = u => { try { const a = new URL(u, location.href).pathname.replace(/\/$/, "") || "/"; return a === (location.pathname.replace(/\/$/, "") || "/"); } catch (e) { return false; } };
-  const nL = Math.ceil(list.length / 2);   // la primera mitad sale hacia la izquierda y el resto hacia la derecha
+  const path = () => location.pathname.replace(/\/$/, "") || "/";
+  const here = u => { try { return (new URL(u, location.href).pathname.replace(/\/$/, "") || "/") === path(); } catch (e) { return false; } };
+  const box = $("#bubbles");
   list.forEach((x, i) => {
-    const cur = x.url && here(x.url), left = i < nL, m = left ? nL : list.length - nL, k = left ? i : i - nL;
-    box.append(h("a", { class: "do " + (left ? "l" : "r"), href: x.url || "#", style: "--i:" + i + ";--d:" + (left ? -1 : 1) + ";--y:" + (k - (m - 1) / 2), tabindex: "-1", "aria-current": cur ? "page" : null,
-      onclick: e => { if (!x.url || cur) { e.preventDefault(); close(); const f = $("#filters"); if (f) f.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, h("i"), x.label));
+    const cur = !!x.url && here(x.url);
+    box.append(h("a", { class: "bub " + (cur ? "on" : "off"), href: x.url || "#", style: "--i:" + i, "aria-current": cur ? "page" : null,
+      onclick: e => { if (!x.url || cur) { e.preventDefault(); const f = $("#filters"); if (f) f.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, cur ? h("i") : null, x.label));
   });
-  const set = on => { wrap.classList.toggle("open", on); wrap.setAttribute("aria-hidden", on ? "false" : "true"); av.setAttribute("aria-expanded", on ? "true" : "false"); box.querySelectorAll(".do").forEach(a => a.tabIndex = on ? 0 : -1); };
-  const close = () => set(false);
-  av.setAttribute("aria-expanded", "false"); av.setAttribute("aria-controls", "does");
-  av.addEventListener("click", () => set(!wrap.classList.contains("open")));
-  document.addEventListener("click", e => { if (!e.target.closest("#avatar") && !e.target.closest("#does")) close(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  if (!list.length) box.hidden = true;
 }
 
 /* ---------- Secciones de texto: disponibilidad, contacto, sobre mí, qué hago, opiniones ---------- */
