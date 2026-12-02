@@ -256,7 +256,12 @@ body.edit .fab{display:block}
 .chip.feat.on{background:rgba(255,205,80,.32); border-color:rgba(255,225,130,.95); box-shadow:inset 0 1px 0 rgba(255,245,205,.9),0 0 26px rgba(255,190,50,.45)}
 
 /* ---------- Redes sociales ---------- */
-.socials{display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-top:26px}
+.socials{display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px; margin-top:26px; padding:5px 8px 5px 22px; border-radius:999px;
+  background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05)); border:1px solid var(--stroke); box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 12px 30px -14px rgba(0,0,0,.6)}
+.socials .slabel{font-size:15px; font-weight:600; letter-spacing:-.01em; color:var(--text); white-space:nowrap}
+.socials .sdiv{width:1px; height:22px; margin:0 12px 0 14px; background:rgba(255,255,255,.35)}
+.socials .social{width:42px; height:42px; background:transparent; border-color:transparent; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none}
+.socials .social:hover{background:rgba(255,255,255,.16)}
 .social{width:46px; height:46px; border-radius:50%; display:grid; place-items:center; color:var(--text); text-decoration:none;
   font-size:15px; font-weight:700; transition:transform .35s var(--ease)}
 .social:hover{transform:translateY(-4px) scale(1.1)}
@@ -704,6 +709,7 @@ const SOCIALS = {
   $("#socials").append(a);
 });
 if (!(CONFIG.socials || []).length) $("#socials").remove();
+else $("#socials").prepend(h("span", { class: "slabel" }, (CONFIG.ctaLabel || "").trim() || "Contactame"), h("span", { class: "sdiv", "aria-hidden": "true" }));
 
 /* ---------- Filtros + grilla ---------- */
 /* orden automático: del más nuevo al más viejo (usa la fecha completa si la hay; si solo hay año, cuenta como fin de ese año; sin fecha, al final) */
@@ -1308,9 +1314,8 @@ renderFilters(); renderGrid();
   const sec = (id, title, ok) => { const e = $("#" + id); if (!ok) return null; const k = e.querySelector(".kick"); if (k) k.textContent = title; e.hidden = false; return e; };
   if ((CONFIG.availability || "").trim()) { const a = $("#avail"); a.append(h("i"), CONFIG.availability.trim()); a.hidden = false; }
   const about = (CONFIG.about || "").trim(), facts = clean(CONFIG.aboutFacts).filter(f => f.label && f.value);
-  if (ctaUrl || about) {
+  if (about) {   // arriba ya no hay botón de contacto: «Contactame» va junto a los íconos de redes
     const c = $("#cta");
-    if (ctaUrl) c.append(h("a", { class: "main", href: ctaUrl, target: /^https?:/.test(ctaUrl) ? "_blank" : null, rel: "noopener" }, ctaLabel));
     if (about) c.append(h("a", { class: "ghost", href: "#about", onclick: e => { e.preventDefault(); $("#about").scrollIntoView({ behavior: "smooth", block: "center" }); } }, (CONFIG.aboutTitle || "Sobre mí") + " ↓"));
     c.hidden = false;
   }
