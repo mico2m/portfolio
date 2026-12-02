@@ -112,8 +112,8 @@ nav a:hover{background:rgba(255,255,255,.14)}
 .thumb.h{aspect-ratio:16/9}
 .thumb.v{aspect-ratio:9/16}
 .thumb.s{aspect-ratio:1/1}
-.thumb img{width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s}
-.card:hover .thumb img{transform:scale(1.05)}
+.thumb img{width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s; backface-visibility:hidden; transform:translateZ(0)}
+.card:hover .thumb img{transform:scale(1.05) translateZ(0)}
 .play{position:absolute; inset:0; display:grid; place-items:center}
 .play span{width:56px; height:56px; border-radius:50%; display:grid; place-items:center;
   background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.5);
@@ -223,16 +223,16 @@ body.edit .fab{display:block}
   border-color:rgba(255,213,100,.8);
   background:linear-gradient(135deg,rgba(255,215,120,.24),rgba(255,176,40,.07));
   box-shadow:
-    inset 0 1px 0 rgba(255,240,190,.85),
-    inset 0 0 30px rgba(255,200,70,.38),
-    inset 0 0 80px rgba(255,165,30,.14),
+    inset 0 1px 0 rgba(255,240,190,.7),
+    inset 0 0 22px rgba(255,200,70,.26),
+    inset 0 0 60px rgba(255,165,30,.08),
     0 12px 40px rgba(0,0,0,.35);
-  animation:goldPulse 3.8s ease-in-out infinite alternate;
 }
-@keyframes goldPulse{
-  from{box-shadow:inset 0 1px 0 rgba(255,240,190,.7),inset 0 0 22px rgba(255,200,70,.26),inset 0 0 60px rgba(255,165,30,.08),0 12px 40px rgba(0,0,0,.35)}
-  to{box-shadow:inset 0 1px 0 rgba(255,245,205,.95),inset 0 0 38px rgba(255,205,80,.5),inset 0 0 95px rgba(255,170,30,.2),0 12px 40px rgba(0,0,0,.35)}
-}
+/* el pulso del brillo anima solo la opacidad de una capa (lo resuelve la GPU); antes animaba el box-shadow y repintaba la tarjeta y su portada en cada cuadro, lo que podía hacerlas parpadear */
+.card.gold > .glow{position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:.2;
+  box-shadow:inset 0 1px 0 rgba(255,245,205,.5), inset 0 0 26px rgba(255,205,80,.45), inset 0 0 70px rgba(255,170,30,.2);
+  animation:goldGlow 3.8s ease-in-out infinite alternate}
+@keyframes goldGlow{to{opacity:1}}
 /* destello que cruza la tarjeta: una franja que se desliza y se desvanece (sin saltos al reiniciar) */
 .card.gold::before{
   content:""; position:absolute; top:-10%; bottom:-10%; left:-60%; width:50%; z-index:3; pointer-events:none; opacity:0;
@@ -393,11 +393,12 @@ body.edit .fab{display:block}
 .thumb,.sl{background-size:cover; background-position:center}
 .thumb img.fade{opacity:0; transition:opacity .5s var(--ease),transform .5s}
 .thumb img.fade.ok{opacity:1}
+.thumb img.fade.now{transition:transform .5s} /* portada que ya estaba en caché: aparece de una, sin fundido (evita el destello al cambiar de filtro) */
 
 /* ---------- Modo liviano (se activa solo en conexiones/equipos muy justos) ---------- */
 .lite .bg i{animation:none; filter:blur(60px)}
 .lite .glass{-webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.08))}
-.lite .card.gold,.lite .card.gold::before{animation:none}
+.lite .card.gold>.glow,.lite .card.gold::before{animation:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
 /* ---------- Tarjetas de tamaño fijo + títulos largos ---------- */
 :root{--info-h:142px}
@@ -719,7 +720,8 @@ function coverImg(v, alt, eager) {
     if (SLOW) img.src = v.coverSmall; // mala conexión o ahorro de datos: solo la chica
     else { img.sizes = SIZES[oriKey(v)]; img.srcset = v.coverSmall + " " + v.coverSmallW + "w, " + c + " " + v.coverW + "w"; img.src = c; }
   } else img.src = c;
-  const ok = () => img.classList.add("ok");
+  const t0 = performance.now();
+  const ok = () => { if (performance.now() - t0 < 150) img.classList.add("now"); img.classList.add("ok"); };
   img.addEventListener("load", ok);
   if (img.complete && img.naturalWidth) ok();
   return img;
@@ -856,6 +858,7 @@ function renderCard(v, idx = 99) {
   thumb.append(shareBtn);
 
   const card = h("article", { class: "card glass " + o + (v.featured ? " gold" : ""), tabindex: "0", role: "button", "aria-label": `Ver ${v.title}` },
+    v.featured ? h("span", { class: "glow", "aria-hidden": "true" }) : null,
     thumb,
     h("div", { class: "info" },
       h("h3", {}, h("span", { class: "t" }, v.title)),
