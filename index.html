@@ -469,7 +469,7 @@ body.edit .fab{display:block}
 (function () { try { var c = navigator.connection || {}; if (c.saveData || /2g$/.test(c.effectiveType || "") || (navigator.deviceMemory && navigator.deviceMemory <= 2)) document.documentElement.classList.add("lite"); } catch (e) {} })();
 </script>
 <script id="datasrc">
-(function () { var d = /^\/3d\/?$/.test(location.pathname); if (d) document.write('<base href="/">'); document.write('<script src="' + (d ? "data-3d.js" : "data.js") + '"><\/script>'); })();
+(function () { var m = location.pathname.match(/^\/(3d|diseno)\/?$/), f = { "3d": "data-3d.js", diseno: "data-diseno.js" }; if (m) document.write('<base href="/">'); document.write('<script src="' + (m ? f[m[1]] : "data.js") + '"><\/script>'); })();
 </script>
 </head>
 <body>
@@ -1288,10 +1288,15 @@ renderFilters(); renderGrid();
 
 /* ---------- Lo que hago: burbujas bajo el nombre ---------- */
 {
-  const list = (Array.isArray(CONFIG.does) && CONFIG.does.some(x => x && x.label) ? CONFIG.does : [{ label: "Edición de video", url: "/" }, { label: "Animación 3D", url: "/3d" }]).filter(x => x && x.label);
+  const DEF = [{ label: "Edición de video", url: "/" }, { label: "Animación 3D", url: "/3d" }, { label: "Diseño gráfico", url: "/diseno" }];
+  const old2 = Array.isArray(CONFIG.does) && CONFIG.does.length === 2 && CONFIG.does[0].url === "/" && CONFIG.does[1].url === "/3d";   // la lista de antes (2 páginas) pasa sola a las 3
+  const list = (Array.isArray(CONFIG.does) && CONFIG.does.some(x => x && x.label) && !old2 ? CONFIG.does : DEF).filter(x => x && x.label);
   const path = () => location.pathname.replace(/\/$/, "") || "/";
   const here = u => { try { return (new URL(u, location.href).pathname.replace(/\/$/, "") || "/") === path(); } catch (e) { return false; } };
   const box = $("#bubbles");
+  // la burbuja de la página actual siempre va en el centro; las otras se reparten a sus lados
+  const ai = list.findIndex(x => x.url && here(x.url));
+  if (ai >= 0 && list.length > 2) { const cur = list[ai], rest = list.filter((_, i) => i !== ai); rest.splice(Math.floor(list.length / 2), 0, cur); list.splice(0, list.length, ...rest); }
   list.forEach((x, i) => {
     const cur = !!x.url && here(x.url);
     box.append(h("a", { class: "bub " + (cur ? "on" : "off"), href: x.url || "#", style: "--i:" + i, "aria-current": cur ? "page" : null,
