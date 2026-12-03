@@ -327,7 +327,8 @@ window.PORTFOLIO = {
       "tools": [
         "premiere",
         "aftereffects",
-        "blender"
+        "blender",
+        "gemini"
       ],
       "description": "",
       "featured": true,
