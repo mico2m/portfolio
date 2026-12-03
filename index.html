@@ -508,7 +508,6 @@ body.edit .fab{display:block}
     <nav class="bubbles rise" style="--d:.32s" id="bubbles" aria-label="Lo que hago"></nav>
     <p class="rise" style="--d:.44s" id="heroText"></p>
     <div class="avail rise" style="--d:.48s" id="avail" hidden></div>
-    <div class="cta rise" style="--d:.52s" id="cta" hidden></div>
     <div class="count rise" style="--d:.54s" id="count" hidden><span class="cnum" id="cnum" aria-hidden="true">0</span><span class="clbl" id="clbl">Proyectos</span></div>
   </section>
   <h2 class="sr">Proyectos</h2>
@@ -1412,11 +1411,6 @@ renderFilters(); renderGrid();
   const sec = (id, title, ok) => { const e = $("#" + id); if (!ok) return null; const k = e.querySelector(".kick"); if (k) k.textContent = title; e.hidden = false; return e; };
   if ((CONFIG.availability || "").trim()) { const a = $("#avail"); a.append(h("i"), CONFIG.availability.trim()); a.hidden = false; }
   const about = (CONFIG.about || "").trim(), facts = clean(CONFIG.aboutFacts).filter(f => f.label && f.value);
-  if (about) {   // arriba ya no hay botón de contacto: «Contactame» va junto a los íconos de redes
-    const c = $("#cta");
-    if (about) c.append(h("a", { class: "ghost", href: "#about", onclick: e => { e.preventDefault(); $("#about").scrollIntoView({ behavior: "smooth", block: "center" }); } }, (CONFIG.aboutTitle || "Sobre mí") + " ↓"));
-    c.hidden = false;
-  }
   if (sec("about", CONFIG.aboutTitle || "Sobre mí", about || facts.length)) {
     $("#aboutText").textContent = about;
     facts.forEach(f => $("#aboutFacts").append(h("div", {}, h("dt", {}, f.label), h("dd", {}, f.value))));
