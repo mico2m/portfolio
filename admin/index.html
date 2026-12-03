@@ -120,6 +120,7 @@ textarea{resize:vertical;min-height:84px;line-height:1.5}
 .mini.on{background:rgba(255,255,255,.3);border-color:rgba(255,255,255,.55)}
 .covwrap{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
 .galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:10px}
+.drop{outline:2px dashed rgba(255,255,255,.7);outline-offset:4px;border-radius:12px}
 .gitem{display:grid;gap:5px;align-content:start;min-width:0}
 .gitem .gcapin{width:100%;font-size:12px;padding:6px 8px}
 .gitem.gtxt{grid-column:1/-1}
@@ -1002,10 +1003,19 @@ function videoEditor(v) {
       bs.push(h("button", { type: "button", title: "Mover antes", onclick: () => mv(-1) }, "◀"), h("button", { type: "button", title: "Mover después", onclick: () => mv(1) }, "▶"),
         h("button", { type: "button", title: "Quitar", onclick: () => { v.images.splice(k, 1); setGal(); changed(); } }, "✕"));
       t.append(h("div", { class: "gb" }, ...bs));
-      return h("div", { class: "gitem" }, t, bind(h("input", { type: "text", class: "gcapin", placeholder: "Pie de foto (opcional)" }), im, "caption"));
+      return h("div", { class: "gitem" }, t, im.video ? bind(h("input", { type: "text", class: "gcapin", placeholder: "Link del video", onchange: () => setGal() }), im, "video") : null, bind(h("input", { type: "text", class: "gcapin", placeholder: "Pie de foto (opcional)" }), im, "caption"));
+    };
+    gal.ondragover = e => { e.preventDefault(); gal.classList.add("drop"); };
+    gal.ondragleave = () => gal.classList.remove("drop");
+    gal.ondrop = async e => {
+      e.preventDefault(); gal.classList.remove("drop");
+      const files = [...(e.dataTransfer.files || [])].filter(f => /^image\//.test(f.type)); if (!files.length) return;
+      toast("Procesando " + files.length + (files.length === 1 ? " imagen…" : " imágenes…"));
+      for (const f of files) { try { v.images.push({ id: uid(), src: await compress(f, { max: 1600, q: .8, webp: true }), thumb: "", video: "", caption: "", text: "" }); } catch (er) {} }
+      setGal(); changed();
     };
     gal.replaceChildren(
-      v.images.length ? h("div", { class: "galgrid" }, ...v.images.map(tile)) : h("div", { class: "gempty" }, "Todavía no hay imágenes ni videos en la galería."),
+      v.images.length ? h("div", { class: "galgrid" }, ...v.images.map(tile)) : h("div", { class: "gempty" }, "Todavía no hay contenido. Subí imágenes (o arrastralas acá), agregá un video por link o un texto."),
       h("div", { class: "add", style: "display:flex;gap:8px;flex-wrap:wrap" },
         btn("＋ Subir imágenes", () => pickImages(async files => {
           toast("Procesando " + files.length + (files.length === 1 ? " imagen…" : " imágenes…"));
@@ -1040,7 +1050,7 @@ function videoEditor(v) {
       btn("Subir portada", () => pickImage(d => { v.cover = d; setCov(); setThumb(); changed(); }, { max: v.orientation === "vertical" ? 640 : v.orientation === "cuadrado" ? 600 : 800, q: .78, webp: true })),
       btn("Quitar", () => { v.cover = ""; setCov(); setThumb(); changed(); }, "ghost"),
       h("small", {}, "Si es de YouTube y no subís portada, usa su miniatura.")))),
-    field("Galería del proyecto", gal, "Imágenes (renders, modelados, interiores…) y videos del proyecto. Al abrir el proyecto en el portfolio se ven abajo en un carrusel. Con «★ Portada» elegís cuál es la portada."),
+    field("Contenido del proyecto: imágenes, videos y textos", gal, curPage === "dg" ? "Armá el proyecto como en Adobe Portfolio: sumá imágenes (con pie de foto), videos por link y bloques de texto, y ordenalos con las flechas. Se muestran uno debajo del otro, en este orden. Podés arrastrar imágenes acá. Con «★ Portada» elegís la portada." : "Imágenes, videos y textos del proyecto. Con «★ Portada» elegís cuál es la portada."),
     h("div", { class: "f" }, h("label", { class: "ck", style: "display:inline-flex" },
       h("input", { type: "checkbox", checked: !!v.featured, onchange: e => { v.featured = e.target.checked; setHead(); changed(); } }),
       "★ Destacar en la sección principal")),
