@@ -1679,7 +1679,7 @@ function applyBlocks() {
   const SPECIAL = { header: ".hero", projects: "#blkProjects", about: "#about", services: "#services", quotes: "#quotes", contact: "#contact" };
   const list = Array.isArray(CONFIG.blocks) ? CONFIG.blocks.filter(b => b && b.type) : [];
   const seen = new Set(list.filter(b => SPECIAL[b.type]).map(b => b.type));
-  Object.keys(SPECIAL).forEach(k => { if (!seen.has(k)) list.push({ type: k }); });
+  Object.keys(SPECIAL).forEach(k => { if (seen.has(k)) return; if (Array.isArray(CONFIG.blocks)) { const x = wrap.querySelector(SPECIAL[k]); if (x) x.style.display = "none"; } else list.push({ type: k }); });   // con una lista guardada, los bloques que faltan se borraron a propósito
   const reveal = [];
   list.forEach(b => {
     let el;
