@@ -494,7 +494,10 @@ body.edit .fab{display:block}
 (function () { try { var c = navigator.connection || {}; if (c.saveData || /2g$/.test(c.effectiveType || "") || (navigator.deviceMemory && navigator.deviceMemory <= 2)) document.documentElement.classList.add("lite"); } catch (e) {} })();
 </script>
 <script id="datasrc">
-(function () { var m = location.pathname.match(/^\/(3d|diseno)\/?$/), f = { "3d": "data-3d.js", diseno: "data-diseno.js" }; if (m) document.write('<base href="/">'); document.write('<script src="' + (m ? f[m[1]] : "data.js") + '"><\/script>'); })();
+/* una sola página con los tres portfolios: se cargan data.js, data-3d.js y data-diseno.js, y las burbujas filtran por sección sin cambiar de página */
+(function () { if (/^\/(3d|diseno|video)\/?$/.test(location.pathname)) document.write('<base href="/">');
+  [["data.js", "main"], ["data-3d.js", "d3"], ["data-diseno.js", "dg"]].forEach(function (s) { document.write('<script>window.PORTFOLIO=null<\/script><script src="' + s[0] + '"><\/script><script>(window.__D=window.__D||{})["' + s[1] + '"]=window.PORTFOLIO<\/script>'); });
+  document.write('<script>window.PORTFOLIO=(window.__D||{}).main<\/script>'); })();
 </script>
 </head>
 <body>
@@ -561,7 +564,18 @@ body.edit .fab{display:block}
    1) DATOS — tu información y tus videos están en el archivo data.js (al lado de este index.html).
       Para cambiar un texto, un año, una categoría o sumar un video, editá data.js; acá no hace falta tocar nada.
    ===================================================================== */
-const P = window.PORTFOLIO || {};
+const D = window.__D || null;   // con el sitio publicado llegan los tres archivos; la vista previa del builder trae uno solo
+const P = (() => {
+  if (!D) return window.PORTFOLIO || {};
+  const clients = [], seen = new Set(), tools = {}, videos = [];
+  ["main", "d3", "dg"].forEach(k => {
+    const s = D[k]; if (!s) return;
+    ((s.config && s.config.clients) || []).forEach(c => { const n = String((c && c.name) || "").trim().toLowerCase(); if (n && !seen.has(n)) { seen.add(n); clients.push(c); } });
+    Object.assign(tools, s.tools || {});
+    (Array.isArray(s.videos) ? s.videos : []).forEach(v => videos.push(Object.assign({}, v, { _sec: k })));
+  });
+  return { config: Object.assign({}, (D.main || {}).config, { clients }), tools, videos };
+})();
 if (!window.PORTFOLIO) { const e = document.getElementById("empty"); if (e) { e.hidden = false; e.textContent = "No se encontró data.js: tiene que estar en la misma carpeta que index.html."; } }
 const CONFIG = Object.assign({ name: "Tu Nombre", title: "", tagline: "", links: [], socials: [], also: [], aboutFacts: [], services: [], quotes: [] }, P.config);
 
@@ -757,11 +771,25 @@ VIDEOS.sort((a, b) => vSort(b) - vSort(a));
 
 /* sección principal: «Más relevantes» (videos con featured: true). «Todos» es opcional */
 const FEAT = CONFIG.featuredLabel || "Más relevantes";
-const hasFeat = VIDEOS.some(v => v.featured);
-const showAll = !!CONFIG.showAll || !hasFeat; // sin destacados, aparece «Todos» para que nunca quede vacío
-let active = hasFeat ? FEAT : "Todos";
-const allCats = [...new Set(VIDEOS.flatMap(cats))];
-const inCat = v => (active === FEAT && hasFeat) ? !!v.featured : active === "Todos" ? true : cats(v).includes(active);
+/* secciones: «Todo» muestra los tres portfolios juntos; las burbujas filtran por sección (video / 3D / diseño) */
+const UNI = !!D;
+const SECKEY = { "/": "main", "/video": "main", "/3d": "d3", "/diseno": "dg" };
+const SECPATH = { all: "/", main: "/video", d3: "/3d", dg: "/diseno" };
+const p0 = location.pathname.replace(/\/$/, "") || "/";
+let secActive = UNI && p0 !== "/" ? (SECKEY[p0] || "all") : "all";
+if (secActive !== "all" && !VIDEOS.some(v => v._sec === secActive)) secActive = "all";
+const inSec = v => secActive === "all" || v._sec === secActive;
+let hasFeat, showAll, allCats, active;
+const recompute = () => { const L = VIDEOS.filter(inSec); hasFeat = L.some(v => v.featured); showAll = !!CONFIG.showAll || !hasFeat; allCats = [...new Set(L.flatMap(cats))]; };
+recompute(); active = hasFeat ? FEAT : "Todos";   // sin destacados, aparece «Todos» para que nunca quede vacío
+const inCat = v => inSec(v) && ((active === FEAT && hasFeat) ? !!v.featured : active === "Todos" ? true : cats(v).includes(active));
+function setSection(k) {
+  if (k === secActive) { if (k === "all") { const f = $("#filters"); if (f) f.scrollIntoView({ behavior: "smooth", block: "start" }); return; } k = "all"; }
+  secActive = k; recompute(); active = hasFeat ? FEAT : "Todos"; fChips = null;
+  try { history.replaceState(history.state, "", SECPATH[k] + location.search + location.hash); } catch (e) {}
+  if (window.__drawBubbles) window.__drawBubbles();
+  renderFilters(); swapGrid();
+}
 
 /* ---------- Clientes: stacks de videos + carpeta con descripción y página de referencia ---------- */
 const clientKey = v => String(v.client || "").trim().toLowerCase();
@@ -891,9 +919,10 @@ function renderFilters() {
       fChips.push({ label, b }); return b;
     };
     const top = h("div", { class: "frow" }), subs = h("div", { class: "fin" });
-    if (hasFeat) top.append(mk(FEAT, VIDEOS.filter(v => v.featured).length, " feat"));
-    if (showAll) top.append(mk("Todos", VIDEOS.length));
-    allCats.forEach((c, i) => subs.append(mk(c, VIDEOS.filter(v => cats(v).includes(c)).length, "", i)));
+    const VS = VIDEOS.filter(inSec);
+    if (hasFeat) top.append(mk(FEAT, VS.filter(v => v.featured).length, " feat"));
+    if (showAll) top.append(mk("Todos", VS.length));
+    allCats.forEach((c, i) => subs.append(mk(c, VS.filter(v => cats(v).includes(c)).length, "", i)));
     box.replaceChildren(top, h("div", { class: "fsubs", id: "fsubs" }, subs));
   }
   fChips.forEach(c => c.b.classList.toggle("on", active === c.label));
@@ -1091,7 +1120,10 @@ function clearProjectUrl() {
     history.replaceState(null, "", u.toString());
   } catch (e) {}
 }
-const caseLayout = () => (CONFIG.layout || (/^\/diseno\/?$/.test(location.pathname) ? "case" : "gallery")) === "case";
+const caseLayout = v => {
+  const c = D && v._sec && D[v._sec] ? (D[v._sec].config || {}) : CONFIG;
+  return (c.layout || ((v._sec ? v._sec === "dg" : /^\/diseno\/?$/.test(location.pathname)) ? "case" : "gallery")) === "case";
+};
 function openCase(v) {
   const pv = parseVideo(v.video);
   const embed = p => {
@@ -1141,7 +1173,7 @@ function openCase(v) {
   document.body.classList.add("locked");
 }
 function openModal(v) {
-  if (caseLayout()) return openCase(v);
+  if (caseLayout(v)) return openCase(v);
   const o = oriKey(v), pvMain = parseVideo(v.video), pv = pvMain, imgs = (v.images || []).filter(i => i && (i.src || i.video));
   const playerEl = (pv = pvMain) => {
     const player = h("div", { class: "player " + o });
@@ -1402,17 +1434,25 @@ renderFilters(); renderGrid();
   const old2 = Array.isArray(CONFIG.does) && CONFIG.does.length === 2 && CONFIG.does[0].url === "/" && CONFIG.does[1].url === "/3d";   // la lista de antes (2 páginas) pasa sola a las 3
   const list = (Array.isArray(CONFIG.does) && CONFIG.does.some(x => x && x.label) && !old2 ? CONFIG.does : DEF).filter(x => x && x.label);
   const path = () => location.pathname.replace(/\/$/, "") || "/";
-  const here = u => { try { return (new URL(u, location.href).pathname.replace(/\/$/, "") || "/") === path(); } catch (e) { return false; } };
+  const pth = u => { try { return new URL(u, location.href).pathname.replace(/\/$/, "") || "/"; } catch (e) { return ""; } };
+  const here = u => pth(u) === path();
   const box = $("#bubbles");
-  // la burbuja de la página actual siempre va en el centro; las otras se reparten a sus lados
-  const ai = list.findIndex(x => x.url && here(x.url));
-  if (ai >= 0 && list.length > 2) { const cur = list[ai], rest = list.filter((_, i) => i !== ai); rest.splice(Math.floor(list.length / 2), 0, cur); list.splice(0, list.length, ...rest); }
-  list.forEach((x, i) => {
-    const cur = !!x.url && here(x.url);
-    box.append(h("a", { class: "bub " + (cur ? "on" : "off"), href: x.url || "#", style: "--i:" + i, "aria-current": cur ? "page" : null,
-      onclick: e => { if (!x.url || cur) { e.preventDefault(); const f = $("#filters"); if (f) f.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, x.label));
-  });
-  if (!list.length) box.hidden = true;
+  const base = list.slice();
+  const draw = () => {
+    let items;
+    if (UNI) {   // una sola página: cada burbuja filtra por sección; «Todo» las muestra juntas (se ocultan las secciones sin proyectos)
+      items = base.map(x => ({ label: x.label, url: x.url, key: SECKEY[pth(x.url || "")] || null })).filter(x => !x.key || VIDEOS.some(v => v._sec === x.key));
+      if (items.some(x => x.key)) items.unshift({ label: "Todo", key: "all" });
+      items.forEach(x => { if (x.key) x.cur = x.key === secActive; });
+    } else items = base.map(x => ({ label: x.label, url: x.url, cur: !!x.url && here(x.url) }));
+    // la burbuja activa siempre va en el centro; las otras se reparten a sus lados
+    const ai = items.findIndex(x => x.cur);
+    if (ai >= 0 && items.length > 2) { const cur = items[ai], rest = items.filter((_, i) => i !== ai); rest.splice(Math.floor(items.length / 2), 0, cur); items = rest; }
+    box.replaceChildren(...items.map((x, i) => h("a", { class: "bub " + (x.cur ? "on" : "off"), href: x.key ? SECPATH[x.key] : (x.url || "#"), style: "--i:" + i, "aria-current": x.cur ? "page" : null,
+      onclick: e => { if (UNI && x.key) { e.preventDefault(); setSection(x.key); return; } if (!x.url || x.cur) { e.preventDefault(); const f = $("#filters"); if (f) f.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, x.label)));
+  };
+  window.__drawBubbles = draw; draw();
+  if (!base.length) box.hidden = true;
 }
 
 /* ---------- Secciones de texto: disponibilidad, contacto, sobre mí, qué hago, opiniones ---------- */
