@@ -643,7 +643,7 @@ const P = (() => {
     const s = D[k]; if (!s) return;
     ((s.config && s.config.clients) || []).forEach(c => { const n = String((c && c.name) || "").trim().toLowerCase(); if (n && !seen.has(n)) { seen.add(n); clients.push(c); } });
     Object.assign(tools, s.tools || {});
-    (Array.isArray(s.videos) ? s.videos : []).forEach(v => videos.push(Object.assign({}, v, { _sec: k })));
+    (Array.isArray(s.videos) ? s.videos : []).forEach(v => videos.push(Object.assign({}, v, { _sec: (k === "main" && v.sec) || k })));
   });
   return { config: Object.assign({}, (D.main || {}).config, { clients }), tools, videos };
 })();
@@ -846,8 +846,11 @@ const FEAT = CONFIG.featuredLabel || "Más relevantes";
 const UNI = !!D;
 const SECKEY = { "/": "main", "/video": "main", "/3d": "d3", "/diseno": "dg" };
 const SECPATH = { all: "/", main: "/video", d3: "/3d", dg: "/diseno" };
+const CSECS = (Array.isArray(CONFIG.sections) ? CONFIG.sections : []).filter(s => s && s.key && s.label);   // secciones propias (se crean desde el builder)
+CSECS.forEach(s => { SECPATH[s.key] = "/?s=" + encodeURIComponent(s.key); });
 const p0 = location.pathname.replace(/\/$/, "") || "/";
 let secActive = UNI && p0 !== "/" ? (SECKEY[p0] || "all") : "all";
+{ const q = new URLSearchParams(location.search).get("s"); if (UNI && q && CSECS.some(s => s.key === q)) secActive = q; }
 if (secActive !== "all" && !VIDEOS.some(v => v._sec === secActive)) secActive = "all";
 const inSec = v => secActive === "all" || v._sec === secActive;
 let hasFeat, showAll, allCats, active;
@@ -857,7 +860,7 @@ const inCat = v => inSec(v) && ((active === FEAT && hasFeat) ? !!v.featured : ac
 function setSection(k) {
   if (k === secActive) { if (k === "all") { const f = $("#filters"); if (f) f.scrollIntoView({ behavior: "smooth", block: "start" }); return; } k = "all"; }
   secActive = k; recompute(); active = hasFeat ? FEAT : "Todos"; fChips = null;
-  try { history.replaceState(history.state, "", SECPATH[k] + location.search + location.hash); } catch (e) {}
+  try { history.replaceState(history.state, "", SECPATH[k] + (SECPATH[k].includes("?") ? "" : location.search) + location.hash); } catch (e) {}
   if (window.__drawBubbles) window.__drawBubbles();
   renderFilters(); swapGrid();
 }
@@ -1513,6 +1516,7 @@ renderFilters(); renderGrid();
     let items;
     if (UNI) {   // una sola página: cada burbuja filtra por sección; «Todo» las muestra juntas (se ocultan las secciones sin proyectos)
       items = base.map(x => ({ label: x.label, url: x.url, key: SECKEY[pth(x.url || "")] || null })).filter(x => !x.key || VIDEOS.some(v => v._sec === x.key));
+      CSECS.forEach(s => { if (VIDEOS.some(v => v._sec === s.key)) items.push({ label: s.label, key: s.key }); });
       if (items.some(x => x.key)) items.unshift({ label: "Todo", key: "all" });
       items.forEach(x => { if (x.key) x.cur = x.key === secActive; });
     } else items = base.map(x => ({ label: x.label, url: x.url, cur: !!x.url && here(x.url) }));
