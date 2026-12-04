@@ -186,6 +186,9 @@ nav a:hover{background:rgba(255,255,255,.14)}
 .case figcaption,.gcap{margin:10px 4px 0; text-align:center; font-size:13.5px; line-height:1.5; color:var(--muted)}
 .gcap:empty{display:none}
 .case .player{border-radius:14px}
+.case .cheading{margin:34px 0 -6px; text-align:center; font-size:12.5px; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:var(--muted)}
+.case .cpair{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start}
+@media (max-width:520px){.case .cpair{grid-template-columns:1fr}}
 .case .ctext{max-width:680px; margin:6px auto; text-align:center; font-size:16px; line-height:1.7; color:rgba(245,246,255,.9); white-space:pre-line}
 .case .mtools{justify-content:center; margin-top:28px}
 .case .mactions{display:flex; justify-content:center; margin-top:18px}
@@ -1098,16 +1101,26 @@ function openCase(v) {
     else box.append(h("div", { class: "ph" }, h("a", { class: "btn", href: p.src, target: "_blank", rel: "noopener" }, "Ver video ↗")));
     return box;
   };
-  const list = (v.images || []).filter(i => i && (i.src || i.video || i.text));
+  const list = (v.images || []).filter(i => i && (i.src || i.video || i.text || i.heading));
+  /* pieza suelta (una sola imagen, sin texto): se abre directo ampliada, sin página de proyecto */
+  const onlyPic = list.length === 1 && list[0].src && !list[0].video && !(v.description || "").trim() && !v.video;
+  if (onlyPic) { syncProjectUrl(v); return lightbox([list[0].src], 0); }
   const pics = list.filter(i => i.src && !i.video).map(i => i.src);
   const cap = t => t ? h("figcaption", {}, t) : null;
   const blocks = [];
   if (pv) blocks.push(h("figure", {}, embed(pv)));
-  list.forEach(i => {
+  const fig = i => h("figure", {}, h("img", { src: i.src, alt: i.caption || v.title, loading: "lazy", decoding: "async", onclick: () => lightbox(pics, pics.indexOf(i.src)) }), cap(i.caption));
+  for (let k = 0; k < list.length; k++) {
+    const i = list[k];
+    if (i.heading && !i.src && !i.video) { blocks.push(h("h3", { class: "cheading" }, i.heading)); continue; }
+    if (i.size === "half" && i.src && !i.video) {   // imágenes «Mitad» consecutivas se acomodan en filas de dos
+      const row = [i]; while (row.length < 2 && list[k + 1] && list[k + 1].size === "half" && list[k + 1].src && !list[k + 1].video) row.push(list[++k]);
+      blocks.push(h("div", { class: "cpair" }, row.map(fig))); continue;
+    }
     if (i.text) blocks.push(h("p", { class: "ctext" }, i.text));
     else if (i.video) { const p = parseVideo(i.video); if (p) blocks.push(h("figure", {}, embed(p), cap(i.caption))); }
-    else blocks.push(h("figure", {}, h("img", { src: i.src, alt: i.caption || v.title, loading: "lazy", decoding: "async", onclick: () => lightbox(pics, pics.indexOf(i.src)) }), cap(i.caption)));
-  });
+    else blocks.push(fig(i));
+  }
   const fact = (k, val) => val ? h("div", { class: "fact" }, h("small", {}, k), val) : null;
   const paras = (v.description || "").split(/\n+/).filter(Boolean).map(t => h("p", {}, t));
   const body = $("#mbody");
