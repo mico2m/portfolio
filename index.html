@@ -74,7 +74,7 @@ nav a:hover{background:rgba(255,255,255,.14)}
   font-size:48px; font-weight:700; letter-spacing:-.04em; background:linear-gradient(135deg,#7b5cff,#ff5fa2)}
 .avatar-in img{width:100%; height:100%; object-fit:cover; display:block}
 .hero h1{font-size:clamp(40px,8vw,84px); line-height:1.02; letter-spacing:-.045em; margin:0 0 16px;
-  background:linear-gradient(180deg,#fff,rgba(255,255,255,.62)); -webkit-background-clip:text; background-clip:text; color:transparent}
+  background:linear-gradient(180deg,var(--text),var(--muted)); -webkit-background-clip:text; background-clip:text; color:transparent}
 .role{display:inline-block; font-size:13px; letter-spacing:.14em; text-transform:uppercase; padding:7px 18px; margin-bottom:20px; border-radius:999px;
   background:rgba(255,255,255,.1); border:1px solid var(--stroke); box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
   -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px)}
@@ -417,6 +417,39 @@ body.edit .fab{display:block}
 @keyframes il-glow{0%,100%{box-shadow:0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 60px var(--ibc,rgba(255,255,255,.5))}}
 @media (prefers-reduced-motion:reduce){.intro *{animation:none !important}}
 .solo .intro{display:none}
+/* bloques propios (texto, imagen, video, botones, cuadro, separador, espacio) */
+.bk{position:relative; margin:var(--bmt,24px) auto var(--bmb,24px); max-width:var(--bmw,none); text-align:var(--bta,center)}
+/* modo edición (solo en la vista previa del builder): grilla, selección y manijas */
+.editing .bk{cursor:grab; user-select:none; -webkit-user-select:none; outline:1px dashed transparent; outline-offset:2px}
+.editing .bk:hover{outline-color:rgba(59,130,246,.7)}
+.editing .bk.sel{outline:2px solid #3b82f6}
+.editing .bk *{pointer-events:none}
+.editing .bk .bh{pointer-events:auto}
+.bh{display:none; position:absolute; width:14px; height:14px; background:#fff; border:2px solid #3b82f6; border-radius:3px; z-index:5}
+.bk.sel .bh{display:block}
+.bh-s{right:-9px; bottom:-9px; cursor:nwse-resize}
+.bh-r{left:50%; top:-32px; margin-left:-7px; border-radius:50%; cursor:crosshair}
+#gridov{position:absolute; left:0; top:0; width:100%; pointer-events:none; z-index:9998; background-image:linear-gradient(to right,rgba(90,120,255,.25) 1px,transparent 1px),linear-gradient(to bottom,rgba(90,120,255,.25) 1px,transparent 1px)}
+#gridc{position:fixed; left:50%; top:0; bottom:0; width:0; border-left:1px dashed rgba(255,70,120,.6); pointer-events:none; z-index:9998}
+.bk-text{font-family:var(--if,inherit); overflow-wrap:anywhere; white-space:pre-line}
+.bk-text p{margin:0 0 .6em}
+.bk-image img{display:inline-block; vertical-align:top; max-width:100%; width:var(--biw,100%); height:auto; border-radius:var(--bir,0); border:var(--bib,0) solid var(--bic,#fff)}
+.bk-image figcaption{margin-top:8px; font-size:14px; color:var(--muted)}
+.bk-image{margin-left:var(--bml,auto); margin-right:var(--bmr,auto)}
+.bk-image a{display:block}
+.bk-video .bvid{position:relative; width:var(--biw,100%); max-width:100%; aspect-ratio:var(--bar,16/9); margin:0 auto; border-radius:var(--bir,0); overflow:hidden; background:#000}
+.bk-video iframe,.bk-video video{position:absolute; inset:0; width:100%; height:100%; border:0}
+.bk-buttons .ibtns{margin:0; justify-content:var(--bj,center)}
+.bk-box .icard{margin:0 auto}
+.bk-divider i{display:block; margin:0 auto; width:var(--biw,100%); border-top:var(--bt,1px) var(--bs,solid) var(--bc,rgba(255,255,255,.3))}
+.bk-spacer{height:var(--bh,60px); margin:0 auto}
+.bk[data-a]:not(.in){opacity:0}
+.bk[data-a="rise"].in{animation:ia-rise .9s var(--ease) both}
+.bk[data-a="fade"].in{animation:ia-fade .9s ease both}
+.bk[data-a="zoom"].in{animation:ia-zoom .9s var(--ease) both}
+.bk[data-a="blur"].in{animation:ia-blur 1s var(--ease) both}
+.bk[data-a="slide"].in{animation:ia-slide .9s var(--ease) both}
+@media (prefers-reduced-motion:reduce){.bk[data-a]{opacity:1 !important; animation:none !important}}
 [hidden]{display:none !important} /* que ningún display de las reglas de arriba muestre algo marcado como oculto (ej. la etiqueta de disponibilidad vacía) */
 .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 .avail{display:inline-flex; align-items:center; gap:9px; margin-top:18px; font-size:13px; color:var(--text); padding:7px 16px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18)}
@@ -552,10 +585,12 @@ body.edit .fab{display:block}
     <div class="avail rise" style="--d:.48s" id="avail" hidden></div>
     <div class="count rise" style="--d:.54s" id="count" hidden><span class="cnum" id="cnum" aria-hidden="true">0</span><span class="clbl" id="clbl">Proyectos</span></div>
   </section>
+  <div id="blkProjects">
   <h2 class="sr">Proyectos</h2>
   <div class="filters rise" style="--d:.6s" id="filters"></div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden>No hay videos en esta categoría todavía.</div>
+  </div>
   <section class="sec" id="about" hidden><h2 class="kick"></h2><div class="about glass"><p id="aboutText"></p><dl id="aboutFacts"></dl></div></section>
   <section class="sec" id="services" hidden><h2 class="kick"></h2><div class="cards" id="servicesRow"></div></section>
   <section class="sec" id="quotes" hidden><h2 class="kick"></h2><div class="cards" id="quotesRow"></div></section>
@@ -1491,49 +1526,170 @@ renderFilters(); renderGrid();
   if (!base.length) box.hidden = true;
 }
 
-/* ---------- Ventana de inicio ---------- */
+/* ---------- Constructor de la página: ventana de inicio + bloques ---------- */
+const ixNum = (v, d, lo, hi) => { v = parseFloat(v); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+const ixCol = (v, d) => /^#[0-9a-f]{3,8}$/i.test(String(v || "").trim()) ? String(v).trim() : d;   // d = color de reserva
+const ixRgba = (hex, op) => { let x = ixCol(hex, "#ffffff").slice(1); if (x.length < 6) x = x.split("").map(c => c + c).join(""); const n = parseInt(x.slice(0, 6), 16); return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + op + ")"; };
+const ixGrad = (c1, c2, ang) => "linear-gradient(" + ang + "deg," + c1 + "," + c2 + ")";
+const IX_FONTS = { Poppins: 1, Montserrat: 1, "Playfair Display": 1, "Space Grotesk": 1, "Bebas Neue": 1, Oswald: 1, "DM Serif Display": 1, Syne: 1, "Archivo Black": 1, Fraunces: 1, Sora: 1, Lobster: 1, "Dancing Script": 1, "Permanent Marker": 1, Inter: 1, "DM Sans": 1, Manrope: 1, "Cormorant Garamond": 1 };
+function ixFont(font) {
+  font = String(font || "");
+  if (IX_FONTS[font]) {
+    const id = "gf-" + font.replace(/\W/g, "");
+    if (!document.getElementById(id)) document.head.append(h("link", { id, rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(font).replace(/%20/g, "+") + ":wght@400;600;800&display=swap" }));
+    return "'" + font + "', system-ui, sans-serif";
+  }
+  return font === "Georgia" ? "Georgia, 'Times New Roman', serif" : font === "Impact" ? "Impact, 'Arial Narrow Bold', sans-serif" : font === "Courier" ? "'Courier New', monospace" : "inherit";
+}
+function ixVars(el, card, tx, bt) {   // estilos del cuadro, el texto y los botones como variables CSS del elemento
+  card = card || {}; tx = tx || {}; bt = bt || {};
+  const S = (k, v) => el.style.setProperty(k, v);
+  S("--iw", ixNum(card.width, 860, 200, 1500) + "px"); S("--ip", ixNum(card.pad, 56, 8, 160) + "px"); S("--ir", ixNum(card.radius, 36, 0, 120) + "px");
+  S("--ib", ixNum(card.border, 1, 0, 14) + "px"); S("--ibc", ixRgba(card.bcolor, ixNum(card.bop, 35, 0, 100) / 100));
+  S("--if", ixFont(tx.font)); S("--its", ixNum(tx.tsize, 76, 16, 200) + "px"); S("--itw", ixNum(tx.tweight, 800, 300, 900)); S("--itc", ixCol(tx.tcolor, "#f5f6ff"));
+  S("--iss", ixNum(tx.ssize, 20, 11, 48) + "px"); S("--isc", ixCol(tx.scolor, "#c9cbe6"));
+  const b1 = ixCol(bt.c1, "#ffffff"), b2 = ixCol(bt.c2, "#9b7bff");
+  S("--ibb", bt.bg === "gradient" ? ixGrad(b1, b2, 135) : b1); S("--ibt", ixCol(bt.color, "#111122")); S("--ibs", ixNum(bt.size, 16, 10, 34) + "px"); S("--ibr", ixNum(bt.radius, 999, 0, 999) + "px");
+  S("--ibw", ixNum(bt.border, 0, 0, 8) + "px"); S("--ibbc", ixCol(bt.bcolor, "#ffffff"));
+}
+function goTo(id) { const t = $("#" + id); if (t && !t.hidden) t.scrollIntoView({ behavior: "smooth", block: "start" }); else window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); }
+function goSec(k) { if (UNI && k !== secActive && VIDEOS.some(v => v._sec === k)) setSection(k); const f = $("#filters"); if (f) f.scrollIntoView({ behavior: "smooth", block: "start" }); }
+function ixBtns(list, bt) {
+  bt = bt || {};
+  const bs = (Array.isArray(list) ? list : []).filter(x => x && (x.label || "").trim());
+  if (!bs.length) return null;
+  return h("div", { class: "ibtns" }, bs.map(x => {
+    const cls = "ibtn" + (bt.bg === "glass" ? " glassy" : "") + (x.outline ? " line" : "");
+    if (x.kind === "link") { const u = safeUrl(x.target); return h("a", { class: cls, href: u || "#", target: /^https?:/i.test(u) ? "_blank" : null, rel: "noopener" }, x.label.trim()); }
+    return h("a", { class: cls, href: "#", onclick: e => { e.preventDefault(); const t = x.target || "projects"; if (["all", "main", "d3", "dg"].includes(t)) goSec(t); else if (t === "projects") goSec(secActive); else goTo(t); } }, x.label.trim());
+  }));
+}
+function ixCard(o) {   // el cuadro grande (lo usan la ventana de inicio y el bloque «Cuadro»)
+  const card = o.card || {};
+  const el = h("div", { class: "icard" + (card.bg === "solid" || card.bg === "gradient" ? "" : " glassy") + (card.shadow === false ? "" : " sh") });
+  const c1 = ixCol(card.c1, "#6d4aff"), c2 = ixCol(card.c2, "#ff4fa3");
+  if (card.bg === "solid") el.style.setProperty("--ibg", c1); else if (card.bg === "gradient") el.style.setProperty("--ibg", ixGrad(c1, c2, ixNum(card.angle, 135, 0, 360)));
+  const kids = [];
+  if (o.photo) kids.push(h("img", { class: "iphoto", src: o.photo, alt: "" }));
+  if ((o.title || "").trim()) kids.push(h("h1", { class: "ititle" }, o.title.trim()));
+  if ((o.subtitle || "").trim()) kids.push(h("p", { class: "isub" }, o.subtitle.trim()));
+  const bb = ixBtns(o.buttons, o.btn); if (bb) kids.push(bb);
+  kids.forEach((k, i) => k.style.setProperty("--k", i));
+  el.append(...kids); return el;
+}
+/* ventana de inicio */
 {
   const I = CONFIG.intro, qp = new URLSearchParams(location.search);
   if (I && I.on && !qp.get("p") && !qp.get("tab")) {
-    const num = (v, d, lo, hi) => { v = parseFloat(v); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
-    const col = (v, d) => /^#[0-9a-f]{3,8}$/i.test(String(v || "").trim()) ? String(v).trim() : d;
-    const rgba = (hex, op) => { let x = col(hex, "#ffffff").slice(1); if (x.length < 6) x = x.split("").map(c => c + c).join(""); const n = parseInt(x.slice(0, 6), 16); return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + op + ")"; };
-    const grad = (c1, c2, ang) => "linear-gradient(" + ang + "deg," + c1 + "," + c2 + ")";
-    const FONTS = { Poppins: 1, Montserrat: 1, "Playfair Display": 1, "Space Grotesk": 1, "Bebas Neue": 1, Oswald: 1, "DM Serif Display": 1, Syne: 1, "Archivo Black": 1, Fraunces: 1, Sora: 1, Lobster: 1, "Dancing Script": 1, "Permanent Marker": 1 };
-    const card = I.card || {}, tx = I.text || {}, bt = I.btn || {}, an = I.anim || {};
     const el = $("#intro");
-    const font = String(tx.font || "");
-    if (FONTS[font] && !document.getElementById("introfont")) document.head.append(h("link", { id: "introfont", rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(font).replace(/%20/g, "+") + ":wght@400;600;800&display=swap" }));
-    const stack = FONTS[font] ? "'" + font + "', system-ui, sans-serif" : font === "Georgia" ? "Georgia, 'Times New Roman', serif" : font === "Impact" ? "Impact, 'Arial Narrow Bold', sans-serif" : font === "Courier" ? "'Courier New', monospace" : "inherit";
-    const S = (k, v) => el.style.setProperty(k, v);
-    S("--iw", num(card.width, 860, 260, 1400) + "px"); S("--ip", num(card.pad, 56, 12, 140) + "px"); S("--ir", num(card.radius, 36, 0, 120) + "px");
-    S("--ib", num(card.border, 1, 0, 14) + "px"); S("--ibc", rgba(card.bcolor, num(card.bop, 35, 0, 100) / 100));
-    S("--if", stack); S("--its", num(tx.tsize, 76, 20, 160) + "px"); S("--itw", num(tx.tweight, 800, 300, 900)); S("--itc", col(tx.tcolor, "#f5f6ff"));
-    S("--iss", num(tx.ssize, 20, 12, 40) + "px"); S("--isc", col(tx.scolor, "#c9cbe6"));
-    const b1 = col(bt.c1, "#ffffff"), b2 = col(bt.c2, "#9b7bff");
-    S("--ibb", bt.bg === "gradient" ? grad(b1, b2, 135) : b1); S("--ibt", col(bt.color, "#111122")); S("--ibs", num(bt.size, 16, 11, 30) + "px"); S("--ibr", num(bt.radius, 999, 0, 999) + "px");
-    S("--ibw", num(bt.border, 0, 0, 8) + "px"); S("--ibbc", col(bt.bcolor, "#ffffff"));
-    const c1 = col(card.c1, "#6d4aff"), c2 = col(card.c2, "#ff4fa3");
-    const cardEl = h("div", { class: "icard" + (card.bg === "solid" || card.bg === "gradient" ? "" : " glassy") + (card.shadow === false ? "" : " sh") });
-    if (card.bg === "solid") cardEl.style.setProperty("--ibg", c1); else if (card.bg === "gradient") cardEl.style.setProperty("--ibg", grad(c1, c2, num(card.angle, 135, 0, 360)));
-    const kids = [];
-    if (I.showPhoto !== false && CONFIG.photo) kids.push(h("img", { class: "iphoto", src: CONFIG.photo, alt: CONFIG.name || "" }));
-    kids.push(h("h1", { class: "ititle" }, (I.title || "").trim() || CONFIG.name || ""));
-    const sub = (I.subtitle || "").trim(); if (sub) kids.push(h("p", { class: "isub" }, sub));
-    const goTo = id => { const t = $("#" + id); if (t && !t.hidden) t.scrollIntoView({ behavior: "smooth", block: "start" }); else window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); };
-    const goSec = k => { if (UNI && k !== secActive && VIDEOS.some(v => v._sec === k)) setSection(k); const f = $("#filters"); if (f) f.scrollIntoView({ behavior: "smooth", block: "start" }); };
-    const bs = (Array.isArray(I.buttons) ? I.buttons : []).filter(x => x && (x.label || "").trim());
-    if (bs.length) kids.push(h("div", { class: "ibtns" }, bs.map(x => {
-      const cls = "ibtn" + (bt.bg === "glass" ? " glassy" : "") + (x.outline ? " line" : "");
-      if (x.kind === "link") { const u = safeUrl(x.target); return h("a", { class: cls, href: u || "#", target: /^https?:/i.test(u) ? "_blank" : null, rel: "noopener" }, x.label.trim()); }
-      return h("a", { class: cls, href: "#", onclick: e => { e.preventDefault(); const t = x.target || "projects"; if (["all", "main", "d3", "dg"].includes(t)) goSec(t); else if (t === "projects") goSec(secActive); else goTo(t); } }, x.label.trim());
-    })));
-    kids.forEach((k, i) => k.style.setProperty("--k", i));
-    cardEl.append(...kids); el.append(cardEl);
+    ixVars(el, I.card, I.text, I.btn);
+    el.append(ixCard({ card: I.card, btn: I.btn, buttons: I.buttons, title: (I.title || "").trim() || CONFIG.name || "", subtitle: I.subtitle, photo: I.showPhoto !== false && CONFIG.photo ? CONFIG.photo : "" }));
     if (I.hint !== false) el.append(h("button", { class: "ihint", type: "button", "aria-label": "Ver proyectos", onclick: () => $(".wrap").scrollIntoView({ behavior: "smooth", block: "start" }) }, ico("prev")));
+    const an = I.anim || {};
     const ent = ["fade", "rise", "zoom", "blur", "slide"].includes(an.enter) ? an.enter : an.enter === "none" ? "" : "rise", lp = ["float", "pulse", "glow"].includes(an.loop) ? an.loop : "";
     if (ent) el.classList.add("ia-" + ent); if (lp) el.classList.add("il-" + lp);
     el.hidden = false;
+  }
+}
+/* bloques propios y orden de la página (CONFIG.blocks); se acomodan al final, cuando ya existen todas las secciones */
+const ixTf = b => "translate(" + (parseFloat(b.tx) || 0) + "px," + (parseFloat(b.ty) || 0) + "px) rotate(" + (parseFloat(b.rot) || 0) + "deg) scale(" + ((parseFloat(b.scl) || 100) / 100) + ")";
+function buildBlock(b) {
+  const T = b.type, S = (el, k, v) => el.style.setProperty(k, v);
+  const el = h("div", { class: "bk bk-" + T });
+  if (T !== "spacer") { el.style.transform = ixTf(b); if (b.op !== undefined && b.op !== "") el.style.opacity = ixNum(b.op, 100, 0, 100) / 100; if (b.z) el.style.zIndex = ixNum(b.z, 0, 0, 50); }
+  if (window.__EDIT && T !== "spacer") { el.dataset.bid = b.id; el.append(h("i", { class: "bh bh-s", "data-h": "scale" }), h("i", { class: "bh bh-r", "data-h": "rot" })); }
+  S(el, "--bmt", ixNum(b.mt, 24, 0, 400) + "px"); S(el, "--bmb", ixNum(b.mb, 24, 0, 400) + "px");
+  if (b.maxw > 0) S(el, "--bmw", ixNum(b.maxw, 760, 100, 1700) + "px");
+  const al = ["left", "right"].includes(b.align) ? b.align : "center"; S(el, "--bta", al);
+  S(el, "--bj", al === "left" ? "flex-start" : al === "right" ? "flex-end" : "center");
+  if (T === "text") {
+    const title = b.kind === "title";
+    S(el, "--if", ixFont(b.font));
+    el.style.cssText += ";font-size:" + ixNum(b.size, title ? 44 : 18, 10, 200) + "px;font-weight:" + ixNum(b.weight, title ? 800 : 400, 300, 900) + ";color:" + ixCol(b.color, "var(--text)") + ";line-height:" + (title ? 1.1 : 1.65) + ";letter-spacing:" + (title ? "-.03em" : "0");
+    (b.text || "").split(/\n{2,}/).forEach(t => t.trim() && el.append(h(title ? "h2" : "p", { style: title ? "margin:0" : "" }, t.trim())));
+  } else if (T === "image") {
+    if (!b.src) return null;
+    S(el, "--biw", ixNum(b.width, 100, 5, 100) + "%"); S(el, "--bir", ixNum(b.radius, 0, 0, 120) + "px"); S(el, "--bib", ixNum(b.border, 0, 0, 20) + "px"); S(el, "--bic", ixCol(b.bcolor, "#ffffff"));
+    if (al === "left") { S(el, "--bml", "0"); S(el, "--bmr", "auto"); } else if (al === "right") { S(el, "--bml", "auto"); S(el, "--bmr", "0"); }
+    const img = h("img", { src: b.src, alt: b.alt || "", loading: "lazy", decoding: "async" }), u = safeUrl(b.link);
+    el.append(h("figure", { style: "margin:0" }, u ? h("a", { href: u, target: /^https?:/i.test(u) ? "_blank" : null, rel: "noopener" }, img) : img, (b.caption || "").trim() ? h("figcaption", {}, b.caption.trim()) : null));
+  } else if (T === "video") {
+    const pv = parseVideo((b.url || "").trim()); if (!pv) return null;
+    S(el, "--biw", ixNum(b.width, 100, 5, 100) + "%"); S(el, "--bir", ixNum(b.radius, 0, 0, 120) + "px"); S(el, "--bar", String(b.ratio || "16/9").replace(/[^0-9/]/g, "") || "16/9");
+    const box = h("div", { class: "bvid" });
+    if (pv.type === "iframe") box.append(h("iframe", { src: pv.src.replace("autoplay=1", "autoplay=0").replace("autostart=1", "autostart=0"), loading: "lazy", allow: "fullscreen; picture-in-picture; encrypted-media", allowfullscreen: true, title: "Video" }));
+    else if (pv.type === "file") box.append(h("video", { src: pv.src, controls: true, playsinline: true, preload: "metadata" }));
+    else box.append(h("a", { class: "btn", href: pv.src, target: "_blank", rel: "noopener", style: "position:absolute;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%)" }, "Ver video ↗"));
+    el.append(box);
+  } else if (T === "buttons") {
+    ixVars(el, null, null, b.btn); const bb = ixBtns(b.buttons, b.btn); if (!bb) return null; el.append(bb);
+  } else if (T === "box") {
+    ixVars(el, b.card, b.text, b.btn); el.append(ixCard({ card: b.card, btn: b.btn, buttons: b.buttons, title: b.title, subtitle: b.subtitle }));
+  } else if (T === "divider") {
+    S(el, "--biw", ixNum(b.width, 100, 5, 100) + "%"); S(el, "--bt", ixNum(b.thickness, 1, 1, 20) + "px"); S(el, "--bs", ["dashed", "dotted"].includes(b.style) ? b.style : "solid"); S(el, "--bc", ixCol(b.color, "#8a8aa8"));
+    el.append(h("i"));
+  } else if (T === "spacer") {
+    S(el, "--bh", ixNum(b.height, 60, 4, 600) + "px");
+  } else return null;
+  return el;
+}
+/* modo edición: solo existe en la vista previa del builder (arrastrar, escalar y rotar objetos sobre la página) */
+function editMode() {
+  const E = window.__EDIT || {}, G = E.grid || {}, size = ixNum(G.size, 16, 4, 200);
+  document.body.classList.add("editing");
+  const post = m => { try { parent.postMessage(Object.assign({ src: "pf" }, m), "*"); } catch (e) {} };
+  const snap = v => G.on && G.snap !== false ? Math.round(v / size) * size : Math.round(v);
+  const byId = id => (CONFIG.blocks || []).find(x => x && x.id === id);
+  const mark = id => document.querySelectorAll(".bk[data-bid]").forEach(e => e.classList.toggle("sel", e.dataset.bid === id));
+  mark(E.sel);
+  if (G.on) {
+    const g = h("div", { id: "gridov" }); g.style.backgroundSize = size + "px " + size + "px";
+    document.body.append(g, h("div", { id: "gridc" }));
+    const fit = () => { g.style.height = Math.max(document.documentElement.scrollHeight, innerHeight) + "px"; };
+    fit(); addEventListener("load", fit); addEventListener("resize", fit); setTimeout(fit, 400); setTimeout(fit, 1500);
+  }
+  if (E.scroll) { document.documentElement.style.scrollBehavior = "auto"; const go = () => scrollTo(0, E.scroll); go(); setTimeout(go, 120); setTimeout(go, 600); }
+  document.addEventListener("click", e => { if (e.target.closest(".bk[data-bid]")) { e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener("pointerdown", e => {
+    const el = e.target.closest(".bk[data-bid]"); if (!el || e.button) return;
+    const b = byId(el.dataset.bid); if (!b) return;
+    e.preventDefault();
+    const hnd = e.target.closest(".bh"), mode = hnd ? hnd.dataset.h : "move";
+    const x0 = e.clientX, y0 = e.clientY, tx0 = parseFloat(b.tx) || 0, ty0 = parseFloat(b.ty) || 0, sc0 = parseFloat(b.scl) || 100;
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let moved = false;
+    const mv = ev => {
+      const dx = ev.clientX - x0, dy = ev.clientY - y0;
+      if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+      if (mode === "move") { b.tx = snap(tx0 + dx); b.ty = snap(ty0 + dy); }
+      else if (mode === "scale") b.scl = Math.round(Math.min(400, Math.max(10, sc0 * (1 + dx / Math.max(40, r.width)))));
+      else { let ang = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI + 90; if (ev.shiftKey || (G.on && G.snap !== false)) ang = Math.round(ang / 15) * 15; ang = ((Math.round(ang) % 360) + 360) % 360; b.rot = ang > 180 ? ang - 360 : ang; }
+      el.style.transform = ixTf(b);
+    };
+    const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); mark(b.id); post(moved ? { t: "set", id: b.id, tx: b.tx || 0, ty: b.ty || 0, scl: b.scl || 100, rot: b.rot || 0 } : { t: "sel", id: b.id }); };
+    addEventListener("pointermove", mv); addEventListener("pointerup", up);
+  });
+}
+function applyBlocks() {
+  const wrap = document.querySelector("main.wrap"); if (!wrap) return;
+  const SPECIAL = { header: ".hero", projects: "#blkProjects", about: "#about", services: "#services", quotes: "#quotes", contact: "#contact" };
+  const list = Array.isArray(CONFIG.blocks) ? CONFIG.blocks.filter(b => b && b.type) : [];
+  const seen = new Set(list.filter(b => SPECIAL[b.type]).map(b => b.type));
+  Object.keys(SPECIAL).forEach(k => { if (!seen.has(k)) list.push({ type: k }); });
+  const reveal = [];
+  list.forEach(b => {
+    let el;
+    if (SPECIAL[b.type]) { el = wrap.querySelector(SPECIAL[b.type]); if (!el) return; el.style.display = b.hide ? "none" : ""; }
+    else { if (b.hide) return; el = buildBlock(b); if (!el) return; if (b.anim && b.anim !== "none" && !window.__EDIT) { el.dataset.a = b.anim; reveal.push(el); } }
+    wrap.append(el);
+  });
+  reveal.forEach(el => io ? io.observe(el) : el.classList.add("in"));
+  if (window.__EDIT) editMode();
+  const PG = CONFIG.page;   // fondo y tipografía general
+  if (PG) {
+    if (PG.bg === "solid" || PG.bg === "gradient") { const c1 = ixCol(PG.c1, "#0a0a17"), c2 = ixCol(PG.c2, "#1b1b3a"); document.body.style.background = PG.bg === "solid" ? c1 : ixGrad(c1, c2, ixNum(PG.angle, 160, 0, 360)); document.body.style.backgroundAttachment = "fixed"; const bgEl = $(".bg"); if (bgEl) bgEl.style.display = "none"; }
+    if (PG.tcolor) { const tc = ixCol(PG.tcolor, ""); if (tc) { document.documentElement.style.setProperty("--text", tc); document.documentElement.style.setProperty("--muted", ixRgba(tc, .66)); } }
+    if (PG.font) document.body.style.fontFamily = ixFont(PG.font) === "inherit" ? "" : ixFont(PG.font);
   }
 }
 
@@ -1569,6 +1725,8 @@ renderFilters(); renderGrid();
   if (CONFIG.backUrl) document.body.append(h("a", { class: "back glass", href: CONFIG.backUrl }, ico("prev"), (CONFIG.backLabel || "Volver").replace(/^\s*[←‹<«]+\s*/, "")));
   if (!VIDEOS.length) { $("#filters").hidden = true; $("#grid").style.minHeight = "0"; $("#empty").textContent = CONFIG.emptyText || "Pronto vas a ver acá mis trabajos."; $("#empty").hidden = false; }
 }
+
+applyBlocks();
 
 /* ---------- Enlace directo a un proyecto compartido ---------- */
 {
