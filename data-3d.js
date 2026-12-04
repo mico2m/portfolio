@@ -31,8 +31,6 @@ window.PORTFOLIO = {
     ],
     "ctaLabel": "Contactame",
     "ctaUrl": "mirco.moreyra72@gmail.com",
-    "aboutTitle": "Sobre mi",
-    "about": "Soy Mirco",
     "aboutFacts": [],
     "services": [],
     "quotes": [],
