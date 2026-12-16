@@ -579,7 +579,7 @@ window.PORTFOLIO = {
       ],
       "year": 2026,
       "date": "2026-12-15",
-      "duration": "31:00:00",
+      "duration": "",
       "orientation": "horizontal",
       "video": "https://www.youtube.com/watch?v=uTVHSQFwj78",
       "cover": "covers/tomiigd-tu-vez-videoclip-4b06640a-m.webp",
