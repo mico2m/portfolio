@@ -23,6 +23,85 @@ window.PORTFOLIO = {
     ],
     "alsoTitle": "También hago esto",
     "tagline": "Adaptado de cualquier tipo de contenido.",
+    "intro": {
+      "on": false,
+      "showPhoto": true,
+      "hint": true,
+      "card": {
+        "bg": "glass",
+        "c1": "#6d4aff",
+        "c2": "#ff4fa3",
+        "angle": 135,
+        "border": 1,
+        "bcolor": "#ffffff",
+        "bop": 35,
+        "radius": 36,
+        "width": 860,
+        "pad": 56,
+        "shadow": true
+      },
+      "text": {
+        "font": "",
+        "tsize": 76,
+        "tweight": 800,
+        "tcolor": "#f5f6ff",
+        "ssize": 20,
+        "scolor": "#c9cbe6"
+      },
+      "btn": {
+        "bg": "solid",
+        "c1": "#ffffff",
+        "c2": "#9b7bff",
+        "color": "#111122",
+        "size": 16,
+        "radius": 999,
+        "border": 0,
+        "bcolor": "#ffffff"
+      },
+      "anim": {
+        "enter": "rise",
+        "loop": "none"
+      },
+      "buttons": [
+        {
+          "label": "Ver proyectos",
+          "kind": "section",
+          "target": "projects"
+        },
+        {
+          "label": "Contacto",
+          "kind": "section",
+          "target": "contact",
+          "outline": true
+        }
+      ]
+    },
+    "blocks": [
+      {
+        "type": "header",
+        "id": "6emgcdv"
+      },
+      {
+        "type": "projects",
+        "id": "6wdi3qb"
+      },
+      {
+        "type": "about",
+        "id": "813pw56"
+      },
+      {
+        "type": "services",
+        "id": "aqjmhzp"
+      },
+      {
+        "type": "quotes",
+        "id": "lf1zuvk"
+      },
+      {
+        "type": "contact",
+        "id": "x1xjjxs"
+      }
+    ],
     "does": [
       {
         "label": "Edición de video",
@@ -491,6 +570,50 @@ window.PORTFOLIO = {
       "coverSmall": "covers/ay-que-miedo-cdfba739-s.webp",
       "coverSmallW": 180,
       "lqip": "data:image/webp;base64,UklGRgoBAABXRUJQVlA4IP4AAADQBQCdASoYACsAPwFys1MrJqSipWsxYCAJZgALACXqe97xX8OnrJ/JVBxFZTNil69iWOIaDYAAAP7wQef/6yeyoQBUabgq6a/wyMUkAL9B7GB7dBmnRhQzrrgNGI7i5IQSuWLuY30VT/b6WolqaPIVJC+GsztgQBvYDSF6FeGX2dd0S7FhBipGh6W0/rKtXpOIfw4SbeInxVkj2nCtI9QZSr6Zo9cLrdRivawxR7UWrdAw8zdmY9w/c787b5qsg+ngl8VkKrFUHrz/eIvxXOEhD+oi7e4R7sDxFL8Y0ARfeJdjbclt8cK5H1P5ygawC9nGDmInCPjGDcVulQAAAA=="
+    },
+    {
+      "title": "TomiiGD - TU VEZ (Videoclip)",
+      "client": "",
+      "category": [
+        "Musica"
+      ],
+      "year": 2026,
+      "date": "2026-12-15",
+      "duration": "31:00:00",
+      "orientation": "horizontal",
+      "video": "https://www.youtube.com/watch?v=uTVHSQFwj78",
+      "cover": "covers/tomiigd-tu-vez-videoclip-4b06640a-m.webp",
+      "tools": [
+        "premiere",
+        "aftereffects",
+        "blender"
+      ],
+      "description": "",
+      "featured": true,
+      "coverW": 800,
+      "coverSmall": "covers/tomiigd-tu-vez-videoclip-4b06640a-s.webp",
+      "coverSmallW": 400,
+      "lqip": "data:image/webp;base64,UklGRpACAABXRUJQVlA4WAoAAAAgAAAAFwAADQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggogAAALAEAJ0BKhgADgA/AWqsTysmJCIwCAFgIAlsAJ0yhHciwKEBhYACsoky9K1ZuSAA/HcfGIoHgqnjdyuybAqRFlPrIvEot0z8FWS68Lj+bhwoNQWTlpNpTZguM2E/8cbjLT6UFQG8bq2lyJx75a0tIJcis9ednKODGFJyWKh2c2z6B1bFC/NLCk0X705ABDK1LluMwwSsGODGfrhNAkqsPVUAAA=="
+    },
+    {
+      "title": "CELESTINO ROMAGNOLI Y SU MUSEO DE MEMORIAS",
+      "client": "ETER Escuela de Comunicación",
+      "category": [
+        "Documental"
+      ],
+      "year": 2026,
+      "date": "2026-12-04",
+      "duration": "",
+      "orientation": "horizontal",
+      "video": "https://youtu.be/BdHURBKx1b4",
+      "cover": "covers/celestino-romagnoli-y-su-museo-de-me-1912a3d4-m.webp",
+      "tools": [],
+      "description": "Celestino, un inmigrante italiano de 1940 nos cuenta como fue su pequeña vida en Italia, como tuvo que adaptarse al pisar el suelo Argentino y rehacer su vida en mas de una ocasión.\n\nEste trabajo fue realizado para la materia Iluminación y Cámara de la carrera de Producción Audiovisual del instituto ETER Escuela de Comunicación.",
+      "featured": true,
+      "coverW": 800,
+      "coverSmall": "covers/celestino-romagnoli-y-su-museo-de-me-1912a3d4-s.webp",
+      "coverSmallW": 400,
+      "lqip": "data:image/webp;base64,UklGRmYCAABXRUJQVlA4WAoAAAAgAAAAFwAADQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggeAAAANADAJ0BKhgADgA/AXqwUKsopKKwCAFgIAlAAAtyHbCBTG3CUDBZwAD+8qHUFX1ZVWJKb8NnKpfGmovab4KUw9Ng+RteEDbuAIZDah6smvLSG/lv7tYbCC4Hz+OV3iZrJSbAJXkglaB95cM3VVTpqgsZFfVOdz0wAA=="
     }
   ],
   "tools": {}
