@@ -643,6 +643,12 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .simple .tool:hover{transform:none}
 .simple .star{background:rgba(0,0,0,.55); color:#ffd66b; -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none; border:0}
 .simple .sec{margin-top:60px}
+.progs{display:flex; flex-wrap:wrap; gap:26px 30px; justify-content:center}
+.prog{display:flex; flex-direction:column; align-items:center; gap:10px; width:84px; font-size:12.5px; color:var(--muted); text-align:center}
+.progs .tool{width:64px; height:64px; border-radius:16px; font-size:20px}
+.simple .progs{justify-content:flex-start}
+.simple .progs .tool{width:56px; height:56px; border-radius:14px; font-size:18px}
+.simple .progs .tool:hover{transform:none}
 .simple .kick{text-align:left; font-size:12px; letter-spacing:.12em}
 .simple .contact .crow{justify-content:flex-start}
 .simple #contact .glass,.simple .crow>.glass{border-radius:999px}
@@ -695,6 +701,7 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden>No hay videos en esta categoría todavía.</div>
   </div>
+  <section class="sec" id="programs" hidden><h2 class="kick"></h2><div class="progs" id="progRow"></div></section>
   <section class="sec" id="about" hidden><h2 class="kick"></h2><div class="about glass"><p id="aboutText"></p><dl id="aboutFacts"></dl></div></section>
   <section class="sec" id="services" hidden><h2 class="kick"></h2><div class="cards" id="servicesRow"></div></section>
   <section class="sec" id="quotes" hidden><h2 class="kick"></h2><div class="cards" id="quotesRow"></div></section>
@@ -753,6 +760,10 @@ const P = (() => {
 })();
 if (!window.PORTFOLIO) { const e = document.getElementById("empty"); if (e) { e.hidden = false; e.textContent = "No se encontró data.js: tiene que estar en la misma carpeta que index.html."; } }
 const CONFIG = Object.assign({ name: "Tu Nombre", title: "", tagline: "", links: [], socials: [], also: [], aboutFacts: [], services: [], quotes: [] }, P.config);
+/* páginas propias (?pg=), menú y footer */
+const PGS = Array.isArray(CONFIG.pages) ? CONFIG.pages.filter(p => p && p.slug) : [];
+const PG_SLUG = (window.__EDIT && window.__EDIT.pg) || new URLSearchParams(location.search).get("pg") || "";
+const PGV = PGS.find(p => p.slug === PG_SLUG) || null;
 
 /* =====================================================================
    2) PROGRAMAS — la clave es lo que pones en "tools" de cada video.
@@ -1811,10 +1822,6 @@ NB.embed = (b, el) => {
   el.style.setProperty("--bh", ixNum(b.height, 400, 80, 1400) + "px"); el.style.setProperty("--gr", ixNum(b.radius, 12, 0, 80) + "px");
   el.append(h("div", { class: "bmap" }, h("iframe", { src: u, loading: "lazy", title: "Contenido incrustado", allow: "fullscreen; encrypted-media; clipboard-write", allowfullscreen: true }))); return true;
 };
-/* páginas propias (?pg=), menú y footer */
-const PGS = Array.isArray(CONFIG.pages) ? CONFIG.pages.filter(p => p && p.slug) : [];
-const PG_SLUG = (window.__EDIT && window.__EDIT.pg) || new URLSearchParams(location.search).get("pg") || "";
-const PGV = PGS.find(p => p.slug === PG_SLUG) || null;
 const pgHref = s => "/?pg=" + encodeURIComponent(s);
 /* modo edición: solo existe en la vista previa del builder (arrastrar, escalar y rotar objetos sobre la página) */
 function editMode() {
@@ -1855,7 +1862,7 @@ function editMode() {
 }
 function applyBlocks() {
   const wrap = document.querySelector("main.wrap"); if (!wrap) return;
-  const SPECIAL = { header: ".hero", projects: "#blkProjects", about: "#about", services: "#services", quotes: "#quotes", contact: "#contact" };
+  const SPECIAL = { header: ".hero", projects: "#blkProjects", programs: "#programs", about: "#about", services: "#services", quotes: "#quotes", contact: "#contact" };
   let list = Array.isArray(CONFIG.blocks) ? CONFIG.blocks.filter(b => b && b.type) : [];
   if (PGV) { list = (Array.isArray(PGV.blocks) ? PGV.blocks : []).filter(b => b && b.type); Object.values(SPECIAL).forEach(s => { const x = wrap.querySelector(s); if (x) x.style.display = "none"; }); document.body.classList.add("pgview"); if ((PGV.title || "").trim()) document.title = PGV.title.trim() + " · " + CONFIG.name; }
   const seen = PGV ? new Set(Object.keys(SPECIAL)) : new Set(list.filter(b => SPECIAL[b.type]).map(b => b.type));
@@ -1895,6 +1902,10 @@ function applyBlocks() {
   if (sec("services", CONFIG.servicesTitle || "Qué hago", svc.length)) svc.forEach(x => $("#servicesRow").append(h("div", { class: "card2 glass" }, h("b", {}, x.title), x.desc ? h("p", {}, x.desc) : null)));
   const qs = clean(CONFIG.quotes).filter(x => x.text);
   if (sec("quotes", CONFIG.quotesTitle || "Qué dicen", qs.length)) qs.forEach(x => $("#quotesRow").append(h("div", { class: "card2 glass" }, h("q", {}, "“" + x.text.trim() + "”"), (x.author || x.role) ? h("small", {}, h("strong", {}, x.author || ""), x.author && x.role ? " · " : "", x.role || "") : null)));
+  const PR = CONFIG.programs || {};   // «Programas que uso»: automático (los de tus proyectos, del más usado al menos) o una lista elegida a mano
+  { const cnt = {}; VIDEOS.forEach(v => (v.tools || []).forEach(t => { if (typeof t === "string" && TOOLS[t]) cnt[t] = (cnt[t] || 0) + 1; }));
+    const keys = PR.mode === "custom" ? (Array.isArray(PR.list) ? PR.list : []).filter(k => TOOLS[k]) : Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+    if (PR.on !== false && sec("programs", (PR.title || "").trim() || "Programas que uso", keys.length)) keys.forEach(k => $("#progRow").append(h("div", { class: "prog" }, toolBadge(k), h("span", {}, TOOLS[k].name)))); }
   const cv = (CONFIG.cvUrl || "").trim();
   // la pastilla «Contactame | redes» vive solo al final de la página
   const sc = $("#socials");

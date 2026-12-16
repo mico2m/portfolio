@@ -24,7 +24,8 @@ window.PORTFOLIO = {
     "alsoTitle": "También hago esto",
     "tagline": "Adaptado de cualquier tipo de contenido.",
     "intro": {
-      "on": false,
+      "on": true,
+      "subtitle": "Editor de video, animación 3D y diseño gráfico. Buenos Aires.",
       "showPhoto": true,
       "hint": true,
       "card": {
@@ -64,15 +65,9 @@ window.PORTFOLIO = {
       },
       "buttons": [
         {
-          "label": "Ver proyectos",
+          "label": "VER TRABAJOS",
           "kind": "section",
           "target": "projects"
-        },
-        {
-          "label": "Contacto",
-          "kind": "section",
-          "target": "contact",
-          "outline": true
         }
       ]
     },
@@ -84,6 +79,10 @@ window.PORTFOLIO = {
       {
         "type": "projects",
         "id": "6wdi3qb"
+      },
+      {
+        "type": "programs",
+        "id": "prg0001"
       },
       {
         "type": "about",
