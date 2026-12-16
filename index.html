@@ -1632,14 +1632,13 @@ renderFilters(); renderGrid();
     if (UNI) {   // una sola página: cada burbuja filtra por sección; «Todo» las muestra juntas (se ocultan las secciones sin proyectos)
       items = base.map(x => ({ label: x.label, url: x.url, key: SECKEY[pth(x.url || "")] || null })).filter(x => !x.key || VIDEOS.some(v => v._sec === x.key));
       CSECS.forEach(s => { if (VIDEOS.some(v => v._sec === s.key)) items.push({ label: s.label, key: s.key }); });
-      if (items.some(x => x.key)) items.unshift({ label: "Todo", key: "all" });
       items.forEach(x => { if (x.key) x.cur = x.key === secActive; });
     } else items = base.map(x => ({ label: x.label, url: x.url, cur: !!x.url && here(x.url) }));
     // la burbuja activa siempre va en el centro; las otras se reparten a sus lados
     const ai = items.findIndex(x => x.cur);
     if (ai >= 0 && items.length > 2) { const cur = items[ai], rest = items.filter((_, i) => i !== ai); rest.splice(Math.floor(items.length / 2), 0, cur); items = rest; }
     box.replaceChildren(...items.map((x, i) => h("a", { class: "bub " + (x.cur ? "on" : "off"), href: x.key ? SECPATH[x.key] : (x.url || "#"), style: "--i:" + i, "aria-current": x.cur ? "page" : null,
-      onclick: e => { if (UNI && x.key) { e.preventDefault(); setSection(x.key); return; } if (!x.url || x.cur) { e.preventDefault(); const f = $("#filters"); if (f) f.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, x.label)));
+      onclick: e => { if (UNI && x.key) { e.preventDefault(); setSection(x.cur ? "all" : x.key); return; }   /* sin burbuja «Todo»: tocar la activa vuelve a mostrar todo */ if (!x.url || x.cur) { e.preventDefault(); const f = $("#filters"); if (f) f.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, x.label)));
   };
   window.__drawBubbles = draw; draw();
   if (!base.length) box.hidden = true;
