@@ -187,6 +187,8 @@ textarea{resize:vertical;min-height:72px;line-height:1.5}
   .rowg{grid-template-columns:1fr 1fr}
   .rowg .ib{justify-self:end}
 }
+.mini-d{margin-top:12px}.mini-d>summary{cursor:pointer;font-size:13px;color:var(--muted);padding:4px 0}.mini-d[open]>summary{margin-bottom:4px}
+.addbox{margin-top:14px}.addbox>summary{display:block;text-align:center;cursor:pointer;list-style:none}.addbox>summary::-webkit-details-marker{display:none}.addbox .badds{margin-top:10px}
 .durrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.durc{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.durc input{padding:11px 8px;font-size:18px;font-weight:600;text-align:center}.durc span{text-align:center}
 .pgtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.pgt{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--text);cursor:pointer}.pgt.on{background:var(--acc);color:var(--accfg);border-color:var(--acc)}.pgt.add{border-style:dashed;color:var(--muted)}.badds{grid-template-columns:repeat(3,1fr)}
 @media(max-width:700px){.top{padding:0 10px}.top small,#pull,#cfg{display:none}.top b{font-size:14px;white-space:nowrap}.acts{margin-left:auto}}
@@ -216,8 +218,8 @@ textarea{resize:vertical;min-height:72px;line-height:1.5}
 <div class="app" id="app" data-tab="edit">
   <aside class="side">
     <nav id="stabs">
-      <button type="button" data-t="page">Página</button>
       <button type="button" data-t="projects">Proyectos</button>
+      <button type="button" data-t="page">Página</button>
       <button type="button" data-t="settings">Ajustes</button>
     </nav>
     <div class="formcol" id="form"></div>
@@ -690,16 +692,14 @@ function render() {
   };
   $("#form").replaceChildren(...(ev ? [videoEditor(ev)] : tabs[T]().filter(Boolean)));
 }
-let curSide = (() => { try { return localStorage.getItem("portfolio-admin-side") || "page"; } catch (e) { return "page"; } })();
+let curSide = (() => { try { return localStorage.getItem("portfolio-admin-side") || "projects"; } catch (e) { return "projects"; } })();
 function setSide(t) { curSide = t; editingId = null; try { localStorage.setItem("portfolio-admin-side", t); } catch (e) {} render(); refreshPreview(); }
 $("#stabs").querySelectorAll("button").forEach(x => x.addEventListener("click", () => setSide(x.dataset.t)));
 function secPages() {
   const mk = (k, label) => h("button", { type: "button", class: "btn " + (curPage === k ? "primary" : "ghost"), onclick: () => switchPage(k) }, label);
   return h("section", { class: "sec glass pg" }, h("h2", {}, "Sección que estás editando"),
-    h("p", {}, "Cada sección tiene sus propios proyectos. Al publicar se guardan las que modificaste."),
     h("div", { class: "add", style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" }, mk("main", "🎬 Edición de video"), mk("d3", PAGE_DEF.d3.label), mk("dg", PAGE_DEF.dg.label)),
-    curPage === "main" ? secPropias() : null,
-    h("div", { class: "add", style: "display:flex;gap:8px;margin-top:10px" }, btn("▾ Abrir todo", () => { SECTION_TITLES.forEach(t => OPEN[t] = true); saveOpen(); render(); }, "ghost"), btn("▴ Cerrar todo", () => { SECTION_TITLES.forEach(t => OPEN[t] = false); saveOpen(); render(); }, "ghost")));
+    curPage === "main" ? h("details", { class: "mini-d" }, h("summary", {}, "Secciones propias"), secPropias()) : null);
 }
 function secPropias() {
   const c = S.config, list = c.sections = Array.isArray(c.sections) ? c.sections : [];
@@ -984,10 +984,10 @@ function secPagina() {
     return h("div", { class: "bwrap" }, head, open ? h("div", { class: "bbody" }, ...blockEditor(b)) : null);
   });
   const addBtn = (type, icon, label) => h("button", { type: "button", class: "badd", onclick: () => { const nb = Object.assign({ id: uid(), type }, BLOCK_DEF[type]()); list.push(nb); openBlk = nb.id; render(); changed(); } }, h("span", {}, icon), label);
-  return h("div", {}, pagesBar(), h("h3", { class: "sh" }, curPg ? "Bloques de esta página" : "Estructura de la página"), h("p", { class: "hint" }, "Los bloques de tu página, de arriba hacia abajo. Tocá uno para editarlo (también podés tocarlo en la vista previa) y usá las flechas para moverlo."),
+  return h("div", {}, pagesBar(), h("h3", { class: "sh" }, curPg ? "Bloques de esta página" : "Estructura de la página"), h("p", { class: "hint" }, "Tocá un bloque para editarlo (o tocalo en la vista previa)."),
     gridControls(), h("div", { class: "blist" }, ...rows),
-    h("h3", { class: "sh" }, "Agregar"), h("div", { class: "badds" }, ...(curPg ? [] : Object.keys(SPECIAL_JUMP)).filter(t => !list.some(b => b.type === t)).map(t => h("button", { type: "button", class: "badd", onclick: () => { list.push({ id: uid(), type: t }); render(); changed(); } }, h("span", {}, "↺"), "Restaurar: " + BLOCK_NAME[t].split(" (")[0])), addBtn("text", "T", "Texto"), addBtn("image", "▣", "Imagen"), addBtn("video", "▶", "Video"), addBtn("buttons", "◐", "Botones"), addBtn("box", "▭", "Cuadro"), addBtn("divider", "―", "Separador"), addBtn("spacer", "↕", "Espacio"), addBtn("gallery", "▦", "Galería"), addBtn("carousel", "⇄", "Carrusel"), addBtn("columns", "◫", "Columnas"), addBtn("accordion", "☰", "Acordeón"), addBtn("tabs", "⊟", "Pestañas"), addBtn("form", "✉", "Formulario"), addBtn("map", "⌖", "Mapa"), addBtn("embed", "⧉", "Incrustar"),
-      ...(clip ? [h("button", { type: "button", class: "badd", onclick: () => insertBlock(clip, openBlk) }, h("span", {}, "⎘"), "Pegar bloque")] : [])),
+    h("details", { class: "addbox" }, h("summary", { class: "btn" }, "＋ Agregar bloque"), h("div", { class: "badds" }, ...(curPg ? [] : Object.keys(SPECIAL_JUMP)).filter(t => !list.some(b => b.type === t)).map(t => h("button", { type: "button", class: "badd", onclick: () => { list.push({ id: uid(), type: t }); render(); changed(); } }, h("span", {}, "↺"), "Restaurar: " + BLOCK_NAME[t].split(" (")[0])), addBtn("text", "T", "Texto"), addBtn("image", "▣", "Imagen"), addBtn("video", "▶", "Video"), addBtn("buttons", "◐", "Botones"), addBtn("box", "▭", "Cuadro"), addBtn("divider", "―", "Separador"), addBtn("spacer", "↕", "Espacio"), addBtn("gallery", "▦", "Galería"), addBtn("carousel", "⇄", "Carrusel"), addBtn("columns", "◫", "Columnas"), addBtn("accordion", "☰", "Acordeón"), addBtn("tabs", "⊟", "Pestañas"), addBtn("form", "✉", "Formulario"), addBtn("map", "⌖", "Mapa"), addBtn("embed", "⧉", "Incrustar"),
+      ...(clip ? [h("button", { type: "button", class: "badd", onclick: () => insertBlock(clip, openBlk) }, h("span", {}, "⎘"), "Pegar bloque")] : []))),
     tplList());
 }
 function secPerfil() {
