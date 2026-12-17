@@ -1634,7 +1634,7 @@ function openCase(v) {
   const body = $("#mbody");
   body.className = "mbody case";
   body.replaceChildren(
-    h("div", { class: "chead" }, h("h2", {}, v.title), h("div", { class: "meta" }, cats(v).join(" · ")),
+    h("div", { class: "chead" }, h("h2", {}, v.title),
       h("div", { class: "facts" }, fact("Cliente", v.client), dateParts(v) ? fact("Fecha", fmtDate(v, true)) : fact("Año", v.year ? String(v.year) : ""), fact("Tipo", cats(v).join(" · ")))),
     paras.length ? h("div", { class: "desc" }, paras) : null,
     reviewBlock(v),
@@ -1678,7 +1678,6 @@ function openModal(v) {
   const under = o !== "v";
   const info = h("div", { class: "minfo" },
     h("h2", {}, v.title),
-    h("div", { class: "meta" }, cats(v).join(" · ")),
     under ? null : facts,
     paras.length ? h("div", { class: "desc" }, paras) : null,
     reviewBlock(v),
