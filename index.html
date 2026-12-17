@@ -816,7 +816,7 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .case .rev{max-width:680px; margin:6px auto 22px; text-align:left}
 .langbtn{position:fixed; top:16px; right:16px; z-index:80; padding:8px 14px; border-radius:999px; border:1.5px solid rgba(255,255,255,.85); background:rgba(0,0,0,.35); color:#fff; font:600 13px/1 inherit; font-family:inherit; letter-spacing:.1em; cursor:pointer; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); transition:background .2s,color .2s}
 .langbtn:hover{background:#fff; color:#000}
-body:has(#overlay.open) .langbtn{opacity:0; pointer-events:none}
+body:has(#overlay.open) .langbtn,body:has(.lb) .langbtn,body:has(#cmodal) .langbtn,body:has(#landing.reelon) .langbtn,body:has(.cgrid) .langbtn{opacity:0; pointer-events:none}   /* se esconde al abrir un proyecto, imagen, contacto, demoreel o tocar los íconos */
 .langbtn{transition:opacity .2s, background .2s, color .2s}
 @media (max-width:760px){.panel{padding-top:64px}}
 .cmsg{position:absolute; left:0; white-space:nowrap; opacity:0; transition:opacity .9s ease; color:#fff; font-size:15px; font-weight:500; letter-spacing:.02em; pointer-events:none}
