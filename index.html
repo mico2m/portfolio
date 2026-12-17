@@ -2208,7 +2208,7 @@ applyBlocks();
     // el reel va mudo y sin controles (así la rueda sigue scrolleando la página); al hacer clic se activa con sonido y controles
     if (reel) reel.addEventListener("click", () => { if (reel.classList.contains("act")) return; reel.classList.add("act"); if (media.tagName === "VIDEO") { media.muted = false; media.controls = true; media.currentTime = 0; media.play().catch(() => {}); } else if (ytId) media.src = "https://www.youtube.com/embed/" + ytId + "?autoplay=1&controls=1&rel=0&modestbranding=1&playsinline=1"; else media.src = media.src.replace(/muted=1/, "muted=0"); });
     const right = reel ? h("div", { class: "lright" }, reel) : null;
-    let busy = false, until = 0;
+    let busy = false, until = 0, cancel = false;
     // animación propia (no se corta con la inercia de la rueda/trackpad): bloquea la entrada mientras dura y un instante después
     setTimeout(() => document.querySelectorAll("#grid .gs:nth-child(-n+2) .card.reveal").forEach(c => c.classList.add("in")), 600);   // las primeras filas se preparan fuera de pantalla, para que ya estén visibles al llegar
     const go = (instant) => {
@@ -2218,7 +2218,7 @@ applyBlocks();
       const y0 = scrollY, y1 = landing.offsetHeight, dur = instant === true ? 380 : 850, t0 = performance.now(), de = document.documentElement, prev = de.style.scrollBehavior;
       de.style.scrollBehavior = "auto";
       const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      const step = now => { const k = Math.min(1, (now - t0) / dur); scrollTo(0, y0 + (y1 - y0) * ease(k)); if (k < 1) requestAnimationFrame(step); else { de.style.scrollBehavior = prev; until = performance.now() + 450; busy = false; } };
+      const step = now => { if (cancel) { cancel = false; de.style.scrollBehavior = prev; busy = false; return; } const k = Math.min(1, (now - t0) / dur); scrollTo(0, y0 + (y1 - y0) * ease(k)); if (k < 1) requestAnimationFrame(step); else { de.style.scrollBehavior = prev; until = performance.now() + 450; busy = false; } };
       requestAnimationFrame(step);
     };
     const btn = h("button", { type: "button", class: "lbtn", onclick: go }, (CONFIG.ui && CONFIG.ui.lbl && CONFIG.ui.lbl.go) || "VER TRABAJOS", h("span", { class: "lchev" }, ico("next")));
@@ -2231,7 +2231,7 @@ applyBlocks();
     // en el celular (o si la presentación es más alta que la pantalla) no se captura el scroll: se lee con normalidad y el botón lleva a los trabajos
     const hijack = () => matchMedia("(min-width:901px)").matches && landing.offsetHeight <= innerHeight + 40;
     const atTop = () => hijack() && scrollY < 4 && !document.querySelector("#overlay.open") && !document.querySelector(".lb");
-    addEventListener("wheel", e => { if (window.__PV || !hijack() && !busy) return; if (locked()) { e.preventDefault(); return; } if (e.deltaY > 6 && atTop()) { e.preventDefault(); go(true); } }, { passive: false });
+    addEventListener("wheel", () => { if (busy) cancel = true; }, { passive: true });   // la rueda siempre hace scroll normal; si se usa durante la animación del botón, la corta
     addEventListener("keydown", e => { if ((e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey)) && (atTop() || (hijack() && locked())) && !/INPUT|TEXTAREA|BUTTON|A/.test((e.target.tagName || ""))) { e.preventDefault(); trigger(); } });
     let ty = null;
     addEventListener("touchstart", e => { ty = atTop() ? e.touches[0].clientY : null; }, { passive: true });
