@@ -1631,7 +1631,7 @@ function openCase(v) {
   body.className = "mbody case";
   body.replaceChildren(
     h("div", { class: "chead" }, h("h2", {}, v.title), h("div", { class: "meta" }, cats(v).join(" · ")),
-      h("div", { class: "facts" }, fact("Cliente", v.client), dateParts(v) ? fact("Fecha", fmtDate(v, true)) : fact("Año", v.year ? String(v.year) : ""), fact("Duración", durOf(v)))),
+      h("div", { class: "facts" }, fact("Cliente", v.client), dateParts(v) ? fact("Fecha", fmtDate(v, true)) : fact("Año", v.year ? String(v.year) : ""))),
     paras.length ? h("div", { class: "desc" }, paras) : null,
     reviewBlock(v),
     blocks.length ? h("div", { class: "cblocks" }, blocks) : null,
@@ -1668,8 +1668,7 @@ function openModal(v) {
 
   /* en formato horizontal los datos van en el hueco que queda debajo del video; en vertical, junto al texto */
   const facts = h("div", { class: "facts" },
-    fact("Cliente", v.client), dateParts(v) ? fact("Fecha", fmtDate(v, true)) : fact("Año", v.year ? String(v.year) : ""),
-    fact("Duración", durOf(v)));
+    fact("Cliente", v.client), dateParts(v) ? fact("Fecha", fmtDate(v, true)) : fact("Año", v.year ? String(v.year) : ""),);
   const under = o !== "v";
   const info = h("div", { class: "minfo" },
     h("h2", {}, v.title),
