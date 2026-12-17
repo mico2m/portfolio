@@ -2221,6 +2221,14 @@ window.__applyUI = () => {
   if (pos.reel === "left") css(".landing .lright", { order: "-1" });
   if (UI.lbl && UI.lbl.also) { const k = $("#moreb .kick"); if (k) k.textContent = UI.lbl.also; }
   if (R.length) document.head.append(h("style", { id: "uistyle" }, R.join("\n")));
+  window.__fitScale = () => {   // al agrandar/achicar un objeto, lo que está debajo baja/sube conservando la separación entre objetos
+    Object.entries(OBJ).forEach(([k, sel]) => { const el = document.querySelector(sel); if (!el) return;
+      if (el.dataset.fsm !== undefined) { el.style.removeProperty("margin-top"); el.style.removeProperty("margin-bottom"); delete el.dataset.fsm; } });
+    Object.entries(OBJ).forEach(([k, sel]) => { const t = (UI.tf || {})[k], el = document.querySelector(sel); if (!el || !t || !n(t.s) || n(t.s) === 1 || (UI.hide || {})[k]) return;
+      const cs = getComputedStyle(el), H = el.offsetHeight, oy = H ? Math.max(0, Math.min(1, (parseFloat((cs.transformOrigin || "0 0").split(" ")[1]) || 0) / H)) : 0, ex = (n(t.s) - 1) * H, mt = parseFloat(cs.marginTop) || 0, mb = parseFloat(cs.marginBottom) || 0;
+      el.dataset.fsm = "1"; el.style.setProperty("margin-top", (mt + ex * oy) + "px", "important"); el.style.setProperty("margin-bottom", (mb + ex * (1 - oy)) + "px", "important"); });
+  };
+  window.__fitScale(); if (!window.__fsL) { window.__fsL = 1; addEventListener("resize", () => window.__fitScale()); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => window.__fitScale()); addEventListener("load", () => window.__fitScale()); }
 };
 window.__applyUI();
 /* ---------- Portada: presentación a la izquierda + demo reel a la derecha + «Ver trabajos» (botón o scroll) ---------- */
@@ -2333,7 +2341,7 @@ if (window.__PV) {
   const applyBox = (k, el) => { const t = TF[k] || {}; if (t.w) { el.style.setProperty("width", t.w + "px", "important"); el.style.setProperty("max-width", "none", "important"); el.style.setProperty("box-sizing", "border-box", "important"); el.style.setProperty("flex", "none", "important"); if (k === "tag") el.style.setProperty("padding-right", "0", "important"); } else { ["width", "max-width", "box-sizing", "flex", "padding-right"].forEach(p => el.style.removeProperty(p)); }
     if (t.h) el.style.setProperty("min-height", t.h + "px", "important"); else el.style.removeProperty("min-height");
     if (k === "programs") { const g = el.querySelector(".progs"); if (g) { if (t.w) g.style.setProperty("grid-template-columns", "repeat(auto-fill,minmax(84px,1fr))", "important"); else g.style.removeProperty("grid-template-columns"); } } };
-  const apply = (k, el) => { applyBox(k, el); const t = TF[k] || {}; el.style.setProperty("transform", "translate(" + (t.x || 0) + "px," + (t.y || 0) + "px) scale(" + (t.s || 1) + ")", "important"); el.style.setProperty("transform-origin", "0 0", "important"); };
+  const apply = (k, el) => { applyBox(k, el); const t = TF[k] || {}; el.style.setProperty("transform", "translate(" + (t.x || 0) + "px," + (t.y || 0) + "px) scale(" + (t.s || 1) + ")", "important"); if (window.__fitScale) window.__fitScale(); el.style.setProperty("transform-origin", "0 0", "important"); };
   const send = k => parent.postMessage({ src: "pf", t: "tf", key: k, x: Math.round((TF[k] || {}).x || 0), y: Math.round((TF[k] || {}).y || 0), s: Math.round(((TF[k] || {}).s || 1) * 1000) / 1000, w: (TF[k] || {}).w || 0, h: (TF[k] || {}).h || 0 }, "*");
   const snap = v => grid.on && grid.snap ? Math.round(v / grid.size) * grid.size : v;
   const grp = k => groups.find(g => g.includes(k)) || [k];   // un objeto agrupado se elige junto con todo su grupo
