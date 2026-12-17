@@ -315,6 +315,7 @@ html.light{--bg:#f6f6f4;--panel:#fff;--text:#18181b;--muted:#71717a;--line:#e4e4
       </div>
       <div style="display:flex;gap:6px">
         <button class="btn sm ghost tool wide" id="pvTop" type="button" title="Volver al inicio de la vista previa (la presentación)"></button>
+        <button class="btn sm ghost tool wide" id="pvLive" type="button" title="Ver la página como la verá el público, con sus animaciones (escritorio o celular)"></button>
         <button class="btn sm" id="devD" type="button">Escritorio</button>
         <button class="btn sm ghost" id="devP" type="button">Celular</button>
       </div>
@@ -523,6 +524,7 @@ function buildHTML(preview) {
   const { cfg, vids, custom } = buildData();
   let t = TEMPLATE;
   if (CF.site) t = t.replace("<head>", () => '<head><base href="' + siteBase() + '">');
+  if (preview) t = t.replace("<head>", () => "<head><style id=\"pvnoanim\">*,*::before,*::after{animation:none !important}</style>");
   if (preview) t = t.replace("<head>", () => "<head><script>window.__PV=true;addEventListener(\"load\",function(){setTimeout(function(){scrollTo(0," + (Number(lastScroll) || 0) + ")},60)})<\/script>");
   const data = blobify({ config: cfg, videos: vids, tools: custom });
   const DS = /<script id="datasrc">[\s\S]*?<\/script>/;
@@ -1037,7 +1039,7 @@ const IC = {
 };
 const ico = n => { const s = document.createElement("span"); s.className = "ic"; s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (IC[n] || "") + "</svg>"; return s; };
 [["tSel", "select"], ["tMove", "move"], ["tView", "eye"], ["gOn", "grid"], ["gMar", "margins"], ["gDist", "dist"], ["gObj", "snap"]].forEach(([id, n]) => $("#" + id).prepend(ico(n)));
-$("#undo").append(ico("undo"), " Deshacer"); $("#redo").append(ico("redo"), " Rehacer"); $("#pvTop").append(ico("top"), " Presentación"); $("#pvReset").append(ico("reset"), " Restablecer posiciones");
+$("#undo").append(ico("undo"), " Deshacer"); $("#redo").append(ico("redo"), " Rehacer"); $("#pvTop").append(ico("top"), " Presentación"); $("#pvReset").append(ico("reset"));
 const ALG = [["l", "al", "Alinear a la izquierda"], ["c", "ac", "Centrar horizontalmente"], ["r", "ar", "Alinear a la derecha"], ["|"], ["t", "at", "Alinear arriba"], ["m", "am", "Centrar verticalmente"], ["b", "ab", "Alinear abajo"]];
 function alignUI() {
   const sel = h("select", {}, h("option", { value: "" }, "La página (márgenes)"), SELOBJS.length > 1 ? h("option", { value: "sel" }, "La selección") : null, ...Object.keys(OBJN).filter(k => !(SELOBJS.length ? SELOBJS : [SELOBJ]).includes(k)).map(k => h("option", { value: k }, OBJN[k])));
@@ -1859,6 +1861,22 @@ $("#tabEdit").addEventListener("click", () => setTab("edit"));
 $("#tabView").addEventListener("click", () => setTab("view"));
 const setDev = p => { $("#pwrap").classList.toggle("phone", p); $("#devD").classList.toggle("ghost", p); $("#devP").classList.toggle("ghost", !p); };
 $("#devD").addEventListener("click", () => setDev(false));
+/* Vista previa real: la página final, con animaciones, en formato escritorio o celular */
+function openLive(startPhone) {
+  const old = document.getElementById("liveov"); if (old) old.remove();
+  let phone = !!startPhone;
+  const fr = h("iframe", { title: "Vista previa final", style: "border:0;background:#0b0b0c;display:block;width:100%;height:100%" });
+  const holder = h("div", { style: "flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:14px" }, h("div", { id: "livebox", style: "background:#0b0b0c;overflow:hidden;box-shadow:0 20px 70px rgba(0,0,0,.6);transition:width .3s,height .3s,border-radius .3s" }, fr));
+  const bD = h("button", { type: "button", class: "btn sm", onclick: () => set(false) }, "Escritorio"), bP = h("button", { type: "button", class: "btn sm", onclick: () => set(true) }, "Celular");
+  const reload = () => { try { fr.srcdoc = buildHTML(false); } catch (e) { console.error(e); } };
+  const set = p => { phone = p; const bx = document.getElementById("livebox"); bx.style.width = p ? "390px" : "100%"; bx.style.height = p ? "min(844px,100%)" : "100%"; bx.style.borderRadius = p ? "34px" : "10px"; bx.style.border = p ? "8px solid #222" : "0"; bD.classList.toggle("ghost", p); bP.classList.toggle("ghost", !p); reload(); };
+  const close = () => { ov.remove(); document.removeEventListener("keydown", esc, true); };
+  const esc = e => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
+  const ov = h("div", { id: "liveov", style: "position:fixed;inset:0;z-index:500;background:#0b0b0c;display:flex;flex-direction:column" },
+    h("div", { style: "display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line2)" }, h("b", { style: "margin-right:auto" }, "Vista previa final (con animaciones)"), bD, bP, h("button", { type: "button", class: "btn sm ghost", title: "Volver a cargar la página para ver las animaciones otra vez", onclick: reload }, "↻ Reiniciar"), h("button", { type: "button", class: "btn sm", onclick: close }, "Cerrar")), holder);
+  document.body.append(ov); document.addEventListener("keydown", esc, true); set(phone);
+}
+$("#pvLive").append(ico("eye"), " Vista previa"); $("#pvLive").addEventListener("click", () => openLive(document.getElementById("pwrap").classList.contains("phone")));
 $("#devP").addEventListener("click", () => setDev(true));
 
 (async () => {
