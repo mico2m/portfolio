@@ -700,6 +700,10 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .simple .hero h1{order:1}.simple .hero .role{order:2}.simple .hero #heroText{order:3}.simple .hero .avail{order:4}
 .role{margin:0 0 10px; font-size:13px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
 .hero .role[hidden]{display:none}
+/* reflejo que recorre el texto del rol */
+@keyframes roleshine{0%,18%{background-position:130% 0}70%,100%{background-position:-30% 0}}
+.simple .hero .role:not([hidden]){background:linear-gradient(105deg,currentColor 38%,#fff 50%,currentColor 62%) 130% 0/260% 100% no-repeat; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:roleshine 4.5s ease-in-out 1.2s infinite}
+@media(prefers-reduced-motion:reduce){.simple .hero .role:not([hidden]){animation:none; background:none; -webkit-text-fill-color:currentColor}}
 .hero .role{background:none; border:0; padding:0; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; border-radius:0; width:auto}
 
 /* foto de fondo de la presentación: se desvanece hacia abajo (debajo del botón) */
