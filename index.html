@@ -774,6 +774,8 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .landing > .reeldim{position:absolute !important; top:0; bottom:0; left:50%; width:100vw; margin:0 0 0 -50vw; height:auto; z-index:6 !important; background:rgba(0,0,0,var(--rdim,.86)); opacity:0; pointer-events:none; transition:opacity var(--rdt,2s) ease; cursor:pointer}
 .landing.reelon > .reeldim{opacity:1; pointer-events:auto}
 .landing .lcta{position:relative; z-index:8}
+.landing .lcta .lbtn2:not(.lbtn3){transition:opacity var(--rvt,.35s) ease, transform .2s}
+.landing.reelon .lcta .lbtn2:not(.lbtn3){opacity:0 !important; pointer-events:none}
 @media(max-width:900px){.landing .lright{left:0; right:auto; width:100%; align-items:flex-start; padding-top:24px}}
 .lbtn.pulsing{transition:background .5s ease, color .5s ease, box-shadow .5s ease, transform .2s !important}
 .lbtn.pulse{background:#fff !important; color:#000 !important; box-shadow:0 0 0 2px #fff, 0 0 28px rgba(255,255,255,.35) !important}
