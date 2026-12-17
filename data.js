@@ -28,14 +28,15 @@ window.PORTFOLIO = {
       },
       "bg": {
         "img": "assets/fondo-eb90cb3d.webp",
-        "op": 65,
-        "gi": 100,
-        "gs": 17,
+        "op": 100,
+        "gi": 99,
+        "gs": 20,
         "x": 28,
         "scale": 126,
         "y": 56,
-        "ge": 66,
-        "gm": 32
+        "ge": 65,
+        "gm": 14,
+        "fade": 77
       },
       "hide": {
         "avatar": true
