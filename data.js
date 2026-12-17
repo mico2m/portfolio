@@ -22,10 +22,9 @@ window.PORTFOLIO = {
       }
     ],
     "alsoTitle": "También hago esto",
-    "tagline": "Adaptado de cualquier tipo de contenido.",
+    "tagline": "¡Hola! soy Mirco y tengo +8 años de experiencia editando videos utilizando multiples programas.",
     "intro": {
-      "on": true,
-      "subtitle": "Editor de video, animación 3D y diseño gráfico. Buenos Aires.",
+      "on": false,
       "showPhoto": true,
       "hint": true,
       "card": {
@@ -65,24 +64,33 @@ window.PORTFOLIO = {
       },
       "buttons": [
         {
-          "label": "VER TRABAJOS",
+          "label": "Ver proyectos",
           "kind": "section",
           "target": "projects"
+        },
+        {
+          "label": "Contacto",
+          "kind": "section",
+          "target": "contact",
+          "outline": true
         }
       ]
+    },
+    "programs": {
+      "on": true,
+      "title": "",
+      "mode": "auto",
+      "list": []
     },
     "blocks": [
       {
         "type": "header",
-        "id": "6emgcdv"
+        "id": "6emgcdv",
+        "hide": true
       },
       {
         "type": "projects",
         "id": "6wdi3qb"
-      },
-      {
-        "type": "programs",
-        "id": "prg0001"
       },
       {
         "type": "about",
@@ -580,7 +588,7 @@ window.PORTFOLIO = {
       "date": "2026-12-15",
       "duration": "3:06",
       "orientation": "horizontal",
-      "video": "https://www.youtube.com/watch?v=uTVHSQFwj78",
+      "video": "https://www.youtube.com/watch?v=D969ZeF_ukk",
       "cover": "covers/tomiigd-tu-vez-videoclip-4b06640a-m.webp",
       "tools": [
         "premiere",

@@ -19,8 +19,12 @@ window.PORTFOLIO = {
     "backLabel": "← Edición de video",
     "emptyText": "Pronto vas a ver acá mis trabajos de diseño gráfico.",
     "tagline": "Identidades, piezas y diseños.",
+    "does": [],
     "ctaLabel": "Contactame",
     "ctaUrl": "mirco.moreyra72@gmail.com",
+    "aboutFacts": [],
+    "services": [],
+    "quotes": [],
     "links": [],
     "socials": [
       {
@@ -43,10 +47,7 @@ window.PORTFOLIO = {
         "label": "mirkuwu_yt",
         "url": "https://www.youtube.com/@mirkuwu_yt"
       }
-    ],
-    "aboutFacts": [],
-    "services": [],
-    "quotes": []
+    ]
   },
   "videos": [],
   "tools": {}

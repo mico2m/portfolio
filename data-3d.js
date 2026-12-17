@@ -122,6 +122,10 @@ window.PORTFOLIO = {
       ],
       "description": "",
       "featured": true,
+      "coverW": 600,
+      "coverSmall": "covers/sacabollos-gs-ec7afe36-s.webp",
+      "coverSmallW": 300,
+      "lqip": "data:image/webp;base64,UklGRu4AAABXRUJQVlA4IOIAAAAQBQCdASoYABgAPwF2slOrJySiqAgBYCAJaQAD4xJlYVRsi/9X3ESdS51Kv0k5xX8AAP7vhH7l8IkK5SB831S5tXHJtixWudyc/1SA3mgvecZt7UwenHcH2CXhrvVWRmYu6VJ0N/i83yZjeUFq/2xHEgmbzLGtpGLKuiEjT4mFPElM2wVJ3MQrVmJlzl2jpeLMhK1LAWyzd4EMWFkceAx6b1yRZxMfTonJDHFN/fqxS1yDPQuR/sXXItQi4qJKiuMX7gXs430/tk2YH1RbxgzeMyXpht1iWh32RHwfbikAAAAA",
       "images": [
         {
           "src": "gallery/sacabollos-gs-dbd522fb.webp",
@@ -131,11 +135,7 @@ window.PORTFOLIO = {
           "src": "gallery/sacabollos-gs-d7f5f925.webp",
           "thumb": "gallery/sacabollos-gs-d7f5f925-t.webp"
         }
-      ],
-      "coverW": 600,
-      "coverSmall": "covers/sacabollos-gs-ec7afe36-s.webp",
-      "coverSmallW": 300,
-      "lqip": "data:image/webp;base64,UklGRu4AAABXRUJQVlA4IOIAAAAQBQCdASoYABgAPwF2slOrJySiqAgBYCAJaQAD4xJlYVRsi/9X3ESdS51Kv0k5xX8AAP7vhH7l8IkK5SB831S5tXHJtixWudyc/1SA3mgvecZt7UwenHcH2CXhrvVWRmYu6VJ0N/i83yZjeUFq/2xHEgmbzLGtpGLKuiEjT4mFPElM2wVJ3MQrVmJlzl2jpeLMhK1LAWyzd4EMWFkceAx6b1yRZxMfTonJDHFN/fqxS1yDPQuR/sXXItQi4qJKiuMX7gXs430/tk2YH1RbxgzeMyXpht1iWh32RHwfbikAAAAA"
+      ]
     },
     {
       "title": "VIDEOMATCH 3D",
@@ -196,16 +196,16 @@ window.PORTFOLIO = {
         "blender"
       ],
       "description": "",
+      "coverW": 800,
+      "coverSmall": "covers/jake-da95602a-s.webp",
+      "coverSmallW": 400,
+      "lqip": "data:image/webp;base64,UklGRsYAAABXRUJQVlA4ILoAAACQBACdASoYABgAPwFurlArJiQiqA1RYCAJbAC9WAJ6xxQ9fG2MxD/0K+/U54AA/q+McAQzOvQgK4kaKGBH+PJIARe1sEgmHujG4SKyvjp2n/kf+4ZlpxCn8jfpG47QgfAurhzb/UxnJYWzdas+qdILvdGBBgCMm+ayXehxD/OeMgYqZXfyqTNTJIsYLXo+ajRuMhLKLYpy6ZjyPoiJ0zYTbbyx99+fcwjtkbJ6PxW9RzCItMXhWDXVYgA=",
       "images": [
         {
           "src": "gallery/jake-1a61ea6d.webp",
           "thumb": "gallery/jake-1a61ea6d-t.webp"
         }
-      ],
-      "coverW": 800,
-      "coverSmall": "covers/jake-da95602a-s.webp",
-      "coverSmallW": 400,
-      "lqip": "data:image/webp;base64,UklGRsYAAABXRUJQVlA4ILoAAACQBACdASoYABgAPwFurlArJiQiqA1RYCAJbAC9WAJ6xxQ9fG2MxD/0K+/U54AA/q+McAQzOvQgK4kaKGBH+PJIARe1sEgmHujG4SKyvjp2n/kf+4ZlpxCn8jfpG47QgfAurhzb/UxnJYWzdas+qdILvdGBBgCMm+ayXehxD/OeMgYqZXfyqTNTJIsYLXo+ajRuMhLKLYpy6ZjyPoiJ0zYTbbyx99+fcwjtkbJ6PxW9RzCItMXhWDXVYgA="
+      ]
     },
     {
       "title": "Puca",
@@ -222,16 +222,16 @@ window.PORTFOLIO = {
         "blender"
       ],
       "description": "",
+      "coverW": 600,
+      "coverSmall": "covers/puca-2ee2cae2-s.webp",
+      "coverSmallW": 300,
+      "lqip": "data:image/webp;base64,UklGRg4BAABXRUJQVlA4IAIBAABwBQCdASoYABgAPwF2slOrJyQiqAgBYCAJbACdBHAH+ML8xkYrCMGcBiqLYojZ1KjShDAAAP7i/rYvMEkBQltRs0+z6HRSbpAY7G4fJzXbJqyUxxvYlYhL8OsHeh+c+oMCOzw6VV+Hgih6jYUWC0z8LUakwfC4JdSOpj+PaQ10nKQ1ujGeTGG4HsKCJ5SulPqb9qANH1ri9fSkG7T5jrtNMCJkglKs6ThU8iUSZSXXjg5FPQHxRn6eeUFa1YY8W8QTetfL0F8YsIgLVk2dO0epiTOpFGALn8Y4ZfO9VL1Vtv9hY9SRwrtkg73GAKK9LHEU/d7wtZB0kc++4FAGlasAAAA=",
       "images": [
         {
           "src": "gallery/puca-e59a85f1.webp",
           "thumb": "gallery/puca-e59a85f1-t.webp"
         }
-      ],
-      "coverW": 600,
-      "coverSmall": "covers/puca-2ee2cae2-s.webp",
-      "coverSmallW": 300,
-      "lqip": "data:image/webp;base64,UklGRg4BAABXRUJQVlA4IAIBAABwBQCdASoYABgAPwF2slOrJyQiqAgBYCAJbACdBHAH+ML8xkYrCMGcBiqLYojZ1KjShDAAAP7i/rYvMEkBQltRs0+z6HRSbpAY7G4fJzXbJqyUxxvYlYhL8OsHeh+c+oMCOzw6VV+Hgih6jYUWC0z8LUakwfC4JdSOpj+PaQ10nKQ1ujGeTGG4HsKCJ5SulPqb9qANH1ri9fSkG7T5jrtNMCJkglKs6ThU8iUSZSXXjg5FPQHxRn6eeUFa1YY8W8QTetfL0F8YsIgLVk2dO0epiTOpFGALn8Y4ZfO9VL1Vtv9hY9SRwrtkg73GAKK9LHEU/d7wtZB0kc++4FAGlasAAAA="
+      ]
     },
     {
       "title": "Happy Berry",
@@ -248,16 +248,16 @@ window.PORTFOLIO = {
         "blender"
       ],
       "description": "",
+      "coverW": 800,
+      "coverSmall": "covers/happy-berry-53062799-s.webp",
+      "coverSmallW": 400,
+      "lqip": "data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAADwBACdASoYABgAPwFsr0+rJiQiKA1RYCAJbADA3Yt8cLXUMT2ILMrxDsT4m8NJF2AA/m3MLse6zAEXU1l38yHwt6iDcK7tL+pOYV9mXlWFqh16m+F8vgY/1J3J/o+FMj6Up6keR8Bg84GaxnUAAF/uiKu1VRaLS/7C4oBvMA6t6GXlvklRN0CW4dzin8fFAgLlPP6rNzFCW5rDZcTJiCrqVjlieAf9p45gzpUw/OZFIAAA",
       "images": [
         {
           "src": "gallery/happy-berry-eb3892ef.webp",
           "thumb": "gallery/happy-berry-eb3892ef-t.webp"
         }
-      ],
-      "coverW": 800,
-      "coverSmall": "covers/happy-berry-53062799-s.webp",
-      "coverSmallW": 400,
-      "lqip": "data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAADwBACdASoYABgAPwFsr0+rJiQiKA1RYCAJbADA3Yt8cLXUMT2ILMrxDsT4m8NJF2AA/m3MLse6zAEXU1l38yHwt6iDcK7tL+pOYV9mXlWFqh16m+F8vgY/1J3J/o+FMj6Up6keR8Bg84GaxnUAAF/uiKu1VRaLS/7C4oBvMA6t6GXlvklRN0CW4dzin8fFAgLlPP6rNzFCW5rDZcTJiCrqVjlieAf9p45gzpUw/OZFIAAA"
+      ]
     },
     {
       "title": "Plancton",
@@ -274,16 +274,16 @@ window.PORTFOLIO = {
         "blender"
       ],
       "description": "",
+      "coverW": 800,
+      "coverSmall": "covers/plancton-23f3f1ce-s.webp",
+      "coverSmallW": 400,
+      "lqip": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAADwBACdASoYABgAPwF2s1OrJySiqAgBYCAJYgCdM47BJm1yvF/YffWSSVY3DmDXDUAA/lcTJBgsfJKqNDv5TiZLSa9DD2UUZx+yIImKmhlIqtKyi1k+xEFAtE238jeUt92kQr1kjF561kyo5RkhughRNjBs2WqOr9gtcEW4ZsQjZkqb0nPwNDN8AAA=",
       "images": [
         {
           "src": "gallery/plancton-feb4fdb2.webp",
           "thumb": "gallery/plancton-feb4fdb2-t.webp"
         }
-      ],
-      "coverW": 800,
-      "coverSmall": "covers/plancton-23f3f1ce-s.webp",
-      "coverSmallW": 400,
-      "lqip": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAADwBACdASoYABgAPwF2s1OrJySiqAgBYCAJYgCdM47BJm1yvF/YffWSSVY3DmDXDUAA/lcTJBgsfJKqNDv5TiZLSa9DD2UUZx+yIImKmhlIqtKyi1k+xEFAtE238jeUt92kQr1kjF561kyo5RkhughRNjBs2WqOr9gtcEW4ZsQjZkqb0nPwNDN8AAA="
+      ]
     },
     {
       "title": "Gaturro",
@@ -301,6 +301,10 @@ window.PORTFOLIO = {
         "blender"
       ],
       "description": "",
+      "coverW": 800,
+      "coverSmall": "covers/gaturro-10374fc6-s.webp",
+      "coverSmallW": 400,
+      "lqip": "data:image/webp;base64,UklGRgwBAABXRUJQVlA4IAABAADwBgCdASoYABgAPwFysVIrJqSiqAqpYCAJbACdMuN6d+bei5ARYBvHRXge58g+Rc/Rx5VnF5Ts1bfbaFjZ6gXAAP65KaLd+OvT8QZuw+xTMGbwyefBLcdeC4MKM2w2Gs//wXE19XQOR8YiIihEvGarz6m015EffTYtOe53kVNubA7UBI94h6AMry0Et7SSFl3wSFMuRW9o6dGbQ2S54AIFysx962TdWVcC/SUc9/N5wnlAskJvfKzUTzPcScQHEOPN7fyRtPdcjpqHJQh6HEUO6/XTYisOUfK4hlR9vzwdo349//SA/lCec8ChhPauphRoj2KaUIcEQOAjIJlwAAAA",
       "images": [
         {
           "src": "gallery/gaturro-83dff637.webp",
@@ -310,11 +314,7 @@ window.PORTFOLIO = {
           "src": "gallery/gaturro-97113a1d.webp",
           "thumb": "gallery/gaturro-97113a1d-t.webp"
         }
-      ],
-      "coverW": 800,
-      "coverSmall": "covers/gaturro-10374fc6-s.webp",
-      "coverSmallW": 400,
-      "lqip": "data:image/webp;base64,UklGRgwBAABXRUJQVlA4IAABAADwBgCdASoYABgAPwFysVIrJqSiqAqpYCAJbACdMuN6d+bei5ARYBvHRXge58g+Rc/Rx5VnF5Ts1bfbaFjZ6gXAAP65KaLd+OvT8QZuw+xTMGbwyefBLcdeC4MKM2w2Gs//wXE19XQOR8YiIihEvGarz6m015EffTYtOe53kVNubA7UBI94h6AMry0Et7SSFl3wSFMuRW9o6dGbQ2S54AIFysx962TdWVcC/SUc9/N5wnlAskJvfKzUTzPcScQHEOPN7fyRtPdcjpqHJQh6HEUO6/XTYisOUfK4hlR9vzwdo349//SA/lCec8ChhPauphRoj2KaUIcEQOAjIJlwAAAA"
+      ]
     },
     {
       "title": "ALEJO Y VALENTINA 20 AÑOS",
@@ -334,6 +334,10 @@ window.PORTFOLIO = {
       ],
       "description": "",
       "featured": true,
+      "coverW": 600,
+      "coverSmall": "covers/alejo-y-valentina-20-anos-237bb34e-s.webp",
+      "coverSmallW": 300,
+      "lqip": "data:image/webp;base64,UklGRuIAAABXRUJQVlA4INYAAACQBQCdASoYABgAPwFysFIrJqSiqAqpYCAJZADE2aeDnM/Zg4dFWorJiFR6bXbFntx1gusaAAD+78MRWc8WLAuxEr3HGMD0eDJa73/z925HZXjwYHfPbVrpaOPFXAM8QIJIpt2JCT9CKszwzRpHyC6anf+x6nsqZvzHZTjxHRwYCWOACGI+dcZ3xu3wGSvzFR/EEFkU5i181Xbnhi/IXyToGYlILoum0O7djslWZfKeRzIW04OxJRdWqL+0UEkHk9r37w8b/9al6+DfCgEVmINTidCQsAAA",
       "images": [
         {
           "src": "gallery/alejo-y-valentina-20-anos-a68b7cfb.webp",
@@ -355,11 +359,7 @@ window.PORTFOLIO = {
           "src": "gallery/alejo-y-valentina-20-anos-32a2c599.webp",
           "thumb": "gallery/alejo-y-valentina-20-anos-32a2c599-t.webp"
         }
-      ],
-      "coverW": 600,
-      "coverSmall": "covers/alejo-y-valentina-20-anos-237bb34e-s.webp",
-      "coverSmallW": 300,
-      "lqip": "data:image/webp;base64,UklGRuIAAABXRUJQVlA4INYAAACQBQCdASoYABgAPwFysFIrJqSiqAqpYCAJZADE2aeDnM/Zg4dFWorJiFR6bXbFntx1gusaAAD+78MRWc8WLAuxEr3HGMD0eDJa73/z925HZXjwYHfPbVrpaOPFXAM8QIJIpt2JCT9CKszwzRpHyC6anf+x6nsqZvzHZTjxHRwYCWOACGI+dcZ3xu3wGSvzFR/EEFkU5i181Xbnhi/IXyToGYlILoum0O7djslWZfKeRzIW04OxJRdWqL+0UEkHk9r37w8b/9al6+DfCgEVmINTidCQsAAA"
+      ]
     },
     {
       "title": "11:11 BURGERS",
@@ -399,6 +399,10 @@ window.PORTFOLIO = {
         "blender"
       ],
       "description": "",
+      "coverW": 800,
+      "coverSmall": "covers/american-physco-9c66955c-s.webp",
+      "coverSmallW": 400,
+      "lqip": "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAAAwBQCdASoYABgAPwF0rVKrJqOiqAqpYCAJQBf95YJywMCRwNmzFNQ2quaa5QP/gWagAAD+8qRW1FTUxyF27O738/1751a8g0T5QfmYnaFv/Vb4Qj13GA+OTYRj4hzAXJOyi8ovs0IXgjUpjgn7Jp5j/y8jm6zYrrZGnELfy+ZefkKL62oVJ4BUZg9zbDXZsjvYl73bDK2g2eFuuJYcNWmo1RVcmREE4498KfokCpTgAA==",
       "images": [
         {
           "src": "gallery/american-physco-e9fff1d9.webp",
@@ -408,11 +412,7 @@ window.PORTFOLIO = {
           "src": "gallery/american-physco-01d92f08.webp",
           "thumb": "gallery/american-physco-01d92f08-t.webp"
         }
-      ],
-      "coverW": 800,
-      "coverSmall": "covers/american-physco-9c66955c-s.webp",
-      "coverSmallW": 400,
-      "lqip": "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAAAwBQCdASoYABgAPwF0rVKrJqOiqAqpYCAJQBf95YJywMCRwNmzFNQ2quaa5QP/gWagAAD+8qRW1FTUxyF27O738/1751a8g0T5QfmYnaFv/Vb4Qj13GA+OTYRj4hzAXJOyi8ovs0IXgjUpjgn7Jp5j/y8jm6zYrrZGnELfy+ZefkKL62oVJ4BUZg9zbDXZsjvYl73bDK2g2eFuuJYcNWmo1RVcmREE4498KfokCpTgAA=="
+      ]
     },
     {
       "title": "LIVING",
@@ -430,6 +430,10 @@ window.PORTFOLIO = {
         "blender"
       ],
       "description": "",
+      "coverW": 800,
+      "coverSmall": "covers/living-dfa07473-s.webp",
+      "coverSmallW": 400,
+      "lqip": "data:image/webp;base64,UklGRggBAABXRUJQVlA4IPwAAAAQBgCdASoYABgAPwF4tFOrJyUiqAgBYCAJYwALACWU+K9MrDtIOPRgGfha4bapk2ETdtQ6na7pDuAA/vKrmdYMaulM/9App2DLy3qrXKs0D9hJOSJybNZGKS6WGpIhBVP2WYMStA/QUQNyoBbSW6U5pLEtEqMNlnA2O0Rsawngw9xAzOq16XbAli+b4HoUxOth4vmWlX76YQzLcb3IT+LHBYxXcfOgVEpan6EvKsJL6PXwa+D2koTkkPnnQW8HS07bNjF/FqKmOGu39qY5zl14zAb4L2vMTcAyTBpYm6xyhTJqteJ0fH3DuaS0A8H5zI510czbrij1JRZDQAA=",
       "images": [
         {
           "src": "gallery/living-d5e41d06.webp",
@@ -439,11 +443,7 @@ window.PORTFOLIO = {
           "src": "gallery/living-a1cff689.webp",
           "thumb": "gallery/living-a1cff689-t.webp"
         }
-      ],
-      "coverW": 800,
-      "coverSmall": "covers/living-dfa07473-s.webp",
-      "coverSmallW": 400,
-      "lqip": "data:image/webp;base64,UklGRggBAABXRUJQVlA4IPwAAAAQBgCdASoYABgAPwF4tFOrJyUiqAgBYCAJYwALACWU+K9MrDtIOPRgGfha4bapk2ETdtQ6na7pDuAA/vKrmdYMaulM/9App2DLy3qrXKs0D9hJOSJybNZGKS6WGpIhBVP2WYMStA/QUQNyoBbSW6U5pLEtEqMNlnA2O0Rsawngw9xAzOq16XbAli+b4HoUxOth4vmWlX76YQzLcb3IT+LHBYxXcfOgVEpan6EvKsJL6PXwa+D2koTkkPnnQW8HS07bNjF/FqKmOGu39qY5zl14zAb4L2vMTcAyTBpYm6xyhTJqteJ0fH3DuaS0A8H5zI510czbrij1JRZDQAA="
+      ]
     },
     {
       "title": "CELULAR",
@@ -461,6 +461,10 @@ window.PORTFOLIO = {
         "blender"
       ],
       "description": "",
+      "coverW": 800,
+      "coverSmall": "covers/celular-7e868b0c-s.webp",
+      "coverSmallW": 400,
+      "lqip": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAABwBACdASoYABgAPwFyr1KrJqQiqAqpYCAJZwAALj/XSWPaI642id+iprWAAAD+7QzBRQWE+RDhYBdQF69b7qu/ruMNcMs9IUB8xOYOzx47SvT+j58d+SgakpZ17PeB2UHrzGcCTB6rGPe+nVBI4SiIBkCECC0OjRHQ40j+iG3Tnj9FLRlhl5q+MRSZ3kgfsjbjG4wgAAA=",
       "images": [
         {
           "src": "gallery/celular-c61a7909.webp",
@@ -474,11 +478,7 @@ window.PORTFOLIO = {
           "src": "gallery/celular-ae9ec8b8.webp",
           "thumb": "gallery/celular-ae9ec8b8-t.webp"
         }
-      ],
-      "coverW": 800,
-      "coverSmall": "covers/celular-7e868b0c-s.webp",
-      "coverSmallW": 400,
-      "lqip": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAABwBACdASoYABgAPwFyr1KrJqQiqAqpYCAJZwAALj/XSWPaI642id+iprWAAAD+7QzBRQWE+RDhYBdQF69b7qu/ruMNcMs9IUB8xOYOzx47SvT+j58d+SgakpZ17PeB2UHrzGcCTB6rGPe+nVBI4SiIBkCECC0OjRHQ40j+iG3Tnj9FLRlhl5q+MRSZ3kgfsjbjG4wgAAA="
+      ]
     }
   ],
   "tools": {}
