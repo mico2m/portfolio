@@ -741,10 +741,14 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .simple #programs .kick .gn{display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:#fff; color:#000; font-size:15px; font-weight:700; letter-spacing:0; line-height:1; flex:none}
 
 .simple .hero{flex-direction:row; flex-wrap:wrap; align-items:baseline; column-gap:18px}
-.simple .hero #heroText,.simple .hero .avail,.simple .hero .count,.simple .hero .bubbles{flex:0 0 100%}
+.simple .hero .avail,.simple .hero .count,.simple .hero .bubbles{flex:0 0 100%}
+.simple .hero::before{content:""; order:3; flex:0 0 100%; height:0}   /* salto de línea antes de la descripción */
 .simple .hero .avatar{flex:none; margin:0 calc(100% - 68px) 22px 0}
 .simple .hero .role{margin:0 0 12px}
-.simple .hero #heroText{max-width:none; box-sizing:border-box; padding-right:max(0px,calc(100% - 560px))}
+.simple .hero #heroText{flex:none; width:fit-content; max-width:min(100%,560px); box-sizing:border-box}   /* la caja mide lo que mide el texto */
+.simple #programs,.simple .moreb,.simple .contact{width:fit-content; max-width:100%; box-sizing:border-box; margin-left:auto; margin-right:auto}
+.simple .landing .lleft #programs{margin-left:0}
+@media(max-width:560px){.simple #programs{width:100%}}
 /* portada */
 .simple .landing{min-height:100vh; min-height:100svh; display:flex; flex-direction:column; justify-content:center; padding:32px 0 28px; box-sizing:border-box}
 .landing .lgrid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:56px; align-items:center}
