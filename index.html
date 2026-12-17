@@ -702,6 +702,11 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .hero .role[hidden]{display:none}
 .hero .role{background:none; border:0; padding:0; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; border-radius:0; width:auto}
 .simple #programs{margin-bottom:44px}
+.simple .hero{flex-direction:row; flex-wrap:wrap; align-items:baseline; column-gap:18px}
+.simple .hero #heroText,.simple .hero .avail,.simple .hero .count,.simple .hero .bubbles{flex:0 0 100%}
+.simple .hero .avatar{flex:none; margin:0 calc(100% - 68px) 22px 0}
+.simple .hero .role{margin:0 0 12px}
+.simple .hero #heroText{max-width:none; box-sizing:border-box; padding-right:max(0px,calc(100% - 560px))}
 /* portada */
 .simple .landing{min-height:100vh; min-height:100svh; display:flex; flex-direction:column; justify-content:center; padding:32px 0 28px; box-sizing:border-box}
 .landing .lgrid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:56px; align-items:center}
