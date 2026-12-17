@@ -99,7 +99,7 @@ window.PORTFOLIO = {
       }
     ],
     "alsoTitle": "También hago esto",
-    "tagline": "¡Hola! soy Mirco y tengo +8 años de experiencia editando videos utilizando multiples programas.",
+    "tagline": "¡Hola! Soy Mirco y tengo +8 años de experiencia editando videos utilizando múltiples programas.",
     "intro": {
       "on": false,
       "showPhoto": true,
@@ -210,7 +210,7 @@ window.PORTFOLIO = {
   },
   "videos": [
     {
-      "title": "LIONEL SCALONI, DESTINADO A SER CAMPEÓN | CONTRA TODO PRONOSTICO",
+      "title": "LIONEL SCALONI, DESTINADO A SER CAMPEÓN | CONTRA TODO PRONÓSTICO",
       "client": "ETER Escuela de Comunicación",
       "category": [
         "Documental"
@@ -225,7 +225,7 @@ window.PORTFOLIO = {
         "premiere",
         "photoshop"
       ],
-      "description": "Este video-podcast fue realizado como parte de un trabajo universitario de la carrera de Producción Audiovisual en ETER Escuela de Comunicación y adaptado al formato audiovisual para su publicación en la plataforma de YouTube,",
+      "description": "Este video-podcast fue realizado como parte de un trabajo universitario de la carrera de Producción Audiovisual en ETER Escuela de Comunicación y adaptado al formato audiovisual para su publicación en la plataforma de YouTube.",
       "featured": true,
       "coverW": 800,
       "coverSmall": "covers/lionel-scaloni-destinado-a-ser-campe-088500c4-s.webp",
@@ -320,7 +320,7 @@ window.PORTFOLIO = {
       "tools": [
         "premiere"
       ],
-      "description": "Un Gameplays con amigos del juego HaxBall, un juego multijugador de navegador."
+      "description": "Un gameplay con amigos del juego HaxBall, un juego multijugador de navegador."
     },
     {
       "title": "SUPER MARIO 64 MULTIJUGADOR",
@@ -355,7 +355,7 @@ window.PORTFOLIO = {
       "description": ""
     },
     {
-      "title": "EL POLICIA, EL ALBAÑIL Y EL COLECTIVERO | GTA V ONLINE",
+      "title": "EL POLICÍA, EL ALBAÑIL Y EL COLECTIVERO | GTA V ONLINE",
       "client": "",
       "category": [
         "Gameplays"
@@ -409,10 +409,10 @@ window.PORTFOLIO = {
         "premiere",
         "blender"
       ],
-      "description": "¿Que costo tiene grabar un cortometraje un día antes de la fecha de entrega?"
+      "description": "¿Qué costo tiene grabar un cortometraje un día antes de la fecha de entrega?"
     },
     {
-      "title": "RENOVACIÓN DE BELTRAN",
+      "title": "RENOVACIÓN DE BELTRÁN",
       "client": "DE POTRERO",
       "category": [
         "Reels"
@@ -449,7 +449,7 @@ window.PORTFOLIO = {
         "aftereffects",
         "photoshop"
       ],
-      "description": "Fernando Peña fue un conductor de radio y actor (que detestaba a los actores) que se caracterizó por su humor ácido y su capacidad de interpretar múltiples personajes. Con una personalidad sin filtros, Peña hizo estallar de risa a los oyentes durante mas de una década.\nEn este video repasamos su trayectoria y conmemoramos su figura histórica en la radio y televisión Argentina.",
+      "description": "Fernando Peña fue un conductor de radio y actor (que detestaba a los actores) que se caracterizó por su humor ácido y su capacidad de interpretar múltiples personajes. Con una personalidad sin filtros, Peña hizo estallar de risa a los oyentes durante más de una década.\nEn este video repasamos su trayectoria y conmemoramos su figura histórica en la radio y televisión argentina.",
       "featured": true,
       "coverW": 800,
       "coverSmall": "covers/el-hombre-de-las-mil-voces-minibio-d-29d8d2fb-s.webp",
@@ -642,7 +642,7 @@ window.PORTFOLIO = {
       "title": "TomiiGD - TU VEZ (Videoclip)",
       "client": "TomiiGD(Artista)",
       "category": [
-        "Musica"
+        "Música"
       ],
       "year": 2026,
       "date": "2026-12-15",
@@ -677,7 +677,7 @@ window.PORTFOLIO = {
       "tools": [
         "premiere"
       ],
-      "description": "Celestino, un inmigrante italiano de 1940 nos cuenta como fue su pequeña vida en Italia, como tuvo que adaptarse al pisar el suelo Argentino y rehacer su vida en mas de una ocasión.\n\nEste trabajo fue realizado para la materia Iluminación y Cámara de la carrera de Producción Audiovisual del instituto ETER Escuela de Comunicación.",
+      "description": "Celestino, un inmigrante italiano de 1940, nos cuenta cómo fue su pequeña vida en Italia, cómo tuvo que adaptarse al pisar el suelo argentino y rehacer su vida en más de una ocasión.\n\nEste trabajo fue realizado para la materia Iluminación y Cámara de la carrera de Producción Audiovisual del instituto ETER Escuela de Comunicación.",
       "featured": true,
       "coverW": 800,
       "coverSmall": "covers/celestino-romagnoli-y-su-museo-de-me-1912a3d4-s.webp",
