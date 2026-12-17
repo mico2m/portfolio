@@ -156,7 +156,7 @@ window.PORTFOLIO = {
     },
     "programs": {
       "on": true,
-      "title": "PROGRAMAS QUE DOMINO",
+      "title": "HERRAMIENTAS PRINCIPALES",
       "mode": "custom",
       "list": [
         "premiere",
