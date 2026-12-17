@@ -2503,7 +2503,7 @@ window.__applyUI();
         fit(); if (mq.addEventListener) mq.addEventListener("change", fit); else if (mq.addListener) mq.addListener(fit); } } }
     landing.style.setProperty("--rvt", String(FX.rt > 0 ? FX.rt : 0.35) + "s");
     landing.style.setProperty("--rx", String(FX.x ?? 48) + "px");
-    landing.style.setProperty("--rdim", String((FX.dim ?? 86) / 100)); landing.style.setProperty("--rdt", String(FX.fade > 0 ? FX.fade : 2) + "s");
+    landing.style.setProperty("--rdim", String((FX.dim ?? 86) / 100)); landing.style.setProperty("--rdt", String(FX.rt > 0 ? FX.rt : 0.35) + "s");
     hero.before(landing); hero.style.display = ""; left.append(hero); if (prog) { if ((CONFIG.programs || {}).on !== false) prog.style.display = ""; left.append(prog); }   // la portada siempre muestra presentación y programas
     // scrollear hacia abajo desde arriba de todo baja directo a los trabajos
     const trigger = () => go();
