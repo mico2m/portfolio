@@ -2293,7 +2293,7 @@ if (window.__PV) {
   const drawGuides = () => {
     gl.replaceChildren(); if (mode === "off") return;
     const F = frame(), r = union(selEls());
-    if (gd.mar || drag) {   // al mover o redimensionar siempre se muestra la distancia a los márgenes
+    if (gd.mar || drag || performance.now() < NUDGE) {   // al mover o redimensionar siempre se muestra la distancia a los márgenes
       [F.L, F.R].forEach(x => line(x, F.T, x, F.B, "#f59e0b", true)); [F.T, F.B].forEach(y => line(F.L, y, F.R, y, "#f59e0b", true)); line(F.cx, F.T, F.cx, F.B, "rgba(245,158,11,.45)", true);
       if (r && r.w) { const my = r.y + r.h / 2, mx = r.x + r.w / 2; mm(0, my, r.x, my, r.x); mm(r.x + r.w, my, F.W, my, F.W - (r.x + r.w)); mm(mx, F.T, mx, r.y, r.y - F.T); mm(mx, r.y + r.h, mx, F.B, F.B - (r.y + r.h)); }
     }
@@ -2392,9 +2392,10 @@ if (window.__PV) {
   }, true);
   const end = () => { if (!drag) return; justDragged = performance.now(); const ks = drag.items.map(i => i.k); drag = null; SN = null; ks.forEach(send); refresh(); };
   document.addEventListener("pointerup", end, true); document.addEventListener("pointercancel", end, true); document.addEventListener("lostpointercapture", () => setTimeout(() => { if (drag) end(); }, 0), true); addEventListener("blur", end);
+  let NUDGE = 0;
   const nudge = (key, shift) => {   // mover con las flechas: 1 px (con Shift, el tamaño de la grilla)
     if (mode === "off" || !selKeys.length || !/^Arrow/.test(key)) return false;
-    const st = shift ? (grid.size || 16) : 1;
+    const st = shift ? (grid.size || 16) : 1; NUDGE = performance.now() + 1800; setTimeout(refresh, 1850);
     selEls().forEach(({ k, el }) => { const t = TF[k] = TF[k] || {};
       if (key === "ArrowLeft") t.x = (t.x || 0) - st; if (key === "ArrowRight") t.x = (t.x || 0) + st; if (key === "ArrowUp") t.y = (t.y || 0) - st; if (key === "ArrowDown") t.y = (t.y || 0) + st;
       apply(k, el); send(k); });
