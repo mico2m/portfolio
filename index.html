@@ -781,9 +781,12 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .simple .prog > :first-child{transform-origin:50% 100%}
 @keyframes eggj{0%{transform:translateY(0) scale(1,1)}12%{transform:translateY(-24px) scale(.95,1.07)}32%{transform:translateY(0) scale(1.1,.88)}48%{transform:translateY(-8px) scale(.98,1.03)}64%{transform:translateY(0) scale(1.04,.96)}80%,100%{transform:translateY(0) scale(1,1)}}
 .simple .prog.hit > :first-child{animation:eggj .5s ease-out; will-change:transform}
-.simple .progs.cm .prog > :nth-child(2){display:none}
+.simple .prog > :not(.cpad):not(:last-child){transition:opacity .4s ease}
+.simple .progs.cm .prog > :not(.cpad):not(:last-child){opacity:0}
+.simple .prog{position:relative}
 .simple .progs.cm .prog{cursor:pointer}
-.cpad{box-sizing:border-box; display:flex; align-items:center; justify-content:center; border:2px solid #fff; background:transparent; color:#fff; font-weight:700; font-size:17px; letter-spacing:.02em; margin:0 auto; animation:cpin .35s ease-out; user-select:none; transition:background .08s, color .08s}
+.cpad{box-sizing:border-box; position:absolute; left:0; right:0; margin:0 auto; display:flex; align-items:center; justify-content:center; border:2px solid #fff; background:transparent; color:#fff; font-weight:700; font-size:17px; letter-spacing:.02em; user-select:none; opacity:0; transition:opacity .4s ease, background .08s, color .08s; pointer-events:none}
+.cpad.vis{opacity:1; pointer-events:auto}
 .cpad.on{background:#fff; color:#000}
 @keyframes cpin{from{opacity:0;transform:scale(.7)}}
 .simple .prog.eggt > :first-child{animation:eggt .18s ease-out}
@@ -2199,7 +2202,7 @@ function applyBlocks() {
         const KEY = Math.round(num(EG.key, 0)), DEG = [0, 2, 4, 5, 7, 9, 11], QUAL = EG.chords === "major" ? [0, 0, 0, 0, 0, 0, 0] : [0, 1, 1, 0, 0, 1, 2], TRI = [[0, 4, 7], [0, 3, 7], [0, 3, 6]], WAVE = ({ soft: "sine", warm: "triangle", synth: "sawtooth" })[EG.tone] || "triangle";
         const NOTE = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"], QN = EG.chords === "major" ? ["", "", "", "", "", "", ""] : ["", "m", "m", "", "", "m", "°"];
         const chordOf = idx => { const d = idx % 7, oct = Math.floor(idx / 7), root = 60 + KEY + DEG[d] + 12 * oct - (DEG[d] + KEY > 6 ? 12 : 0); return TRI[QUAL[d]].map(x => 440 * Math.pow(2, (root + x - 69) / 12)); };   // do, re, mi, fa, sol, la, si según la posición en la lista
-        const nameOf = idx => NOTE[(KEY + DEG[idx % 7]) % 12] + QN[idx % 7];
+        const nameOf = idx => NOTE[(KEY + DEG[idx % 7]) % 12];   // se muestra solo la nota: Do Re Mi Fa Sol La Si Do
         const row = $("#progRow"), idxOf = el => [...row.children].indexOf(el);
         let cnt = 0, last = null, lastT = 0, AC = null; const M = { on: false, ctx: null, master: null, t: 0 };
         const strum = freqs => {
@@ -2211,21 +2214,23 @@ function applyBlocks() {
             o.connect(lp); lp.connect(g); g.connect(M.master); o.start(st); o.stop(st + 2.4);
           }); });
         };
+        const swapTxt = (sp, txt) => { sp.style.transition = "opacity .2s ease"; sp.style.opacity = "0"; setTimeout(() => { sp.textContent = txt; sp.style.opacity = "1"; setTimeout(() => { sp.style.transition = ""; sp.style.opacity = ""; }, 220); }, 200); };   // los textos cambian con un fundido
+        const idle = () => { clearTimeout(M.t); M.t = setTimeout(() => end(0), DUR); };   // vuelve a la normalidad solo si la persona deja de tocar
         const hit = el => { el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 800); };
-        const play = el => { try { strum(chordOf(idxOf(el))); } catch (e) {} hit(el); const pd = el.querySelector(".cpad"); if (pd) { pd.classList.add("on"); clearTimeout(pd._t); pd._t = setTimeout(() => pd.classList.remove("on"), LIT); } };   // al tocarlo se rellena de blanco con texto negro   // suena UNA vez (sin repetirse)
+        const play = el => { try { strum(chordOf(idxOf(el))); } catch (e) {} hit(el); if (M.on) idle(); const pd = el.querySelector(".cpad"); if (pd) { pd.classList.add("on"); clearTimeout(pd._t); pd._t = setTimeout(() => pd.classList.remove("on"), LIT); } };   // al tocarlo se rellena de blanco con texto negro   // suena UNA vez (sin repetirse)
         const end = ms => {
           if (!M.on) return; M.on = false; clearTimeout(M.t);
-          try { const t = M.ctx.currentTime, g = M.master.gain; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(g.value, 0.0001), t); g.linearRampToValueAtTime(0.0001, t + ms / 1000); const c = M.ctx; setTimeout(() => { try { c.close(); } catch (e) {} }, ms + 150); } catch (e) {}
-          row.classList.remove("cm"); [...row.children].forEach(p => { p.classList.remove("hit"); const c = p.querySelector(".cpad"); if (c) c.remove(); if (p.dataset.lbl !== undefined && p.lastElementChild) { p.lastElementChild.textContent = p.dataset.lbl; delete p.dataset.lbl; } });
+          try { const c = M.ctx; if (ms > 0) { const t = c.currentTime, g = M.master.gain; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(g.value, 0.0001), t); g.linearRampToValueAtTime(0.0001, t + ms / 1000); } setTimeout(() => { try { c.close(); } catch (e) {} }, ms > 0 ? ms + 150 : 3500); } catch (e) {}   // sin corte: si no hay que bajar el sonido (ms = 0), cada nota termina sola
+          row.classList.remove("cm"); [...row.children].forEach(p => { p.classList.remove("hit"); const c = p.querySelector(".cpad"); if (c) { c.classList.remove("vis", "on"); setTimeout(() => c.remove(), 450); } if (p.dataset.lbl !== undefined && p.lastElementChild) { swapTxt(p.lastElementChild, p.dataset.lbl); delete p.dataset.lbl; } });
         };
         const begin = el => {
           try { AC = AC || window.AudioContext || window.webkitAudioContext; M.ctx = new AC(); if (M.ctx.state === "suspended") M.ctx.resume(); M.master = M.ctx.createGain(); M.master.gain.value = VOL * 0.6; M.master.connect(M.ctx.destination); } catch (e) { return; }
           M.on = true;
-          [...row.children].forEach((p, i) => { const b = p.firstElementChild, r = b.getBoundingClientRect(), cs = getComputedStyle(b), pad = h("div", { class: "cpad", style: "width:" + Math.round(r.width) + "px;height:" + Math.round(r.height) + "px;border-radius:" + cs.borderRadius }, nameOf(i)); p.prepend(pad); });
-          [...row.children].forEach((p, i) => { const sp = p.lastElementChild; if (sp) { p.dataset.lbl = sp.textContent; sp.textContent = String(i + 1); } });   // los nombres pasan a ser el número de tecla
+          [...row.children].forEach((p, i) => { const b = p.firstElementChild, r = b.getBoundingClientRect(), cs = getComputedStyle(b), pad = h("div", { class: "cpad", style: "width:" + Math.round(r.width) + "px;height:" + Math.round(r.height) + "px;top:" + b.offsetTop + "px;border-radius:" + cs.borderRadius }, nameOf(i)); p.prepend(pad); });
+          requestAnimationFrame(() => requestAnimationFrame(() => row.querySelectorAll(".cpad").forEach(c => c.classList.add("vis"))));
+          [...row.children].forEach((p, i) => { const sp = p.lastElementChild; if (sp) { p.dataset.lbl = sp.textContent; swapTxt(sp, String(i + 1)); } });   // los nombres pasan a ser el número de tecla
           row.classList.add("cm"); play(el);
-          const t = M.ctx.currentTime; if (FADE > 0) { M.master.gain.setValueAtTime(VOL * 0.6, t + (DUR - FADE) / 1000); M.master.gain.linearRampToValueAtTime(0.0001, t + DUR / 1000); }
-          M.t = setTimeout(() => end(80), DUR);
+          idle();
         };
         document.addEventListener("click", e => { if (M.on && e.target.closest && e.target.closest(".card, .reel, .lbtn2:not(.lbtn3), .stackthumb")) end(CUT); }, true);   // si abren un video, todo baja rápido y suave
         document.addEventListener("play", () => { if (M.on) end(CUT); }, true);
