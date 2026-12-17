@@ -2214,18 +2214,24 @@ function applyBlocks() {
         const end = ms => {
           if (!M.on) return; M.on = false; clearTimeout(M.t);
           try { const t = M.ctx.currentTime, g = M.master.gain; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(g.value, 0.0001), t); g.linearRampToValueAtTime(0.0001, t + ms / 1000); const c = M.ctx; setTimeout(() => { try { c.close(); } catch (e) {} }, ms + 150); } catch (e) {}
-          row.classList.remove("cm"); [...row.children].forEach(p => { p.classList.remove("hit"); const c = p.querySelector(".cpad"); if (c) c.remove(); });
+          row.classList.remove("cm"); [...row.children].forEach(p => { p.classList.remove("hit"); const c = p.querySelector(".cpad"); if (c) c.remove(); if (p.dataset.lbl !== undefined && p.lastElementChild) { p.lastElementChild.textContent = p.dataset.lbl; delete p.dataset.lbl; } });
         };
         const begin = el => {
           try { AC = AC || window.AudioContext || window.webkitAudioContext; M.ctx = new AC(); if (M.ctx.state === "suspended") M.ctx.resume(); M.master = M.ctx.createGain(); M.master.gain.value = VOL * 0.6; M.master.connect(M.ctx.destination); } catch (e) { return; }
           M.on = true;
           [...row.children].forEach((p, i) => { const b = p.firstElementChild, r = b.getBoundingClientRect(), cs = getComputedStyle(b), pad = h("div", { class: "cpad", style: "width:" + Math.round(r.width) + "px;height:" + Math.round(r.height) + "px;border-radius:" + cs.borderRadius }, nameOf(i)); p.prepend(pad); });
+          [...row.children].forEach((p, i) => { const sp = p.lastElementChild; if (sp) { p.dataset.lbl = sp.textContent; sp.textContent = String(i + 1); } });   // los nombres pasan a ser el número de tecla
           row.classList.add("cm"); play(el);
           const t = M.ctx.currentTime; if (FADE > 0) { M.master.gain.setValueAtTime(VOL * 0.6, t + (DUR - FADE) / 1000); M.master.gain.linearRampToValueAtTime(0.0001, t + DUR / 1000); }
           M.t = setTimeout(() => end(80), DUR);
         };
         document.addEventListener("click", e => { if (M.on && e.target.closest && e.target.closest(".card, .reel, .lbtn2:not(.lbtn3), .stackthumb")) end(CUT); }, true);   // si abren un video, todo baja rápido y suave
         document.addEventListener("play", () => { if (M.on) end(CUT); }, true);
+        document.addEventListener("keydown", e => {   // con el teclado (también el numérico) 1, 2, 3… tocan los acordes
+          if (!M.on || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target;
+          if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+          const mc = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || ""), n = mc ? +mc[1] : (/^[1-9]$/.test(e.key) ? +e.key : 0); if (n && row.children[n - 1]) { e.preventDefault(); play(row.children[n - 1]); }
+        });
         row.addEventListener("click", e => {
           const el = e.target.closest(".prog"); if (!el) return; const now = Date.now();
           if (M.on) { play(el); return; }
