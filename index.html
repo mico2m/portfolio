@@ -697,6 +697,24 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .hero .role[hidden]{display:none}
 .hero .role{background:none; border:0; padding:0; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; border-radius:0; width:auto}
 .simple #programs{margin-bottom:44px}
+/* portada */
+.simple .landing{min-height:100vh; min-height:100svh; display:flex; flex-direction:column; justify-content:center; padding:32px 0 28px; box-sizing:border-box}
+.landing .lgrid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:56px; align-items:center}
+.landing .lgrid.solo{grid-template-columns:1fr}
+.landing .lleft .hero{padding:0 0 22px}
+.landing .lleft #programs{margin:0; padding:0}
+.landing .reel{position:relative; width:100%; aspect-ratio:16/9; border-radius:18px; overflow:hidden; background:#000; box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.landing .reel iframe,.landing .reel video{position:absolute; inset:0; width:100%; height:100%; border:0; object-fit:cover; pointer-events:none}
+.landing .reel{cursor:pointer}
+.landing .reel.act{cursor:default}
+.landing .reel.act iframe,.landing .reel.act video{pointer-events:auto}
+.landing .lcta{display:flex; justify-content:center; margin-top:44px}
+.lbtn{display:inline-flex; align-items:center; gap:12px; font:inherit; font-size:16px; font-weight:700; letter-spacing:.04em; padding:15px 30px; border-radius:99px; border:0; background:#fff; color:#000; cursor:pointer; transition:transform .2s}
+.lbtn:hover{transform:translateY(-2px)}
+.lbtn .lchev svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; transform:rotate(90deg); display:block; animation:lbob 1.6s ease-in-out infinite}
+@keyframes lbob{0%,100%{transform:rotate(90deg) translateX(0)}50%{transform:rotate(90deg) translateX(4px)}}
+@media(max-width:900px){.landing .lgrid{grid-template-columns:1fr; gap:28px}.simple .landing{min-height:auto; padding-top:20px}.landing .lcta{margin-top:30px}}
+
 .moreb{margin-top:56px}
 .moreb .bubbles{margin:0 0 0 -14px; justify-content:flex-start}
 .moreb .kick,.simple .moreb .kick{margin:0 0 18px; font-size:24px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#fff; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.1); text-align:left}
@@ -2056,6 +2074,40 @@ function applyBlocks() {
 }
 
 applyBlocks();
+/* ---------- Portada: presentación a la izquierda + demo reel a la derecha + «Ver trabajos» (botón o scroll) ---------- */
+{
+  const wrap = document.querySelector("main.wrap"), hero = wrap && wrap.querySelector(".hero"), prog = $("#programs"), projects = $("#blkProjects");
+  if (wrap && hero && projects && !PGV && !window.__EDIT && CONFIG.theme !== "glass" && CONFIG.landing !== false) {
+    const rs = (CONFIG.demoreel || "").trim(), pvr = rs ? parseVideo(rs) : null;
+    let media = null, ytId = "";
+    if (pvr && pvr.type === "file") media = h("video", { src: pvr.src, autoplay: "", muted: "", loop: "", playsinline: "" });
+    else if (pvr && pvr.type === "iframe") {
+      let src = pvr.src, m;
+      if ((m = rs.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/))) { const id = m[1]; src = "https://www.youtube.com/embed/" + id + "?autoplay=1&mute=1&controls=0&loop=1&playlist=" + id + "&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3"; ytId = id; }
+      else if (/vimeo/.test(src)) src += "&muted=1&loop=1";
+      media = h("iframe", { src, allow: "autoplay; fullscreen; picture-in-picture", allowfullscreen: "", title: "Demo reel", loading: "eager" });
+    }
+    if (media && media.tagName === "VIDEO") media.muted = true;
+    const left = h("div", { class: "lleft" });
+    const reel = media ? h("div", { class: "reel" }, media) : null;
+    // el reel va mudo y sin controles (así la rueda sigue scrolleando la página); al hacer clic se activa con sonido y controles
+    if (reel) reel.addEventListener("click", () => { if (reel.classList.contains("act")) return; reel.classList.add("act"); if (media.tagName === "VIDEO") { media.muted = false; media.controls = true; media.currentTime = 0; media.play().catch(() => {}); } else if (ytId) media.src = "https://www.youtube.com/embed/" + ytId + "?autoplay=1&controls=1&rel=0&modestbranding=1&playsinline=1"; else media.src = media.src.replace(/muted=1/, "muted=0"); });
+    const right = reel ? h("div", { class: "lright" }, reel) : null;
+    const go = () => { const y = landing.offsetHeight; scrollTo({ top: y, behavior: "smooth" }); };
+    const btn = h("button", { type: "button", class: "lbtn", onclick: go }, "VER TRABAJOS", h("span", { class: "lchev" }, ico("next")));
+    const landing = h("section", { class: "landing", id: "landing" }, h("div", { class: "lgrid" + (right ? "" : " solo") }, left, right), h("div", { class: "lcta" }, btn));
+    hero.before(landing); left.append(hero); if (prog) left.append(prog);
+    // scrollear hacia abajo desde arriba de todo baja directo a los trabajos
+    let busy = false;
+    const trigger = () => { if (busy) return; busy = true; go(); setTimeout(() => busy = false, 1000); };
+    const atTop = () => scrollY < 4 && !document.querySelector("#overlay.open") && !document.querySelector(".lb");
+    addEventListener("wheel", e => { if (e.deltaY > 6 && atTop()) { e.preventDefault(); trigger(); } }, { passive: false });
+    addEventListener("keydown", e => { if ((e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey)) && atTop() && !/INPUT|TEXTAREA|BUTTON|A/.test((e.target.tagName || ""))) { e.preventDefault(); trigger(); } });
+    let ty = null;
+    addEventListener("touchstart", e => { ty = atTop() ? e.touches[0].clientY : null; }, { passive: true });
+    addEventListener("touchmove", e => { if (ty !== null && ty - e.touches[0].clientY > 24 && atTop()) { ty = null; trigger(); } }, { passive: true });
+  }
+}
 { const F = CONFIG.footer; if (F && F.on) { const links = (F.links || []).filter(x => x && (x.label || "").trim() && safeUrl(x.url));
   $(".endpad").before(h("footer", { class: "ftr" }, (F.text || "").trim() ? h("p", {}, F.text.trim()) : null, links.length ? h("div", { class: "ftr-l" }, links.map(x => h("a", { href: safeUrl(x.url), target: "_blank", rel: "noopener" }, x.label.trim()))) : null)); } }
 
