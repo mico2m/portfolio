@@ -2213,12 +2213,14 @@ applyBlocks();
     // scrollear hacia abajo desde arriba de todo baja directo a los trabajos
     const trigger = () => go();
     const locked = () => busy || performance.now() < until;
-    const atTop = () => scrollY < 4 && !document.querySelector("#overlay.open") && !document.querySelector(".lb");
-    addEventListener("wheel", e => { if (window.__PV) return; if (locked()) { e.preventDefault(); return; } if (e.deltaY > 6 && atTop()) { e.preventDefault(); trigger(); } }, { passive: false });
-    addEventListener("keydown", e => { if ((e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey)) && (atTop() || locked()) && !/INPUT|TEXTAREA|BUTTON|A/.test((e.target.tagName || ""))) { e.preventDefault(); trigger(); } });
+    // en el celular (o si la presentación es más alta que la pantalla) no se captura el scroll: se lee con normalidad y el botón lleva a los trabajos
+    const hijack = () => matchMedia("(min-width:901px)").matches && landing.offsetHeight <= innerHeight + 40;
+    const atTop = () => hijack() && scrollY < 4 && !document.querySelector("#overlay.open") && !document.querySelector(".lb");
+    addEventListener("wheel", e => { if (window.__PV || !hijack() && !busy) return; if (locked()) { e.preventDefault(); return; } if (e.deltaY > 6 && atTop()) { e.preventDefault(); trigger(); } }, { passive: false });
+    addEventListener("keydown", e => { if ((e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey)) && (atTop() || (hijack() && locked())) && !/INPUT|TEXTAREA|BUTTON|A/.test((e.target.tagName || ""))) { e.preventDefault(); trigger(); } });
     let ty = null;
     addEventListener("touchstart", e => { ty = atTop() ? e.touches[0].clientY : null; }, { passive: true });
-    addEventListener("touchmove", e => { if (locked() && e.cancelable && scrollY < landing.offsetHeight) { e.preventDefault(); return; } if (ty !== null && ty - e.touches[0].clientY > 24 && atTop()) { ty = null; trigger(); } }, { passive: false });
+    addEventListener("touchmove", e => { if (!hijack() && !busy) return; if (locked() && e.cancelable && scrollY < landing.offsetHeight) { e.preventDefault(); return; } if (ty !== null && ty - e.touches[0].clientY > 24 && atTop()) { ty = null; trigger(); } }, { passive: false });
   }
 }
 /* ---------- Editor visual (solo dentro de la vista previa del builder): seleccionar y transformar objetos + grilla ---------- */
