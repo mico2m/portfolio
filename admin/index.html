@@ -1062,13 +1062,21 @@ function openPop(title, ...content) {
   let L = cx + 60; if (L + pw > innerWidth - 10) L = cx - pw - 60; if (L < 10) L = Math.max(10, Math.min(innerWidth - pw - 10, cx - pw / 2));
   let T = Math.max(10, Math.min(innerHeight - ph - 10, cy - 40)); p.style.left = L + "px"; p.style.top = T + "px"; WPOP = p;
 }
+/* campo para cambiar el contenido (el texto) de un objeto desde la rueda */
+function contentField(key) {
+  const C = S.config, lbl = UIS("lbl");
+  const map = { name: [C, "name", "Tu nombre", "Nombre"], role: [C, "title", "", "Rol (texto junto al nombre)"], tag: [C, "tagline", "", "Descripción"], programs: [C.programs = C.programs || {}, "title", "Programas que utilizo", "Título"], also: [lbl, "also", "También hago...", "Título"], contact: [C, "ctaLabel", "Trabajemos juntos", "Título"], secf: [lbl, "feat", "Destacados", "Título de la sección"], sech: [lbl, "h", "Videos horizontales", "Título de la sección"], secv: [lbl, "v", "Videos verticales", "Título de la sección"] };
+  const m = map[key]; if (!m) return null;
+  const i = key === "tag" ? h("textarea", { rows: 3, placeholder: m[2] }) : h("input", { type: "text", placeholder: m[2] });
+  return h("div", { class: "f" }, h("label", {}, "Contenido · " + m[3]), bind(i, m[0], m[1]));
+}
 function showWheel(key, pt) {
   hideWheel(); if (!key || !pt) return; WKEY = key;
   const r = $("#pv").getBoundingClientRect(), iw = $("#pv").contentWindow.innerWidth || r.width, k = r.width / iw;
   let X = r.left + pt.x * k, Y = r.top + pt.y * k; X = Math.max(90, Math.min(innerWidth - 90, X)); Y = Math.max(90, Math.min(innerHeight - 90, Y));
   const sec = SECSID[key], tx = OBJTX[key] || (sec ? "sec" : ""), tf = UIS("tf");
   const items = [];
-  if (tx) items.push(["text", "Texto: color, tamaño, copiar formato", () => openPop(sec ? "Títulos de las secciones" : OBJN[key], h("p", { class: "hint", style: "margin:0 0 8px" }, sec ? "Todos los títulos de sección comparten este estilo." : "Estilo del texto."), (() => { const e = txEditor(tx, ""); e.open = true; return e; })())]);
+  if (tx) items.push(["text", "Texto: color, tamaño, copiar formato", () => openPop(sec ? "Títulos de las secciones" : OBJN[key], contentField(key), h("p", { class: "hint", style: "margin:0 0 8px" }, sec ? "Todos los títulos de sección comparten este estilo." : "Estilo del texto."), (() => { const e = txEditor(tx, ""); e.open = true; return e; })())]);
   if (sec) {
     items.push(["tiles", "Tamaño de las portadas", () => { const c = UIS("cov"), g = UIS("sp"); openPop("Portadas · " + OBJN[key], sl("Portadas por fila (0 = automático)", c, sec, 0, 6, 0, ""), sl("Espacio entre portadas", g, "card", 6, 60, 22), h("p", { class: "hint", style: "margin:6px 0 0" }, "Menos portadas por fila = portadas más grandes. En celular se adapta solo.")); }]);
     items.push(["plus", "Agregar video acá", () => { const nv = blankVideo(); if (sec === "v") nv.orientation = "vertical"; if (sec === "feat") nv.featured = true; S.videos.push(nv); changed(); hideWheel(); curSide = "videos"; openEditor(nv._id); }]);
