@@ -2278,7 +2278,11 @@ if (window.__PV) {
   document.body.append(...edges);
   const box = h("div", { class: "pvo", hidden: true }, h("b", {})), hov = h("div", { class: "pvo hov", hidden: true }, h("b", {})), hnd = h("div", { class: "pvh", hidden: true }), gridEl = h("div", { id: "pvgrid" });
   document.body.append(gridEl, box, hov, hnd);
-  const abs = el => { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; };
+  const abs = el => {
+    const r = el.getBoundingClientRect(); let x0 = r.left, y0 = r.top, x1 = r.right, y1 = r.bottom;
+    if (el.classList && el.classList.contains("gs")) el.querySelectorAll(".gh, .gsb, .gar").forEach(c => { const q = c.getBoundingClientRect(); if (q.width && q.height) { x0 = Math.min(x0, q.left); y0 = Math.min(y0, q.top); x1 = Math.max(x1, q.right); y1 = Math.max(y1, q.bottom); } });   // la caja de una sección incluye título, portadas y flechas
+    return { x: x0 + scrollX, y: y0 + scrollY, w: x1 - x0, h: y1 - y0 };
+  };
   const place = (b, el, label) => { if (!el) { b.hidden = true; return; } const r = abs(el); b.hidden = false; Object.assign(b.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" }); const l = b.querySelector("b"); if (l) l.textContent = label; };
   const drawGrid = () => { const H = Math.max(document.documentElement.scrollHeight, innerHeight), s = Math.max(4, grid.size | 0 || 16); gridEl.style.height = H + "px"; gridEl.style.display = grid.on ? "" : "none"; gridEl.style.backgroundImage = "linear-gradient(to right,rgba(59,130,246,.28) 1px,transparent 1px),linear-gradient(to bottom,rgba(59,130,246,.28) 1px,transparent 1px)"; gridEl.style.backgroundSize = s + "px " + s + "px"; };
   const selEls = () => selKeys.map(k => ({ k, el: document.querySelector(OBJ[k][0]) })).filter(x => x.el);
