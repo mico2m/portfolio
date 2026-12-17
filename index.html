@@ -782,7 +782,8 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 @keyframes eggj{0%{transform:translateY(0) scale(1,1)}12%{transform:translateY(-24px) scale(.95,1.07)}32%{transform:translateY(0) scale(1.1,.88)}48%{transform:translateY(-8px) scale(.98,1.03)}64%{transform:translateY(0) scale(1.04,.96)}80%,100%{transform:translateY(0) scale(1,1)}}
 .simple .progs:not(.cm) .prog.hit > :first-child{animation:eggj .5s ease-out; will-change:transform}
 .simple .progs{transition:opacity .4s ease}
-.simple .progs.out{opacity:0}
+.simple .progs.cm > .prog{opacity:0 !important; transition:opacity .4s ease}
+.simple .progs > .prog{transition:opacity .4s ease}
 .cgrid{display:grid; grid-template-columns:repeat(3,minmax(0,84px)); gap:26px 30px; justify-content:start; opacity:0; transition:opacity .4s ease}
 .cgrid.vis{opacity:1}
 .cp{height:var(--ch,auto); display:flex; flex-direction:column; align-items:center; gap:10px; cursor:pointer; color:#fff; font-size:12.5px; text-align:center; user-select:none}
@@ -2218,7 +2219,7 @@ function applyBlocks() {
             o.connect(lp); lp.connect(g); g.connect(M.master); o.start(st); o.stop(st + 2.4);
           }); });
         };
-        const swapTxt = (sp, txt) => { const a = sp.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards", easing: "ease" }); a.onfinish = () => { sp.textContent = txt; const b = sp.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: "ease" }); b.onfinish = () => { a.cancel(); b.cancel(); }; }; };   // los textos cambian con un fundido (Web Animations: gana sobre cualquier animación CSS del elemento)
+        const swapTxt = (sp, txt) => { const a = sp.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards", easing: "ease" }); a.onfinish = () => { sp.textContent = txt; const b = sp.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: "ease", fill: "forwards" }); b.onfinish = () => { a.cancel(); b.cancel(); }; }; };   // los textos cambian con un fundido (Web Animations: gana sobre cualquier animación CSS del elemento)
         const KP = [7, 8, 9, 4, 5, 6, 1, 2, 3];   // las teclas siguen la disposición del teclado numérico: 7 8 9 / 4 5 6 / 1 2 3
         const SEQ = String(EG.seq || "7 7 8 7 4 9").split(/[^1-9]+/).filter(Boolean).map(n => KP.indexOf(+n)).filter(i => i >= 0), MSG = String(EG.msg || "").trim() || "Mi cumpleaños es el 17 de Octubre :)";
         const secret = i => {   // secuencia secreta (por defecto el «Feliz cumpleaños»): aparece un mensaje debajo, suavemente
@@ -2235,27 +2236,33 @@ function applyBlocks() {
           if (!M.on) return; M.on = false; clearTimeout(M.t); clearTimeout(M.bt);
           try { const c = M.ctx; if (ms > 0) { const t = c.currentTime, g = M.master.gain; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(g.value, 0.0001), t); g.linearRampToValueAtTime(0.0001, t + ms / 1000); } setTimeout(() => { try { c.close(); } catch (e) {} }, ms > 0 ? ms + 150 : 3500); } catch (e) {}   // sin corte: si no hay que bajar el sonido (ms = 0), cada nota termina sola
           if (M.kk) { swapTxt(M.kk, M.k0); M.kk = null; }
+          (M.hid || []).forEach(([e, a]) => { a.cancel(); const r = e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease" }); r.onfinish = () => r.cancel(); e.style.pointerEvents = ""; }); M.hid = null;
           const g = M.grid, w = M.wrap; M.grid = M.wrap = null; M.said = false; M.hist = []; const mg = w.querySelector(".cmsg"); if (mg) { mg.style.transition = "opacity .25s ease"; mg.classList.remove("vis"); }
-          w.style.height = row.offsetHeight + "px"; g.classList.remove("vis"); row.classList.remove("out");   // la altura, los pads y los íconos cambian a la vez, con fundido
-          setTimeout(() => { row.style.cssText = ""; w.replaceWith(row); g.remove(); if (M.L) { M.L.style.cssText = M.Ls; M.L = null; } }, 480);
+          w.style.height = M.h0 + "px"; g.classList.remove("vis"); row.classList.remove("cm");   // la altura, los pads y los íconos cambian a la vez, con fundido (los íconos no se mueven del DOM: no reinician su animación de entrada)
+          setTimeout(() => { ["position", "height", "transition", "overflow-anchor"].forEach(p => row.style.removeProperty(p)); g.remove(); if (mg) mg.remove(); if (M.L) { M.L.style.cssText = M.Ls; M.L = null; } }, 480);
         };
         const begin = el => {
           try { AC = AC || window.AudioContext || window.webkitAudioContext; M.ctx = new AC(); if (M.ctx.state === "suspended") M.ctx.resume(); M.master = M.ctx.createGain(); M.master.gain.value = VOL * 0.6; M.master.connect(M.ctx.destination); } catch (e) { return; }
           M.on = true;
           const b = row.firstElementChild.firstElementChild, r = b.getBoundingClientRect(), cs = getComputedStyle(b), sz = Math.round(r.width) + "px", h0 = row.offsetHeight, rc = getComputedStyle(row), pr = row.firstElementChild.getBoundingClientRect();   // mismas medidas y separación que los íconos originales
-          const grid = h("div", { class: "cgrid" }), wrap = h("div", { class: "cwrap", style: "overflow-anchor:none;position:relative;height:" + h0 + "px;transition:height .45s ease" }); M.grid = grid; M.wrap = wrap;
+          const grid = h("div", { class: "cgrid" }), wrap = row; M.grid = grid; M.wrap = wrap; M.h0 = h0;
           for (let i = 0; i < 8; i++) grid.append(h("div", { class: "cp", "data-i": i }, h("div", { class: "cpad", style: "width:" + sz + ";height:" + sz + ";border-radius:" + cs.borderRadius }, nameOf(i)), h("span", {}, String(KP[i]))));   // 3 por fila, como el teclado numérico: 7 8 9 / 4 5 6 / 1 2
           const L = document.querySelector("#landing"), lg = L && L.querySelector(".lgrid"); if (L && lg && L.contains(row)) { M.L = L; M.Ls = L.style.cssText; const off = lg.getBoundingClientRect().top - L.getBoundingClientRect().top; L.style.justifyContent = "flex-start"; L.style.paddingTop = off + "px"; }   // el bloque queda anclado arriba: no se corre el título mientras crece o se achica la sección
-          row.before(wrap); wrap.append(row, grid); row.style.cssText = "position:absolute;left:0;right:0;top:0"; grid.style.cssText = "display:grid;position:absolute;left:0;right:0;top:0;gap:" + rc.rowGap + " " + rc.columnGap + ";grid-template-columns:repeat(3," + Math.round(pr.width) + "px);--ch:" + Math.round(pr.height) + "px";
+          M.hid = [...document.querySelectorAll("#landing .hero, #landing .lcta")].map(e => { const a = e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: "forwards", easing: "ease" }); e.style.pointerEvents = "none"; return [e, a]; });   // el nombre y el resto de la portada se desvanecen
+          M.sy = window.scrollY; M.fresh = true; setTimeout(() => { M.fresh = false; }, 0);
+          [...row.children].forEach(p => { p.classList.remove("rise"); p.style.animation = "none"; });   // su animación de entrada ya terminó; así el fundido de opacidad funciona en ambos sentidos
+          row.style.position = "relative"; row.style.height = h0 + "px"; row.style.transition = "height .45s ease"; row.style.overflowAnchor = "none"; row.append(grid); grid.style.cssText = "display:grid;position:absolute;left:0;right:0;top:0;gap:" + rc.rowGap + " " + rc.columnGap + ";grid-template-columns:repeat(3," + Math.round(pr.width) + "px);--ch:" + Math.round(pr.height) + "px";
           const h1 = grid.offsetHeight;
           grid.addEventListener("click", e => { const c = e.target.closest(".cp"); if (c && M.on) play(c); });
-          const kk = row.parentElement.parentElement.querySelector(".kick"); if (kk) { M.kk = kk; M.k0 = kk.textContent; swapTxt(kk, String(EG.title || "").trim() || "TOCATE ALGO"); }   // el título de la sección cambia
+          const kk = row.parentElement.querySelector(".kick"); if (kk) { M.kk = kk; M.k0 = kk.textContent; swapTxt(kk, String(EG.title || "").trim() || "TOCATE ALGO"); }   // el título de la sección cambia
           const i0 = idxOf(el); try { strum(chordOf(i0)); } catch (e) {}
-          requestAnimationFrame(() => requestAnimationFrame(() => { wrap.style.height = h1 + "px"; row.classList.add("out"); grid.classList.add("vis"); const c = grid.children[i0]; if (c) { hit(c); c.firstElementChild.classList.add("on"); setTimeout(() => c.firstElementChild.classList.remove("on"), LIT); } }));
+          requestAnimationFrame(() => requestAnimationFrame(() => { wrap.style.height = h1 + "px"; row.classList.add("cm"); grid.classList.add("vis"); const c = grid.children[i0]; if (c) { hit(c); c.firstElementChild.classList.add("on"); setTimeout(() => c.firstElementChild.classList.remove("on"), LIT); } }));
           idle();
         };
         document.addEventListener("click", e => { if (M.on && e.target.closest && e.target.closest(".card, .reel, .lbtn2:not(.lbtn3), .stackthumb")) end(CUT); }, true);   // si abren un video, todo baja rápido y suave
         document.addEventListener("play", () => { if (M.on) end(CUT); }, true);
+        document.addEventListener("click", e => { if (!M.on || M.fresh) return; if (!(e.target.closest && e.target.closest(".cp"))) end(CUT); });   // tocar fuera de los acordes (espacio vacío) lo desactiva
+        window.addEventListener("scroll", () => { if (M.on && window.scrollY - M.sy > 24) end(CUT); }, { passive: true });   // scrollear hacia abajo lo desactiva
         document.addEventListener("keydown", e => {   // con el teclado (también el numérico) 1, 2, 3… tocan los acordes
           if (!M.on || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target;
           if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
