@@ -1683,7 +1683,7 @@ renderFilters(); renderGrid();
     if (UNI) {   // una sola página: cada burbuja filtra por sección; «Todo» las muestra juntas (se ocultan las secciones sin proyectos)
       items = base.map(x => ({ label: x.label, url: x.url, key: SECKEY[pth(x.url || "")] || null })).filter(x => !x.key || VIDEOS.some(v => v._sec === x.key));
       CSECS.forEach(s => { if (VIDEOS.some(v => v._sec === s.key)) items.push({ label: s.label, key: s.key }); });
-      items.forEach(x => { if (x.key) x.cur = x.key === secActive; });
+      items = items.filter(x => !x.key || x.key !== secActive);   // «Otras secciones»: solo las que no son la actual
     } else items = base.map(x => ({ label: x.label, url: x.url, cur: !!x.url && here(x.url) }));
     // la burbuja activa siempre va en el centro; las otras se reparten a sus lados
     const ai = items.findIndex(x => x.cur);
