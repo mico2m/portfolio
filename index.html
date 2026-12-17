@@ -1224,28 +1224,30 @@ function renderGrid() {
     list.filter(v => !v.featured && oriKey(v) !== "v").forEach(v => put("Videos horizontales", v));
     list.filter(v => !v.featured && oriKey(v) === "v").forEach(v => put("Videos verticales", v));
     const subs = v => (v.category && v.category.length) ? v.category : ["Otros"];
-    const nodes = [];
-    secs.forEach(t => {
+    const reveal = root => root.querySelectorAll(".card").forEach((c, i) => { c.classList.add("reveal"); c.style.setProperty("--d", (i % 6) * 70 + "ms"); io ? io.observe(c) : c.classList.add("in"); });
+    const redo = (t, node) => { const n = mk(t); node.replaceWith(n); n.querySelectorAll(".card").forEach(c => c.classList.add("reveal", "in")); fitTitles(); };   // solo se rehace la sección tocada
+    const mk = t => {
       const all = by[t], sel = GSEL[t] || "", cnt = {};
       all.forEach(v => subs(v).forEach(c => cnt[c] = (cnt[c] || 0) + 1));
       const names = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
       const shown = sel && cnt[sel] ? all.filter(v => subs(v).includes(sel)) : all;
       const open = !GCLOSED[t];
-      const head = h("button", { type: "button", class: "gh", "aria-expanded": String(open), onclick: () => { GCLOSED[t] = open; renderGrid(); } },
+      const head = h("button", { type: "button", class: "gh", "aria-expanded": String(open), onclick: () => { GCLOSED[t] = open; redo(t, sec); } },
         h("span", { class: "ght" }, t), h("span", { class: "gn" }, String(all.length)), h("span", { class: "gc" }, ico("next")));
       const body = h("div", { class: "gsb" });
       if (names.length > 1) body.append(h("div", { class: "gsub" },
-        ...["", ...names].map(n => h("button", { type: "button", class: "sc" + ((sel === n || (!sel && !n) || (sel && !cnt[sel] && !n)) ? " on" : ""), onclick: () => { GSEL[t] = n; renderGrid(); } }, n ? n : "Todos", h("small", {}, String(n ? cnt[n] : all.length))))));
+        ...["", ...names].map(n => h("button", { type: "button", class: "sc" + ((sel === n || (!sel && !n) || (sel && !cnt[sel] && !n)) ? " on" : ""), onclick: () => { GSEL[t] = n; redo(t, sec); } }, n ? n : "Todos", h("small", {}, String(n ? cnt[n] : all.length))))));
       const inner = h("div", { class: "gsg" }, ...shown.map(renderCard));
       const bp = h("button", { type: "button", class: "gar l", "aria-label": "Anterior", onclick: () => inner.scrollBy({ left: -inner.clientWidth, behavior: "smooth" }) }, ico("prev"));
       const bn = h("button", { type: "button", class: "gar r", "aria-label": "Siguiente", onclick: () => inner.scrollBy({ left: inner.clientWidth, behavior: "smooth" }) }, ico("next"));
       const upd = () => { const m = inner.scrollWidth - inner.clientWidth > 4; bp.hidden = !m || inner.scrollLeft < 4; bn.hidden = !m || inner.scrollLeft > inner.scrollWidth - inner.clientWidth - 4; };
       inner.addEventListener("scroll", upd, { passive: true }); setTimeout(upd, 60); setTimeout(upd, 600); addEventListener("resize", upd);
       body.append(h("div", { class: "gsw" }, inner, bp, bn));
-      nodes.push(h("section", { class: "gs" + (open ? "" : " closed") }, head, body));
-    });
-    $("#grid").replaceChildren(...nodes);
-    $("#grid").querySelectorAll(".card").forEach((c, i) => { c.classList.add("reveal"); c.style.setProperty("--d", (i % 6) * 70 + "ms"); io ? io.observe(c) : c.classList.add("in"); });
+      const sec = h("section", { class: "gs" + (open ? "" : " closed") }, head, body);
+      return sec;
+    };
+    $("#grid").replaceChildren(...secs.map(mk));
+    reveal($("#grid"));
     $("#empty").hidden = list.length > 0;
     fitTitles();
     return;
