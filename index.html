@@ -2130,6 +2130,8 @@ applyBlocks();
   css(".simple .sc", { background: c.fill || null, "border-width": px(c.stroke), "border-color": c.strokeColor || null, color: c.text || null });
   css(".simple .sc.on", { background: co.fill || null, "border-color": co.fill || null, color: co.text || null });
   css(".lbtn", { background: b.fill || null, color: b.text || null, "border": (n(b.stroke) !== null || b.strokeColor) ? (n(b.stroke) || 0) + "px solid " + (b.strokeColor || "#fff") : null });
+  const OBJ = { avatar: ".simple .hero .avatar", name: ".simple .hero h1", role: ".simple .hero .role", tag: ".simple .hero #heroText", programs: ".simple #programs", reel: ".landing .lright", btn: ".landing .lcta .lbtn", also: ".simple .moreb", contact: ".simple .contact" };
+  Object.entries(OBJ).forEach(([k, sel]) => { const t = (UI.tf || {})[k]; if (t && (n(t.x) || n(t.y) || (n(t.s) && n(t.s) !== 1))) css(sel, { transform: "translate(" + (n(t.x) || 0) + "px," + (n(t.y) || 0) + "px) scale(" + (n(t.s) || 1) + ")", "transform-origin": "0 0" }); });
   const pos = UI.pos || {};
   if (pos.align === "center") { css(".simple .hero", { "justify-content": "center", "text-align": "center" }); css(".simple .hero .avatar", { "margin-left": "auto", "margin-right": "auto" }); css(".simple .hero #heroText", { "padding-right": "0", margin: "0 auto" }); css(".simple .progs", { "justify-content": "center" }); css(".simple #programs .kick", { "text-align": "center" }); }
   if (pos.reel === "left") css(".landing .lright", { order: "-1" });
@@ -2178,6 +2180,56 @@ applyBlocks();
     addEventListener("touchstart", e => { ty = atTop() ? e.touches[0].clientY : null; }, { passive: true });
     addEventListener("touchmove", e => { if (locked() && e.cancelable && scrollY < landing.offsetHeight) { e.preventDefault(); return; } if (ty !== null && ty - e.touches[0].clientY > 24 && atTop()) { ty = null; trigger(); } }, { passive: false });
   }
+}
+/* ---------- Editor visual (solo dentro de la vista previa del builder): seleccionar y transformar objetos + grilla ---------- */
+if (window.__PV) {
+  const OBJ = { avatar: [".simple .hero .avatar", "Foto"], name: [".simple .hero h1", "Nombre"], role: [".simple .hero .role", "Rol"], tag: [".simple .hero #heroText", "Descripción"], programs: [".simple #programs", "Programas"], reel: [".landing .lright", "Demo reel"], btn: [".landing .lcta .lbtn", "Botón"], also: [".simple .moreb", "También hago"], contact: [".simple .contact", "Contacto"] };
+  let mode = "select", grid = { on: false, size: 16, snap: true }, selKey = "", drag = null;
+  const UIo = (CONFIG.ui = CONFIG.ui || {}), TF = UIo.tf = UIo.tf || {};
+  const find = t => { let best = null; for (const [k, [sel]] of Object.entries(OBJ)) { const el = document.querySelector(sel); if (el && el.contains(t) && (!best || best.el.contains(el))) best = { k, el }; } return best; };
+  const style = document.head.appendChild(h("style", {}, ".pvo{position:absolute;z-index:99990;pointer-events:none;border:2px solid #3b82f6;border-radius:4px;box-sizing:border-box}.pvo.hov{border-style:dashed;opacity:.8}.pvo b{position:absolute;left:-2px;top:-22px;background:#3b82f6;color:#fff;font:600 11px/1 system-ui;padding:4px 7px;border-radius:4px 4px 4px 0;white-space:nowrap}.pvh{position:absolute;z-index:99991;width:14px;height:14px;background:#fff;border:2px solid #3b82f6;border-radius:3px;cursor:nwse-resize;pointer-events:auto}#pvgrid{position:absolute;left:0;top:0;width:100%;z-index:99980;pointer-events:none}body.pvm-select [data-pvk],body.pvm-select .card{cursor:default}body.pvm-move [data-pvk]{cursor:move}"));
+  const box = h("div", { class: "pvo", hidden: true }, h("b", {})), hov = h("div", { class: "pvo hov", hidden: true }, h("b", {})), hnd = h("div", { class: "pvh", hidden: true }), gridEl = h("div", { id: "pvgrid" });
+  document.body.append(gridEl, box, hov, hnd);
+  const abs = el => { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; };
+  const place = (b, el, label) => { if (!el) { b.hidden = true; return; } const r = abs(el); b.hidden = false; Object.assign(b.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" }); const l = b.querySelector("b"); if (l) l.textContent = label; };
+  const drawGrid = () => { const H = Math.max(document.documentElement.scrollHeight, innerHeight), s = Math.max(4, grid.size | 0 || 16); gridEl.style.height = H + "px"; gridEl.style.display = grid.on ? "" : "none"; gridEl.style.backgroundImage = "linear-gradient(to right,rgba(59,130,246,.28) 1px,transparent 1px),linear-gradient(to bottom,rgba(59,130,246,.28) 1px,transparent 1px)"; gridEl.style.backgroundSize = s + "px " + s + "px"; };
+  const refresh = () => { document.body.classList.toggle("pvm-select", mode === "select"); document.body.classList.toggle("pvm-move", mode === "move"); const sel = selKey && OBJ[selKey] && document.querySelector(OBJ[selKey][0]); if (mode === "off") { box.hidden = hnd.hidden = hov.hidden = true; } else { place(box, sel, selKey ? OBJ[selKey][1] : ""); if (sel && mode === "move") { const r = abs(sel); hnd.hidden = false; hnd.style.left = (r.x + r.w - 8) + "px"; hnd.style.top = (r.y + r.h - 8) + "px"; } else hnd.hidden = true; } drawGrid(); };
+  const tag = () => { Object.keys(OBJ).forEach(k => { const el = document.querySelector(OBJ[k][0]); if (el) el.setAttribute("data-pvk", k); }); };
+  const apply = (k, el) => { const t = TF[k] || {}; el.style.setProperty("transform", "translate(" + (t.x || 0) + "px," + (t.y || 0) + "px) scale(" + (t.s || 1) + ")", "important"); el.style.setProperty("transform-origin", "0 0", "important"); };
+  const send = k => parent.postMessage({ src: "pf", t: "tf", key: k, x: Math.round((TF[k] || {}).x || 0), y: Math.round((TF[k] || {}).y || 0), s: Math.round(((TF[k] || {}).s || 1) * 1000) / 1000 }, "*");
+  const snap = v => grid.on && grid.snap ? Math.round(v / grid.size) * grid.size : v;
+  const select = k => { selKey = k; parent.postMessage({ src: "pf", t: "sel", key: k }, "*"); refresh(); };
+  tag();
+  addEventListener("message", e => { const d = e.data; if (!d || d.src !== "pfb") return; if (d.t === "tool") { mode = d.mode || "select"; grid = Object.assign(grid, d.grid || {}); if (d.sel !== undefined) selKey = d.sel; tag(); refresh(); } });
+  addEventListener("scroll", refresh, { passive: true }); addEventListener("resize", refresh); setTimeout(refresh, 400); setTimeout(refresh, 1500);
+  document.addEventListener("mousemove", e => { if (mode === "off" || drag) return; const f = find(e.target); place(hov, f && f.k !== selKey ? f.el : null, f ? OBJ[f.k][1] : ""); }, true);
+  document.addEventListener("click", e => { if (mode === "off") return; const f = find(e.target); if (e.target.closest(".card")) return; if (f) { e.preventDefault(); e.stopPropagation(); select(f.k); } else if (!e.target.closest(".pvh")) { selKey = ""; parent.postMessage({ src: "pf", t: "sel", key: "" }, "*"); refresh(); } }, true);
+  document.addEventListener("pointerdown", e => {
+    if (mode !== "move" || e.button) return;
+    const hn = e.target.closest(".pvh");
+    const f = hn ? (selKey && { k: selKey, el: document.querySelector(OBJ[selKey][0]) }) : (!e.target.closest(".card") && find(e.target));
+    if (!f || !f.el) return;
+    e.preventDefault(); e.stopPropagation(); if (f.k !== selKey) select(f.k);
+    const t = TF[f.k] = TF[f.k] || {}, r = f.el.getBoundingClientRect();
+    drag = { k: f.k, el: f.el, scale: !!hn, sx: e.clientX, sy: e.clientY, x0: t.x || 0, y0: t.y || 0, s0: t.s || 1, w0: r.width };
+    try { document.documentElement.setPointerCapture && 0; } catch (er) {}
+  }, true);
+  document.addEventListener("pointermove", e => {
+    if (!drag) return; e.preventDefault();
+    const t = TF[drag.k];
+    if (drag.scale) { const w = Math.max(10, drag.w0 + (e.clientX - drag.sx)); t.s = Math.min(6, Math.max(.2, drag.s0 * w / drag.w0)); }
+    else { t.x = snap(drag.x0 + e.clientX - drag.sx); t.y = snap(drag.y0 + e.clientY - drag.sy); }
+    apply(drag.k, drag.el); refresh();
+  }, true);
+  const end = () => { if (!drag) return; const k = drag.k; drag = null; send(k); };
+  document.addEventListener("pointerup", end, true); document.addEventListener("pointercancel", end, true);
+  addEventListener("keydown", e => {
+    if (mode !== "move" || !selKey || !/^Arrow/.test(e.key)) return; e.preventDefault();
+    const st = e.shiftKey ? (grid.size || 16) : 1, t = TF[selKey] = TF[selKey] || {}, el = document.querySelector(OBJ[selKey][0]);
+    if (e.key === "ArrowLeft") t.x = (t.x || 0) - st; if (e.key === "ArrowRight") t.x = (t.x || 0) + st; if (e.key === "ArrowUp") t.y = (t.y || 0) - st; if (e.key === "ArrowDown") t.y = (t.y || 0) + st;
+    apply(selKey, el); refresh(); send(selKey);
+  });
+  parent.postMessage({ src: "pf", t: "ready" }, "*");
 }
 { const F = CONFIG.footer; if (F && F.on) { const links = (F.links || []).filter(x => x && (x.label || "").trim() && safeUrl(x.url));
   $(".endpad").before(h("footer", { class: "ftr" }, (F.text || "").trim() ? h("p", {}, F.text.trim()) : null, links.length ? h("div", { class: "ftr-l" }, links.map(x => h("a", { href: safeUrl(x.url), target: "_blank", rel: "noopener" }, x.label.trim()))) : null)); } }
