@@ -659,11 +659,12 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .gsg{display:flex; gap:22px; align-items:flex-start; overflow-x:auto; overflow-y:hidden; padding:14px 0 34px; margin:-14px 0 -34px; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; scroll-behavior:smooth}
 .gsg::-webkit-scrollbar{display:none}
 .gsg > *{flex:0 0 calc((100% - (var(--cols,4) - 1) * 22px) / var(--cols,4)); min-width:0; scroll-snap-align:start}
-.gar{position:absolute; top:calc(var(--ah,90px)); transform:translateY(-50%); z-index:5; width:44px; height:44px; border-radius:50%; border:0; background:#fff; color:#000; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 18px rgba(0,0,0,.5); padding:0}
+.gar{position:absolute; top:calc(var(--ah,90px)); transform:translateY(-50%); z-index:5; width:28px; height:28px; border-radius:50%; border:0; background:#fff; color:#000; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 18px rgba(0,0,0,.5); padding:0}
 .gar[hidden]{display:none}
-.gar svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round}
-.gar.l{left:-14px}
-.gar.r{right:-14px}
+.gar svg{width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round}
+.gar.l{left:-30px}
+.gar.r{right:-30px}
+@media (hover:none){.gar{display:none}}
 .simple .card,.simple .card.gold{padding:0; background:none; border:0; box-shadow:none; border-radius:0; overflow:visible}
 .simple .card:hover{transform:none}
 .simple .card.reveal{translate:0 16px; scale:1}
