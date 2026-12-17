@@ -158,6 +158,16 @@ textarea{resize:vertical;min-height:72px;line-height:1.5}
 .cov[data-o="cuadrado"]{aspect-ratio:1/1;width:130px}
 .cov img{width:100%;height:100%;object-fit:cover}
 .covbtns{display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:230px}
+.tpick{position:relative}
+.tpb{width:100%;text-align:left;padding:9px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--line);color:inherit;font:inherit;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpick.open .tpb{border-color:var(--line2)}
+.tpp{margin-top:6px;border:1px solid var(--line2);border-radius:10px;background:var(--soft);padding:8px}
+.tpp input[type=search]{width:100%;margin-bottom:8px}
+.tpl{max-height:230px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.tpl .ck{padding:6px 8px;border-radius:8px}
+.tph{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:10px 8px 4px;border-bottom:1px solid var(--line)}
+.tpl .tph:first-child{padding-top:2px}
+.tpl .ck:hover{background:rgba(255,255,255,.06)}
 .checks{display:flex;flex-wrap:wrap;gap:6px}
 .checks .ck{padding:4px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
 .empty{color:var(--muted);font-size:13px;padding:12px 0 2px}
@@ -1547,10 +1557,27 @@ function secLinks() {
   return sec("Menú de arriba", "Enlaces de la barra superior. «#filters» baja hasta tus trabajos; «mailto:tumail@…» abre el correo.", box,
     h("div", { class: "add" }, btn("＋ Agregar enlace", () => { S.links.push({ label: "", url: "" }); render(); changed(); })));
 }
+function toolPick(get, set) {   // lista desplegable (con buscador) para elegir programas
+  const wrap = h("div", { class: "tpick" }), b = h("button", { type: "button", class: "tpb" }), panel = h("div", { class: "tpp" }), q = h("input", { type: "search", placeholder: "Buscar programa…" }), list = h("div", { class: "tpl" });
+  const nm = k => (allTools().find(t => t[0] === k) || [k, k])[1];
+  const sum = () => { const l = get(); b.textContent = l.length ? l.map(nm).slice(0, 4).join(", ") + (l.length > 4 ? " +" + (l.length - 4) : "") + "  (" + l.length + ")" : "Elegir programas…"; };
+  const CATS = [["Edición de video y audio", ["premiere", "aftereffects", "audition", "davinci", "capcut", "finalcut"]], ["Diseño e imagen", ["photoshop", "illustrator", "canva"]], ["3D y motores", ["blender", "maya", "zbrush", "substance", "unreal", "cinema4d", "max3ds"]], ["Inteligencia artificial", ["chatgpt", "claude", "gemini", "midjourney", "runway", "sora", "kling", "elevenlabs", "suno", "firefly", "stablediffusion", "perplexity", "deepseek", "grok", "copilot", "dalle", "metaai", "luma", "flux", "ideogram"]]];
+  const fill = () => {
+    const t = q.value.trim().toLowerCase(), all = allTools(), used = new Set(CATS.flatMap(c => c[1])), groups = CATS.map(([n, ks]) => [n, all.filter(x => ks.includes(x[0]))]);
+    const rest = all.filter(x => !used.has(x[0])); if (rest.length) groups.push(["Otros", rest]);
+    const nodes = []; groups.forEach(([n, items]) => { const it = items.filter(([k, nm]) => !t || nm.toLowerCase().includes(t)); if (!it.length) return;
+      nodes.push(h("div", { class: "tph" }, n), ...it.map(([k, nm]) => h("label", { class: "ck" }, h("input", { type: "checkbox", checked: get().includes(k), onchange: e => { set(e.target.checked ? [...get(), k] : get().filter(x => x !== k)); sum(); changed(); } }), nm))); });
+    list.replaceChildren(...(nodes.length ? nodes : [h("div", { class: "hint" }, "Sin resultados")]));
+  };
+  panel.hidden = true; panel.append(q, list); q.addEventListener("input", fill);
+  b.addEventListener("click", () => { panel.hidden = !panel.hidden; wrap.classList.toggle("open", !panel.hidden); if (!panel.hidden) { fill(); q.focus(); } });
+  document.addEventListener("mousedown", e => { if (!wrap.isConnected) return; if (!panel.hidden && !wrap.contains(e.target)) { panel.hidden = true; wrap.classList.remove("open"); } });
+  sum(); wrap.append(b, panel); return wrap;
+}
 function secProgramas() {
   if (curPage !== "main") return null;
   const c = S.config, P = c.programs = Object.assign({ on: true, title: "", mode: "auto", list: [] }, c.programs); P.list = Array.isArray(P.list) ? P.list : [];
-  const checks = h("div", { class: "checks" }, allTools().map(([k, n]) => h("label", { class: "ck" }, h("input", { type: "checkbox", checked: P.list.includes(k), onchange: e => { P.list = e.target.checked ? [...P.list, k] : P.list.filter(x => x !== k); changed(); } }), n)));
+  const checks = toolPick(() => P.list, l => { P.list = l; });
   return sec("Programas que uso", "Una sección con los íconos de tus programas, debajo de los proyectos.",
     uCk("Mostrar la sección", P, "on", true),
     field("Título", bind(h("input", { type: "text", placeholder: "Programas que uso" }), P, "title")),
@@ -1858,8 +1885,7 @@ function videoEditor(v) {
     h("div", { class: "f" }, h("label", { class: "ck", style: "display:inline-flex" },
       h("input", { type: "checkbox", checked: !!v.featured, onchange: e => { v.featured = e.target.checked; setHead(); changed(); } }),
       "★ Destacar en la sección principal")),
-    field("Programas usados", h("div", { class: "checks" }, allTools().map(([k, n]) => h("label", { class: "ck" },
-      h("input", { type: "checkbox", checked: v.tools.includes(k), onchange: e => { v.tools = e.target.checked ? [...v.tools, k] : v.tools.filter(x => x !== k); changed(); } }), n)))),
+    field("Programas usados", toolPick(() => v.tools, l => { v.tools = l; })),
     field("Descripción del proyecto", bind(h("textarea", { rows: 4, placeholder: "Contá de qué trató, tu rol y cómo lo hiciste. Un Enter = párrafo nuevo." }), v, "description"))
   );
   const prev = btn("◀ Mover antes", () => move(-1), "ghost"), next = btn("Mover después ▶", () => move(1), "ghost");
