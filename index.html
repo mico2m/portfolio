@@ -2241,7 +2241,7 @@ applyBlocks();
 /* ---------- Editor visual (solo dentro de la vista previa del builder): seleccionar y transformar objetos + grilla ---------- */
 if (window.__PV) {
   const OBJ = { avatar: [".simple .hero .avatar", "Foto"], name: [".simple .hero h1", "Nombre"], role: [".simple .hero .role", "Rol"], tag: [".simple .hero #heroText", "Descripción"], programs: [".simple #programs", "Programas"], reel: [".landing .lright", "Demo reel"], btn: [".landing .lcta .lbtn", "Botón"], also: [".simple .moreb", "También hago"], contact: [".simple .contact", "Contacto"] };
-  let mode = "select", grid = { on: false, size: 16, snap: true }, selKey = "", drag = null;
+  let mode = "select", grid = { on: false, size: 16, snap: true }, gd = { mar: false, dist: true, obj: true }, SN = null, selKey = "", drag = null;
   const UIo = (CONFIG.ui = CONFIG.ui || {}), TF = UIo.tf = UIo.tf || {};
   const find = t => { let best = null; for (const [k, [sel]] of Object.entries(OBJ)) { const el = document.querySelector(sel); if (el && el.contains(t) && (!best || best.el.contains(el))) best = { k, el }; } return best; };
   const style = document.head.appendChild(h("style", {}, ".pvo{position:absolute;z-index:99990;pointer-events:none;border:2px solid #3b82f6;border-radius:4px;box-sizing:border-box}.pvo.hov{border-style:dashed;opacity:.8}.pvo b{position:absolute;left:-2px;top:-22px;background:#3b82f6;color:#fff;font:600 11px/1 system-ui;padding:4px 7px;border-radius:4px 4px 4px 0;white-space:nowrap}.pvh{position:absolute;z-index:99991;width:14px;height:14px;background:#fff;border:2px solid #3b82f6;border-radius:3px;cursor:nwse-resize;pointer-events:auto}#pvgrid{position:absolute;left:0;top:0;width:100%;z-index:99980;pointer-events:none}body.pvm-select [data-pvk],body.pvm-select .card{cursor:default}body.pvm-move [data-pvk]{cursor:move}"));
@@ -2250,17 +2250,48 @@ if (window.__PV) {
   const abs = el => { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; };
   const place = (b, el, label) => { if (!el) { b.hidden = true; return; } const r = abs(el); b.hidden = false; Object.assign(b.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" }); const l = b.querySelector("b"); if (l) l.textContent = label; };
   const drawGrid = () => { const H = Math.max(document.documentElement.scrollHeight, innerHeight), s = Math.max(4, grid.size | 0 || 16); gridEl.style.height = H + "px"; gridEl.style.display = grid.on ? "" : "none"; gridEl.style.backgroundImage = "linear-gradient(to right,rgba(59,130,246,.28) 1px,transparent 1px),linear-gradient(to bottom,rgba(59,130,246,.28) 1px,transparent 1px)"; gridEl.style.backgroundSize = s + "px " + s + "px"; };
-  const refresh = () => { document.body.classList.toggle("pvm-select", mode === "select"); document.body.classList.toggle("pvm-move", mode === "move"); const sel = selKey && OBJ[selKey] && document.querySelector(OBJ[selKey][0]); if (mode === "off") { box.hidden = hnd.hidden = hov.hidden = true; } else { place(box, sel, selKey ? OBJ[selKey][1] : ""); if (sel && mode === "move") { const r = abs(sel); hnd.hidden = false; hnd.style.left = (r.x + r.w - 8) + "px"; hnd.style.top = (r.y + r.h - 8) + "px"; } else hnd.hidden = true; } drawGrid(); };
+  /* guías: márgenes, distancias entre objetos y líneas de alineación */
+  const gl = h("div", { id: "pvg2", style: "position:absolute;left:0;top:0;width:100%;height:0;z-index:99985;pointer-events:none;overflow:visible" });
+  document.body.append(gl);
+  const frame = () => { const w = document.querySelector(".simple .wrap") || document.body, r = abs(w), cs = getComputedStyle(w), L = r.x + (parseFloat(cs.paddingLeft) || 0), R = r.x + r.w - (parseFloat(cs.paddingRight) || 0), ld = document.querySelector("#landing"), lr = ld ? abs(ld) : { y: 0, h: innerHeight }; return { L, R, cx: (L + R) / 2, W: document.documentElement.clientWidth, T: lr.y, B: lr.y + lr.h, cy: lr.y + lr.h / 2 }; };
+  const others = ex => Object.keys(OBJ).filter(k => k !== ex).map(k => { const el = document.querySelector(OBJ[k][0]); if (!el) return null; const r = abs(el); return r.w && r.h ? Object.assign({ k }, r) : null; }).filter(Boolean);
+  const line = (x1, y1, x2, y2, c, dash) => { gl.append(h("div", { style: "position:absolute;left:" + Math.min(x1, x2) + "px;top:" + Math.min(y1, y2) + "px;width:" + (Math.abs(x2 - x1) || 1) + "px;height:" + (Math.abs(y2 - y1) || 1) + "px;" + (dash ? "border-left:" + (x1 === x2 ? "1px dashed " + c : "0") + ";border-top:" + (y1 === y2 ? "1px dashed " + c : "0") + ";" : "background:" + c + ";") })); };
+  const lab = (x, y, t, c) => { gl.append(h("span", { style: "position:absolute;left:" + x + "px;top:" + y + "px;transform:translate(-50%,-50%);background:" + c + ";color:#fff;font:600 10px/1 system-ui;padding:3px 5px;border-radius:3px;white-space:nowrap" }, t)); };
+  const measure = (x1, y1, x2, y2, c) => { const v = Math.round(Math.abs(x2 - x1) + Math.abs(y2 - y1)); if (v < 1) return; line(x1, y1, x2, y2, c); if (x1 === x2) { line(x1 - 4, y1, x1 + 4, y1, c); line(x2 - 4, y2, x2 + 4, y2, c); } else { line(x1, y1 - 4, x1, y1 + 4, c); line(x2, y2 - 4, x2, y2 + 4, c); } lab((x1 + x2) / 2, (y1 + y2) / 2, v, c); };
+  const drawGuides = () => {
+    gl.replaceChildren(); if (mode === "off") return;
+    const F = frame(), sel = selKey && OBJ[selKey] && document.querySelector(OBJ[selKey][0]), r = sel ? abs(sel) : null;
+    if (gd.mar) {
+      [F.L, F.R].forEach(x => line(x, F.T, x, F.B, "#f59e0b", true)); [F.T, F.B].forEach(y => line(F.L, y, F.R, y, "#f59e0b", true)); line(F.cx, F.T, F.cx, F.B, "rgba(245,158,11,.45)", true);
+      if (r && r.w) { const my = r.y + r.h / 2, mx = r.x + r.w / 2; measure(0, my, r.x, my, "#f59e0b"); measure(r.x + r.w, my, F.W, my, "#f59e0b"); measure(mx, F.T, mx, r.y, "#f59e0b"); measure(mx, r.y + r.h, mx, F.B, "#f59e0b"); }
+    }
+    if (gd.dist && r && r.w) {
+      const o = others(selKey), ov = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0) > 0, mid = (a0, a1, b0, b1) => (Math.max(a0, b0) + Math.min(a1, b1)) / 2;
+      let L = null, R = null, T = null, B = null;
+      o.forEach(q => {
+        if (ov(r.y, r.y + r.h, q.y, q.y + q.h)) { if (q.x + q.w <= r.x + 1 && (!L || q.x + q.w > L.x + L.w)) L = q; if (q.x >= r.x + r.w - 1 && (!R || q.x < R.x)) R = q; }
+        if (ov(r.x, r.x + r.w, q.x, q.x + q.w)) { if (q.y + q.h <= r.y + 1 && (!T || q.y + q.h > T.y + T.h)) T = q; if (q.y >= r.y + r.h - 1 && (!B || q.y < B.y)) B = q; }
+      });
+      const c = "#ef4444";
+      if (L) { const y = mid(r.y, r.y + r.h, L.y, L.y + L.h); measure(L.x + L.w, y, r.x, y, c); }
+      if (R) { const y = mid(r.y, r.y + r.h, R.y, R.y + R.h); measure(r.x + r.w, y, R.x, y, c); }
+      if (T) { const x = mid(r.x, r.x + r.w, T.x, T.x + T.w); measure(x, T.y + T.h, x, r.y, c); }
+      if (B) { const x = mid(r.x, r.x + r.w, B.x, B.x + B.w); measure(x, r.y + r.h, x, B.y, c); }
+    }
+    if (SN) { const H = Math.max(document.documentElement.scrollHeight, innerHeight); (SN.xs || []).forEach(x => line(x, 0, x, H, "#ec4899")); (SN.ys || []).forEach(y => line(0, y, F.W, y, "#ec4899")); }
+  };
+  const refresh = () => { document.body.classList.toggle("pvm-select", mode === "select"); document.body.classList.toggle("pvm-move", mode === "move"); const sel = selKey && OBJ[selKey] && document.querySelector(OBJ[selKey][0]); if (mode === "off") { box.hidden = hnd.hidden = hov.hidden = true; } else { place(box, sel, selKey ? OBJ[selKey][1] : ""); if (sel && mode === "move") { const r = abs(sel); hnd.hidden = false; hnd.style.left = (r.x + r.w - 8) + "px"; hnd.style.top = (r.y + r.h - 8) + "px"; } else hnd.hidden = true; } drawGrid(); drawGuides(); };
   const tag = () => { Object.keys(OBJ).forEach(k => { const el = document.querySelector(OBJ[k][0]); if (el) el.setAttribute("data-pvk", k); }); };
   const apply = (k, el) => { const t = TF[k] || {}; el.style.setProperty("transform", "translate(" + (t.x || 0) + "px," + (t.y || 0) + "px) scale(" + (t.s || 1) + ")", "important"); el.style.setProperty("transform-origin", "0 0", "important"); };
   const send = k => parent.postMessage({ src: "pf", t: "tf", key: k, x: Math.round((TF[k] || {}).x || 0), y: Math.round((TF[k] || {}).y || 0), s: Math.round(((TF[k] || {}).s || 1) * 1000) / 1000 }, "*");
   const snap = v => grid.on && grid.snap ? Math.round(v / grid.size) * grid.size : v;
   const select = k => { selKey = k; parent.postMessage({ src: "pf", t: "sel", key: k }, "*"); refresh(); };
   tag();
-  addEventListener("message", e => { const d = e.data; if (!d || d.src !== "pfb") return; if (d.t === "tool") { mode = d.mode || "select"; grid = Object.assign(grid, d.grid || {}); if (d.sel !== undefined) selKey = d.sel; tag(); refresh(); } });
+  addEventListener("message", e => { const d = e.data; if (!d || d.src !== "pfb") return; if (d.t === "tool") { mode = d.mode || "select"; grid = Object.assign(grid, d.grid || {}); if (d.guide) gd = Object.assign(gd, d.guide); if (d.sel !== undefined) selKey = d.sel; tag(); refresh(); } else if (d.t === "align" && selKey) doAlign(d.dir, d.to); });
   addEventListener("scroll", refresh, { passive: true }); addEventListener("resize", refresh); setTimeout(refresh, 400); setTimeout(refresh, 1500);
   document.addEventListener("mousemove", e => { if (mode === "off" || drag) return; const f = find(e.target); place(hov, f && f.k !== selKey ? f.el : null, f ? OBJ[f.k][1] : ""); }, true);
-  document.addEventListener("click", e => { if (mode === "off") return; const f = find(e.target); if (e.target.closest(".card")) return; if (f) { e.preventDefault(); e.stopPropagation(); select(f.k); } else if (!e.target.closest(".pvh")) { selKey = ""; parent.postMessage({ src: "pf", t: "sel", key: "" }, "*"); refresh(); } }, true);
+  let justDragged = 0;
+  document.addEventListener("click", e => { if (mode === "off") return; if (performance.now() - justDragged < 350) { e.preventDefault(); e.stopPropagation(); return; } const f = find(e.target); if (e.target.closest(".card")) return; if (f) { e.preventDefault(); e.stopPropagation(); select(f.k); } else if (!e.target.closest(".pvh")) { selKey = ""; parent.postMessage({ src: "pf", t: "sel", key: "" }, "*"); refresh(); } }, true);
   document.addEventListener("pointerdown", e => {
     if (mode !== "move" || e.button) return;
     const hn = e.target.closest(".pvh");
@@ -2268,17 +2299,27 @@ if (window.__PV) {
     if (!f || !f.el) return;
     e.preventDefault(); e.stopPropagation(); if (f.k !== selKey) select(f.k);
     const t = TF[f.k] = TF[f.k] || {}, r = f.el.getBoundingClientRect();
-    drag = { k: f.k, el: f.el, scale: !!hn, sx: e.clientX, sy: e.clientY, x0: t.x || 0, y0: t.y || 0, s0: t.s || 1, w0: r.width };
+    drag = { k: f.k, el: f.el, scale: !!hn, sx: e.clientX, sy: e.clientY, x0: t.x || 0, y0: t.y || 0, s0: t.s || 1, w0: r.width, r0: abs(f.el), oth: others(f.k), F: frame() };
     try { document.documentElement.setPointerCapture && 0; } catch (er) {}
   }, true);
   document.addEventListener("pointermove", e => {
     if (!drag) return; e.preventDefault();
     const t = TF[drag.k];
     if (drag.scale) { const w = Math.max(10, drag.w0 + (e.clientX - drag.sx)); t.s = Math.min(6, Math.max(.2, drag.s0 * w / drag.w0)); }
-    else { t.x = snap(drag.x0 + e.clientX - drag.sx); t.y = snap(drag.y0 + e.clientY - drag.sy); }
+    else {
+      let dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if (e.shiftKey) { if (Math.abs(dx) >= Math.abs(dy)) dy = 0; else dx = 0; }   // Shift: mover solo en un eje (como en Photoshop)
+      t.x = snap(drag.x0 + dx); t.y = snap(drag.y0 + dy); SN = null;
+      if (gd.obj) {   // se alinea con bordes y centros de los demás objetos, los márgenes y el centro de la página
+        const m = { x: drag.r0.x + (t.x - drag.x0), y: drag.r0.y + (t.y - drag.y0), w: drag.r0.w, h: drag.r0.h }, F = drag.F, TH = 6, best = (mv, tg) => { let b = null; mv.forEach(a => tg.forEach(c => { const d = c - a; if (Math.abs(d) <= TH && (!b || Math.abs(d) < Math.abs(b.d))) b = { d, at: c }; })); return b; };
+        const tx = [F.L, F.R, F.cx], ty = [F.T, F.B, F.cy]; drag.oth.forEach(q => { tx.push(q.x, q.x + q.w / 2, q.x + q.w); ty.push(q.y, q.y + q.h / 2, q.y + q.h); });
+        const bx = e.shiftKey && dx === 0 ? null : best([m.x, m.x + m.w / 2, m.x + m.w], tx), by = e.shiftKey && dy === 0 ? null : best([m.y, m.y + m.h / 2, m.y + m.h], ty);
+        if (bx) { t.x += bx.d; SN = { xs: [bx.at] }; } if (by) { t.y += by.d; SN = Object.assign(SN || {}, { ys: [by.at] }); }
+      }
+    }
     apply(drag.k, drag.el); refresh();
   }, true);
-  const end = () => { if (!drag) return; const k = drag.k; drag = null; send(k); };
+  const end = () => { if (!drag) return; justDragged = performance.now(); const k = drag.k; drag = null; SN = null; send(k); refresh(); };
   document.addEventListener("pointerup", end, true); document.addEventListener("pointercancel", end, true);
   addEventListener("keydown", e => {
     if (mode !== "move" || !selKey || !/^Arrow/.test(e.key)) return; e.preventDefault();
@@ -2286,6 +2327,14 @@ if (window.__PV) {
     if (e.key === "ArrowLeft") t.x = (t.x || 0) - st; if (e.key === "ArrowRight") t.x = (t.x || 0) + st; if (e.key === "ArrowUp") t.y = (t.y || 0) - st; if (e.key === "ArrowDown") t.y = (t.y || 0) + st;
     apply(selKey, el); refresh(); send(selKey);
   });
+  const doAlign = (dir, to) => {
+    const el = document.querySelector(OBJ[selKey][0]); if (!el) return; const r = abs(el), t = TF[selKey] = TF[selKey] || {}, F = frame();
+    let b; if (to && OBJ[to]) { const q = document.querySelector(OBJ[to][0]); if (!q) return; const o = abs(q); b = { l: o.x, r: o.x + o.w, t: o.y, b: o.y + o.h }; } else b = { l: F.L, r: F.R, t: F.T, b: F.B };
+    if (dir === "l") t.x = (t.x || 0) + b.l - r.x; if (dir === "r") t.x = (t.x || 0) + b.r - (r.x + r.w); if (dir === "c") t.x = (t.x || 0) + (b.l + b.r) / 2 - (r.x + r.w / 2);
+    if (dir === "t") t.y = (t.y || 0) + b.t - r.y; if (dir === "b") t.y = (t.y || 0) + b.b - (r.y + r.h); if (dir === "m") t.y = (t.y || 0) + (b.t + b.b) / 2 - (r.y + r.h / 2);
+    t.x = Math.round(t.x || 0); t.y = Math.round(t.y || 0); apply(selKey, el); refresh(); send(selKey);
+  };
+  addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(e.key)) { e.preventDefault(); parent.postMessage({ src: "pf", t: "key", k: e.key.toLowerCase(), shift: e.shiftKey }, "*"); } });
   parent.postMessage({ src: "pf", t: "ready" }, "*");
 }
 { const F = CONFIG.footer; if (F && F.on) { const links = (F.links || []).filter(x => x && (x.label || "").trim() && safeUrl(x.url));
