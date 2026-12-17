@@ -2210,8 +2210,10 @@ applyBlocks();
     const right = reel ? h("div", { class: "lright" }, reel) : null;
     let busy = false, until = 0;
     // animación propia (no se corta con la inercia de la rueda/trackpad): bloquea la entrada mientras dura y un instante después
-    const go = () => {
-      if (busy) return; busy = true;
+    const go = (instant) => {
+      if (busy) return;
+      if (instant === true) { const de = document.documentElement, prev = de.style.scrollBehavior; de.style.scrollBehavior = "auto"; scrollTo(0, landing.offsetHeight); de.style.scrollBehavior = prev; until = performance.now() + 250; return; }   // con la rueda: salto directo, sin scroll suave
+      busy = true;
       const y0 = scrollY, y1 = landing.offsetHeight, dur = 850, t0 = performance.now(), de = document.documentElement, prev = de.style.scrollBehavior;
       de.style.scrollBehavior = "auto";
       const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -2228,7 +2230,7 @@ applyBlocks();
     // en el celular (o si la presentación es más alta que la pantalla) no se captura el scroll: se lee con normalidad y el botón lleva a los trabajos
     const hijack = () => matchMedia("(min-width:901px)").matches && landing.offsetHeight <= innerHeight + 40;
     const atTop = () => hijack() && scrollY < 4 && !document.querySelector("#overlay.open") && !document.querySelector(".lb");
-    addEventListener("wheel", e => { if (window.__PV || !hijack() && !busy) return; if (locked()) { e.preventDefault(); return; } if (e.deltaY > 6 && atTop()) { e.preventDefault(); trigger(); } }, { passive: false });
+    addEventListener("wheel", e => { if (window.__PV || !hijack() && !busy) return; if (locked()) { e.preventDefault(); return; } if (e.deltaY > 6 && atTop()) { e.preventDefault(); go(true); } }, { passive: false });
     addEventListener("keydown", e => { if ((e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey)) && (atTop() || (hijack() && locked())) && !/INPUT|TEXTAREA|BUTTON|A/.test((e.target.tagName || ""))) { e.preventDefault(); trigger(); } });
     let ty = null;
     addEventListener("touchstart", e => { ty = atTop() ? e.touches[0].clientY : null; }, { passive: true });
