@@ -746,7 +746,7 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .simple .hero .avatar{flex:none; margin:0 calc(100% - 68px) 22px 0}
 .simple .hero .role{margin:0 0 12px}
 .simple .hero #heroText{flex:none; width:fit-content; max-width:min(100%,560px); box-sizing:border-box}   /* la caja mide lo que mide el texto */
-.simple #programs,.simple .moreb,.simple .contact{width:fit-content; max-width:100%; box-sizing:border-box; margin-left:auto; margin-right:auto}
+.simple #programs,.simple .moreb,.simple #contact{width:fit-content; max-width:100%; box-sizing:border-box; margin-left:auto; margin-right:auto}
 .simple .landing .lleft #programs{margin-left:0}
 @media(max-width:560px){.simple #programs{width:100%}}
 /* portada */
@@ -775,7 +775,7 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .moreb{margin-top:56px}
 .moreb .bubbles{margin:0 0 0 -14px; justify-content:flex-start}
 .moreb .kick,.simple .moreb .kick{margin:0 0 18px; font-size:24px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#fff; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.1); text-align:left}
-.simple #contact,.simple .sec{margin-left:0; margin-right:0; max-width:none}
+.simple .sec{margin-left:0; margin-right:0; max-width:none}
 .simple .socials{padding:0; background:none; border:0; box-shadow:none; border-radius:0; gap:2px; margin-top:0}
 .simple .socials .sdiv{display:none}
 .simple .socials .slabel{margin-right:10px; color:var(--muted); font-weight:500}
@@ -2208,7 +2208,13 @@ window.__applyUI = () => {
   Object.entries(OBJ).forEach(([k, sel]) => { if ((UI.hide || {})[k]) css(sel, { display: "none" }); });
   Object.entries(OBJ).forEach(([k, sel]) => { const t = (UI.tf || {})[k]; if (!t) return;   // caja de texto con tamaño propio: el contenido se acomoda dentro
     if (n(t.w)) { css(sel, { width: n(t.w) + "px", "max-width": "none", "box-sizing": "border-box", flex: "none", "padding-right": k === "tag" ? "0" : null }); if (k === "programs") css(sel + " .progs", { "grid-template-columns": "repeat(auto-fill,minmax(84px,1fr))" }); }
-    if (n(t.h)) css(sel, { "min-height": n(t.h) + "px" }); });
+    if (n(t.h)) css(sel, { "min-height": n(t.h) + "px" });
+    if (t.ta) {   // alineación del objeto: izquierda / centro / derecha / justificado
+      const al = t.ta, jc = al === "center" ? "center" : al === "right" ? "flex-end" : "flex-start";
+      css(sel, { "text-align": al, "margin-left": (al === "center" || al === "right") ? "auto" : "0", "margin-right": (al === "center" || al === "left" || al === "justify") ? "auto" : "0" });
+      if (k === "programs") css(sel + " .progs", { "justify-content": al === "center" ? "center" : al === "right" ? "end" : "start" });
+      if (k === "contact") { css(sel + " .socials", { "justify-content": jc }); css(sel + " .socials .slabel", { "text-align": al === "justify" ? "left" : al }); css(sel + " .crow", { "justify-content": jc }); }
+    } });
   Object.entries(OBJ).forEach(([k, sel]) => { const t = (UI.tf || {})[k]; if (t && (n(t.x) || n(t.y) || (n(t.s) && n(t.s) !== 1))) css(sel, { transform: "translate(" + (n(t.x) || 0) + "px," + (n(t.y) || 0) + "px) scale(" + (n(t.s) || 1) + ")", "transform-origin": "0 0" }); });
   const pos = UI.pos || {};
   if (pos.align === "center") { css(".simple .hero", { "justify-content": "center", "text-align": "center" }); css(".simple .hero .avatar", { "margin-left": "auto", "margin-right": "auto" }); css(".simple .hero #heroText", { "padding-right": "0", margin: "0 auto" }); css(".simple .progs", { "justify-content": "center" }); css(".simple #programs .kick", { "text-align": "center" }); }
