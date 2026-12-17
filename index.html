@@ -2223,12 +2223,13 @@ function applyBlocks() {
           try { const c = M.ctx; if (ms > 0) { const t = c.currentTime, g = M.master.gain; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(g.value, 0.0001), t); g.linearRampToValueAtTime(0.0001, t + ms / 1000); } setTimeout(() => { try { c.close(); } catch (e) {} }, ms > 0 ? ms + 150 : 3500); } catch (e) {}   // sin corte: si no hay que bajar el sonido (ms = 0), cada nota termina sola
           row.classList.remove("cm"); [...row.children].forEach(p => { p.classList.remove("hit"); const c = p.querySelector(".cpad"); if (c) { c.classList.remove("vis", "on"); setTimeout(() => c.remove(), 450); } if (p.dataset.lbl !== undefined && p.lastElementChild) { swapTxt(p.lastElementChild, p.dataset.lbl); delete p.dataset.lbl; } });
         };
+        const KP = [7, 8, 9, 4, 5, 6, 1, 2, 3];   // las teclas siguen la disposición del teclado numérico: 7 8 9 / 4 5 6 / 1 2 3
         const begin = el => {
           try { AC = AC || window.AudioContext || window.webkitAudioContext; M.ctx = new AC(); if (M.ctx.state === "suspended") M.ctx.resume(); M.master = M.ctx.createGain(); M.master.gain.value = VOL * 0.6; M.master.connect(M.ctx.destination); } catch (e) { return; }
           M.on = true;
           [...row.children].forEach((p, i) => { const b = p.firstElementChild, r = b.getBoundingClientRect(), cs = getComputedStyle(b), pad = h("div", { class: "cpad", style: "width:" + Math.round(r.width) + "px;height:" + Math.round(r.height) + "px;top:" + b.offsetTop + "px;border-radius:" + cs.borderRadius }, nameOf(i)); p.prepend(pad); });
           requestAnimationFrame(() => requestAnimationFrame(() => row.querySelectorAll(".cpad").forEach(c => c.classList.add("vis"))));
-          [...row.children].forEach((p, i) => { const sp = p.lastElementChild; if (sp) { p.dataset.lbl = sp.textContent; swapTxt(sp, String(i + 1)); } });   // los nombres pasan a ser el número de tecla
+          [...row.children].forEach((p, i) => { const sp = p.lastElementChild; if (sp) { p.dataset.lbl = sp.textContent; swapTxt(sp, String(KP[i] || i + 1)); } });   // los nombres pasan a ser el número de tecla
           row.classList.add("cm"); play(el);
           idle();
         };
@@ -2237,7 +2238,7 @@ function applyBlocks() {
         document.addEventListener("keydown", e => {   // con el teclado (también el numérico) 1, 2, 3… tocan los acordes
           if (!M.on || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target;
           if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
-          const mc = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || ""), n = mc ? +mc[1] : (/^[1-9]$/.test(e.key) ? +e.key : 0); if (n && row.children[n - 1]) { e.preventDefault(); play(row.children[n - 1]); }
+          const mc = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || ""), n = mc ? +mc[1] : (/^[1-9]$/.test(e.key) ? +e.key : 0); const ix = KP.indexOf(n); if (ix >= 0 && row.children[ix]) { e.preventDefault(); play(row.children[ix]); }
         });
         row.addEventListener("click", e => {
           const el = e.target.closest(".prog"); if (!el) return; const now = Date.now();
