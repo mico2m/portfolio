@@ -2189,28 +2189,41 @@ function applyBlocks() {
     keys.forEach((k, i) => $("#progRow").append(h("div", { class: "prog rise", "data-k": k, style: "--d:" + (0.58 + i * 0.07).toFixed(2) + "s" }, toolBadge(k), h("span", {}, TOOLS[k].name))));
     { const EG = (CONFIG.ui || {}).egg || {}, num = (v, d) => { v = parseFloat(v); return isFinite(v) ? v : d; };
       if (EG.off !== true && !window.__PV) {
-        const NEED = Math.max(2, Math.round(num(EG.clicks, 5))), DUR = Math.max(1, num(EG.dur, 30)) * 1000, FADE = Math.min(DUR, Math.max(0, num(EG.fade, 3)) * 1000), VOL = Math.min(1, Math.max(0, num(EG.vol, 80) / 100));
-        let cnt = 0, last = null, lastT = 0, playing = null;
-        const stop = () => { if (!playing) return; const p = playing; playing = null; clearTimeout(p.t1); cancelAnimationFrame(p.raf); p.el.classList.remove("egg"); if (p.au) { try { p.au.pause(); p.au.currentTime = 0; } catch (e) {} } };
+        const NEED = Math.max(2, Math.round(num(EG.clicks, 5))), DUR = Math.max(1, num(EG.dur, 30)) * 1000, FADE = Math.min(DUR, Math.max(0, num(EG.fade, 3)) * 1000), VOL = Math.min(1, Math.max(0, num(EG.vol, 80) / 100)), CUT = Math.max(50, num(EG.cut, 400));
+        const DEG = [0, 2, 4, 5, 7, 9, 11], QUAL = EG.chords === "major" ? [0, 0, 0, 0, 0, 0, 0] : [0, 1, 1, 0, 0, 1, 2], TRI = [[0, 4, 7], [0, 3, 7], [0, 3, 6]], WAVE = ({ soft: "sine", warm: "triangle", synth: "sawtooth" })[EG.tone] || "triangle";
+        const chordOf = idx => { const d = idx % 7, oct = Math.floor(idx / 7), root = 60 + Math.round(num(EG.key, 0)) + DEG[d] + 12 * oct - (DEG[d] + Math.round(num(EG.key, 0)) > 6 ? 12 : 0); return TRI[QUAL[d]].map(x => 440 * Math.pow(2, (root + x - 69) / 12)); };   // do, re, mi, fa, sol, la, si según la posición en la lista
+        let cnt = 0, last = null, lastT = 0, playing = null, AC = null;
+        const kill = (p, ms) => {
+          if (!p || p.dead) return; p.dead = true; clearInterval(p.iv); cancelAnimationFrame(p.raf); p.el.classList.remove("egg");
+          if (!p.ctx) return; const t = p.ctx.currentTime, g = p.master.gain; try { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.0001, t + ms / 1000); } catch (e) {}
+          setTimeout(() => { try { p.ctx.close(); } catch (e) {} }, ms + 120);
+        };
+        const stop = (ms = 120) => { if (!playing) return; const p = playing; playing = null; kill(p, ms); };
+        const strum = (p, freqs) => {
+          const c = p.ctx, t0 = c.currentTime + 0.02;
+          freqs.forEach((f, k) => { [0, 1].forEach(dt => {
+            const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(), st = t0 + k * 0.055;
+            o.type = WAVE; o.frequency.value = f; o.detune.value = dt ? 7 : -7; lp.type = "lowpass"; lp.frequency.value = WAVE === "sawtooth" ? 1600 : 3200;
+            g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.26, st + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, st + 2.3);
+            o.connect(lp); lp.connect(g); g.connect(p.master); o.start(st); o.stop(st + 2.4);
+          }); });
+        };
         const start = el => {
-          stop(); const p = playing = { el, au: null, t1: 0, raf: 0 }; el.classList.add("egg");
-          const t0 = performance.now();
-          const SRC = ((EG.by || {})[el.dataset.k] || {}).audio || EG.audio; if (SRC) { try { const au = p.au = new Audio(SRC); au.loop = true; au.volume = VOL; au.play().catch(() => {}); } catch (e) {} }
-          const tick = now => { if (playing !== p) return; const e = now - t0; if (e >= DUR) { stop(); return; } if (p.au && FADE > 0 && e > DUR - FADE) p.au.volume = Math.max(0, VOL * (DUR - e) / FADE); p.raf = requestAnimationFrame(tick); };
+          stop(); const p = playing = { el, ctx: null, master: null, iv: 0, raf: 0, dead: false }; el.classList.add("egg");
+          try {
+            AC = AC || window.AudioContext || window.webkitAudioContext; const ctx = p.ctx = new AC(); if (ctx.state === "suspended") ctx.resume();
+            p.master = ctx.createGain(); p.master.gain.value = VOL * 0.6; p.master.connect(ctx.destination);
+            const notes = chordOf([...el.parentElement.children].indexOf(el)); strum(p, notes); p.iv = setInterval(() => strum(p, notes), 2400);
+          } catch (e) {}
+          const t0 = performance.now(), tick = now => { if (playing !== p) return; const e = now - t0; if (e >= DUR) { stop(60); return; }
+            if (p.ctx && FADE > 0 && e > DUR - FADE) { p.master.gain.value = Math.max(0.0001, VOL * 0.6 * (DUR - e) / FADE); } p.raf = requestAnimationFrame(tick); };
           p.raf = requestAnimationFrame(tick);
         };
-        const CUT = Math.max(50, num(EG.cut, 400));
-        const cutFast = () => {   // si la persona abre/reproduce un video: la música baja rápido y suave para que se oiga el video
-          if (!playing) return; const p = playing; playing = null; clearTimeout(p.t1); cancelAnimationFrame(p.raf); p.el.classList.remove("egg");
-          if (!p.au) return; const v0 = p.au.volume, t0 = performance.now(), au = p.au;
-          const f = now => { const k = Math.min(1, (now - t0) / CUT); au.volume = Math.max(0, v0 * (1 - k)); if (k < 1) requestAnimationFrame(f); else { try { au.pause(); au.currentTime = 0; } catch (e) {} } };
-          requestAnimationFrame(f);
-        };
-        document.addEventListener("click", e => { if (playing && e.target.closest && e.target.closest(".card, .reel, .lbtn2:not(.lbtn3), .stackthumb")) cutFast(); }, true);
-        document.addEventListener("play", e => { if (playing && e.target !== playing.au) cutFast(); }, true);
+        document.addEventListener("click", e => { if (playing && e.target.closest && e.target.closest(".card, .reel, .lbtn2:not(.lbtn3), .stackthumb")) stop(CUT); }, true);   // si abren un video, el acorde baja rápido y suave
+        document.addEventListener("play", e => { if (playing) stop(CUT); }, true);
         $("#progRow").addEventListener("click", e => {
           const el = e.target.closest(".prog"); if (!el) return; const now = Date.now();
-          if (playing && playing.el === el) { stop(); cnt = 0; return; }   // tocarlo de nuevo mientras suena lo detiene
+          if (playing && playing.el === el) { stop(250); cnt = 0; return; }   // tocarlo de nuevo mientras suena lo detiene
           if (el !== last || now - lastT > 2000) cnt = 0; last = el; lastT = now; cnt++;
           el.classList.remove("eggt"); void el.offsetWidth; el.classList.add("eggt"); setTimeout(() => el.classList.remove("eggt"), 220);
           if (cnt >= NEED) { cnt = 0; start(el); }
