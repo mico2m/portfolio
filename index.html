@@ -775,6 +775,13 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .lbtn:hover{transform:translateY(-2px)}
 .lbtn.lbtn2{background:transparent; color:#fff; box-shadow:inset 0 0 0 2px #fff}
 .lbtn.lbtn2:hover{background:rgba(255,255,255,.14)}
+#cmodal{position:fixed; inset:0; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:24px; background:rgba(0,0,0,var(--cmo,.88)); -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px); opacity:0; transition:opacity .3s ease; overflow:auto}
+#cmodal.on{opacity:1}
+#cmodal .cmt{margin:0 0 10px; font-size:14px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:#fff; text-align:center}
+#cmodal .cml{display:flex; flex-direction:column; align-items:center; gap:12px}
+#cmodal a.lbtn{text-decoration:none; justify-content:center; min-width:220px}
+#cmodal .cmx{margin-top:14px; background:none; border:0; color:rgba(255,255,255,.6); font:inherit; font-size:13px; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; padding:8px 14px}
+#cmodal .cmx:hover{color:#fff}
 .lbtn .lplay svg{width:17px; height:17px; fill:currentColor; display:block}
 .lbtn .lchev svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; transform:rotate(90deg); display:block; animation:lbob 1.6s ease-in-out infinite}
 @keyframes lbob{0%,100%{transform:rotate(90deg) translateX(0)}50%{transform:rotate(90deg) translateX(4px)}}
@@ -2205,14 +2212,15 @@ window.__applyUI = () => {
   css(".simple .sc.on", { background: co.fill || null, "border-color": co.fill || null, color: co.text || null });
   css(".lbtn:not(.lbtn2)", { background: b.fill || null, color: b.text || null, "border": (n(b.stroke) !== null || b.strokeColor) ? (n(b.stroke) || 0) + "px solid " + (b.strokeColor || "#fff") : null });
   const BT = (CONFIG.ui && CONFIG.ui.bt) || {}, PRE = { solid: ["#ffffff", "#000000", 0, "#ffffff"], outline: ["transparent", "#ffffff", 2, "#ffffff"], ghost: ["transparent", "#ffffff", 0, "#ffffff"], glass: ["rgba(255,255,255,.18)", "#ffffff", 1, "rgba(255,255,255,.45)"] };
-  [["btn", ".landing .lcta .lbtn:not(.lbtn2)", "solid"], ["reelbtn", ".landing .lcta .lbtn.lbtn2", "outline"]].forEach(([k, sel, def]) => {
+  [["btn", ".landing .lcta .lbtn:not(.lbtn2)", "solid"], ["reelbtn", ".landing .lcta .lbtn.lbtn2:not(.lbtn3)", "outline"], ["contbtn", [".landing .lcta .lbtn.lbtn3", "#cmodal .cmb"], "outline"]].forEach(([k, SEL, def]) => {
+    const sel = [].concat(SEL).join(","), selH = [].concat(SEL).map(x => x + ":hover").join(",");
     const o = BT[k]; if (!o) return; const p = PRE[o.type] || PRE[def], sw = n(o.sw) !== null ? n(o.sw) : p[2], sc = o.sc || p[3], sp = (n(o.speed) !== null ? n(o.speed) : 200) + "ms", fx = o.fx || "lift";
     css(sel, { background: o.fill || p[0], color: o.text || p[1], border: sw + "px solid " + sc, "box-shadow": "none", "border-radius": px(o.rad), "font-size": px(o.fs), "justify-content": (n(o.w) > 0 || n(o.h) > 0 || n(((UI.tf || {})[k] || {}).w) > 0 || n(((UI.tf || {})[k] || {}).h) > 0) ? "center" : null, "padding-left": n(o.px) !== null ? o.px + "px" : null, "padding-right": n(o.px) !== null ? o.px + "px" : null, "padding-top": n(o.py) !== null ? o.py + "px" : null, "padding-bottom": n(o.py) !== null ? o.py + "px" : null, "backdrop-filter": (o.type === "glass") ? "blur(10px)" : null, animation: o.ea === "none" ? "none" : (o.ea ? ({ fade: "bfade", zoom: "bzoom", left: "bleft", right: "bright" })[o.ea] + " " + (n(o.ed) !== null ? n(o.ed) : 800) + "ms var(--ease) var(--d,0s) both" : null), "animation-duration": (!o.ea && n(o.ed) !== null) ? n(o.ed) + "ms" : null, transition: "transform " + sp + " ease, background " + sp + " ease, color " + sp + " ease, box-shadow " + sp + " ease, border-color " + sp + " ease" });
     const hv = { background: o.hfill || null, color: o.htext || null, "border-color": o.hsc || null, transform: fx === "grow" ? "scale(1.07)" : fx === "lift" ? "translateY(-3px)" : fx === "press" ? "scale(.95)" : "none" };
     if (fx === "glow") hv["box-shadow"] = "0 0 26px " + (o.hfill || o.fill || p[0] === "transparent" ? (o.hfill || o.fill || "#ffffff") : p[0]);
-    css(sel + ":hover", hv);
+    css(selH, hv);
   });
-  const OBJ = { avatar: ".simple .hero .avatar", name: ".simple .hero h1", role: ".simple .hero .role", tag: ".simple .hero #heroText", programs: ".simple #programs", reel: ".landing .lright", btn: ".landing .lcta .lbtn:not(.lbtn2)", reelbtn: ".landing .lcta .lbtn2", also: ".simple .moreb", contact: ".simple .contact", secf: ".simple #grid .gs[data-sid=\"feat\"]", sech: ".simple #grid .gs[data-sid=\"h\"]", secv: ".simple #grid .gs[data-sid=\"v\"]" };
+  const OBJ = { avatar: ".simple .hero .avatar", name: ".simple .hero h1", role: ".simple .hero .role", tag: ".simple .hero #heroText", programs: ".simple #programs", reel: ".landing .lright", btn: ".landing .lcta .lbtn:not(.lbtn2)", reelbtn: ".landing .lcta .lbtn2:not(.lbtn3)", contbtn: ".landing .lcta .lbtn3", also: ".simple .moreb", contact: ".simple .contact", secf: ".simple #grid .gs[data-sid=\"feat\"]", sech: ".simple #grid .gs[data-sid=\"h\"]", secv: ".simple #grid .gs[data-sid=\"v\"]" };
   Object.entries(OBJ).forEach(([k, sel]) => { if ((UI.hide || {})[k]) css(sel, { display: "none" }); });
   Object.entries(OBJ).forEach(([k, sel]) => { const t = (UI.tf || {})[k]; if (!t) return;   // caja de texto con tamaño propio: el contenido se acomoda dentro
     if (n(t.w)) { css(sel, { width: n(t.w) + "px", "max-width": "none", "box-sizing": "border-box", flex: "none", "padding-right": k === "tag" ? "0" : null }); if (k === "programs") css(sel + " .progs", { "grid-template-columns": "repeat(auto-fill,minmax(84px,1fr))" }); }
@@ -2273,7 +2281,22 @@ window.__applyUI();
     };
     const btn = h("button", { type: "button", class: "lbtn rise", onclick: go }, (CONFIG.ui && CONFIG.ui.lbl && CONFIG.ui.lbl.go) || "VER TRABAJOS");
     const reelBtn = h("button", { type: "button", class: "lbtn lbtn2 rise", onclick: () => { if (!reel) { toast("El demoreel estará disponible pronto"); return; } reel.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => { if (!reel.classList.contains("act")) reel.click(); }, 450); } }, (CONFIG.ui && CONFIG.ui.lbl && CONFIG.ui.lbl.reel) || "VER DEMOREEL");
-    const landing = h("section", { class: "landing", id: "landing" }, h("div", { class: "lgrid" + (right ? "" : " solo") }, left, right), h("div", { class: "lcta", style: "--d:" + (0.58 + Math.max(0, ($("#progRow") ? $("#progRow").children.length : 0) - 1) * 0.07 + 0.3).toFixed(2) + "s" }, reelBtn, btn));   // aparece suave, después de que cargan los íconos
+    const LB = (CONFIG.ui && CONFIG.ui.lbl) || {};
+    const openContact = () => {
+      if (window.__PV || document.getElementById("cmodal")) return;
+      const CM = (CONFIG.ui && CONFIG.ui.cm) || {}, items = [];
+      (CONFIG.socials || []).forEach(sc => { const d = SOCIALS[sc.type] || { name: sc.label || sc.type || "Link" }; const url = sc.type === "email" && !/^mailto:/.test(sc.url) ? "mailto:" + sc.url : sc.url; if (url) items.push([d.name, url]); });
+      const cvu = (CONFIG.cvUrl || "").trim(); if (cvu) items.push([(CONFIG.cvLabel || "").trim() || "Ver mi CV", cvu]);
+      const close = () => { m.classList.remove("on"); document.removeEventListener("keydown", esc); setTimeout(() => m.remove(), 300); }, esc = e => { if (e.key === "Escape") close(); };
+      const m = h("div", { id: "cmodal", role: "dialog", "aria-modal": "true", onclick: e => { if (e.target === m) close(); } },
+        h("h3", { class: "cmt" }, LB.contT || "Todos los medios de contacto"),
+        h("div", { class: "cml" }, items.map(([name, url], i) => h("a", { class: "lbtn lbtn2 cmb rise", style: "--d:" + (0.1 + i * 0.08).toFixed(2) + "s", href: url, target: /^https?:/.test(url) ? "_blank" : null, rel: "noopener" }, name))),
+        h("button", { type: "button", class: "cmx", onclick: close }, LB.contX || "Cerrar"));
+      m.style.setProperty("--cmo", ((parseFloat(CM.op) >= 0 ? parseFloat(CM.op) : 88) / 100).toString());
+      document.body.append(m); requestAnimationFrame(() => m.classList.add("on")); document.addEventListener("keydown", esc);
+    };
+    const contBtn = h("button", { type: "button", class: "lbtn lbtn2 lbtn3 rise", onclick: openContact }, LB.cont || "CONTACTAME");
+    const landing = h("section", { class: "landing", id: "landing" }, h("div", { class: "lgrid" + (right ? "" : " solo") }, left, right), h("div", { class: "lcta", style: "--d:" + (0.58 + Math.max(0, ($("#progRow") ? $("#progRow").children.length : 0) - 1) * 0.07 + 0.3).toFixed(2) + "s" }, reelBtn, btn, contBtn));   // aparece suave, después de que cargan los íconos
     { const bg = (CONFIG.ui || {}).bg; if (bg && bg.img) { const n = v => { v = parseFloat(v); return isFinite(v) ? v : null; }; { const gOn = (n(bg.gi) || 0) > 0, th = (((n(bg.ga) ?? 270) + 180) % 360), rad = th * Math.PI / 180, gm = n(bg.gm) || 0, M = 7, P = v => (50 + (v - 50) / M).toFixed(3), kids = gOn ? [h("div", { class: "lbgg", style: "position:absolute;inset:-" + ((M - 1) * 50) + "%;pointer-events:none;background:linear-gradient(" + th + "deg,rgba(0,0,0," + (n(bg.gi) / 100) + ") " + P(n(bg.gs) ?? 0) + "%,rgba(0,0,0,0) " + P(n(bg.ge) ?? 70) + "%);transform:translate(" + (gm * Math.sin(rad) / M).toFixed(4) + "%," + (-gm * Math.cos(rad) / M).toFixed(4) + "%)" })] : [];
       landing.prepend(h("div", { class: "lbg", style: "overflow:hidden;background-image:url(\"" + String(bg.img).replace(/\"/g, "%22") + "\");background-size:" + (n(bg.scale) || 100) + "% auto;background-position:" + (n(bg.x) ?? 50) + "% " + (n(bg.y) ?? 0) + "%;opacity:" + ((n(bg.op) ?? 100) / 100) + ";--fade:" + (n(bg.fade) ?? 78) + "%" }, ...kids)); } document.documentElement.style.overflowX = "clip"; if (window.__PV) landing.firstChild.style.animation = "none";
       { const el = landing.firstChild, g = (n(bg.gi) || 0) > 0, mq = matchMedia("(max-width:720px)"), fit = () => {   // en celular la foto cubre toda la portada (escala, posición X e Y propias)
@@ -2296,12 +2319,12 @@ window.__applyUI();
 }
 /* ---------- Editor visual (solo dentro de la vista previa del builder): seleccionar y transformar objetos + grilla ---------- */
 if (window.__PV) {
-  const OBJ = { avatar: [".simple .hero .avatar", "Foto"], name: [".simple .hero h1", "Nombre"], role: [".simple .hero .role", "Rol"], tag: [".simple .hero #heroText", "Descripción"], programs: [".simple #programs", "Programas"], reel: [".landing .lright", "Demo reel"], btn: [".landing .lcta .lbtn:not(.lbtn2)", "Botón"], reelbtn: [".landing .lcta .lbtn2", "Demoreel"], also: [".simple .moreb", "También hago"], contact: [".simple .contact", "Contacto"], secf: [".simple #grid .gs[data-sid=\"feat\"]", "Destacados"], sech: [".simple #grid .gs[data-sid=\"h\"]", "Videos horizontales"], secv: [".simple #grid .gs[data-sid=\"v\"]", "Videos verticales"] };
+  const OBJ = { avatar: [".simple .hero .avatar", "Foto"], name: [".simple .hero h1", "Nombre"], role: [".simple .hero .role", "Rol"], tag: [".simple .hero #heroText", "Descripción"], programs: [".simple #programs", "Programas"], reel: [".landing .lright", "Demo reel"], btn: [".landing .lcta .lbtn:not(.lbtn2)", "Botón"], reelbtn: [".landing .lcta .lbtn2:not(.lbtn3)", "Demoreel"], contbtn: [".landing .lcta .lbtn3", "Contactame"], also: [".simple .moreb", "También hago"], contact: [".simple .contact", "Contacto"], secf: [".simple #grid .gs[data-sid=\"feat\"]", "Destacados"], sech: [".simple #grid .gs[data-sid=\"h\"]", "Videos horizontales"], secv: [".simple #grid .gs[data-sid=\"v\"]", "Videos verticales"] };
   let mode = "select", grid = { on: false, size: 16, snap: true }, gd = { mar: false, dist: true, obj: true }, SN = null, selKey = "", selKeys = [], groups = ((CONFIG.ui || {}).groups || []).filter(Array.isArray), drag = null;
   const UIo = (CONFIG.ui = CONFIG.ui || {}), TF = UIo.tf = UIo.tf || {};
   const find = t => { let best = null; for (const [k, [sel]] of Object.entries(OBJ)) { const el = document.querySelector(sel); if (el && el.contains(t) && (!best || best.el.contains(el))) best = { k, el }; } return best; };
   const style = document.head.appendChild(h("style", {}, "[data-pvsel],[data-pvsel] *{animation-play-state:paused !important;transition:none !important}.pvo{position:absolute;z-index:99990;pointer-events:none;border:2px solid #3b82f6;border-radius:4px;box-sizing:border-box}.pvo.hov{border-style:dashed;opacity:.8}.pvo b{position:absolute;left:-2px;top:-22px;background:#3b82f6;color:#fff;font:600 11px/1 system-ui;padding:4px 7px;border-radius:4px 4px 4px 0;white-space:nowrap}.pvh{position:absolute;z-index:99991;width:14px;height:14px;background:#fff;border:2px solid #3b82f6;border-radius:3px;cursor:nwse-resize;pointer-events:auto}#pvgrid{position:absolute;left:0;top:0;width:100%;z-index:99980;pointer-events:none}body.pvm-select [data-pvk],body.pvm-select .card{cursor:default}body.pvm-move [data-pvk]{cursor:move}.pve{position:absolute;z-index:99991;background:#fff;border:2px solid #3b82f6;border-radius:3px;pointer-events:auto}.pve.h{width:9px;height:24px;cursor:ew-resize}.pve.v{width:24px;height:9px;cursor:ns-resize}"));
-  const RES = ["name", "role", "tag", "programs", "also", "contact", "btn", "reelbtn", "secf", "sech", "secv"], edges = ["l", "r", "t", "b"].map(sd => h("div", { class: "pve " + (sd === "l" || sd === "r" ? "h" : "v"), "data-side": sd, hidden: true }));
+  const RES = ["name", "role", "tag", "programs", "also", "contact", "btn", "reelbtn", "contbtn", "secf", "sech", "secv"], edges = ["l", "r", "t", "b"].map(sd => h("div", { class: "pve " + (sd === "l" || sd === "r" ? "h" : "v"), "data-side": sd, hidden: true }));
   document.body.append(...edges);
   const box = h("div", { class: "pvo", hidden: true }, h("b", {})), hov = h("div", { class: "pvo hov", hidden: true }, h("b", {})), hnd = h("div", { class: "pvh", hidden: true }), gridEl = h("div", { id: "pvgrid" });
   document.body.append(gridEl, box, hov, hnd);
@@ -2362,8 +2385,8 @@ if (window.__PV) {
   tag();
   addEventListener("message", e => { const d = e.data; if (!d || d.src !== "pfb") return; if (d.t === "tool") { mode = d.mode || "select"; grid = Object.assign(grid, d.grid || {}); if (d.guide) gd = Object.assign(gd, d.guide); if (d.groups) groups = d.groups.filter(Array.isArray); if (d.sels) { selKeys = d.sels.filter(k => OBJ[k]); selKey = selKeys[selKeys.length - 1] || ""; } else if (d.sel !== undefined) { selKey = d.sel; selKeys = d.sel ? [d.sel] : []; } tag(); refresh(); } else if (d.t === "ui" && d.ui) {   // cambio en vivo: se actualizan los estilos sin recargar la página
       Object.keys(UIo).forEach(k => { if (k !== "tf") delete UIo[k]; }); const nt = d.ui.tf || {}; Object.keys(TF).forEach(k => delete TF[k]); Object.assign(TF, nt); Object.assign(UIo, d.ui, { tf: TF });
-      window.__applyUI(); const lb = UIo.lbl || {}, b1 = document.querySelector(".lcta .lbtn:not(.lbtn2)"), b2 = document.querySelector(".lcta .lbtn2");
-      if (b1 && b1.firstChild) b1.firstChild.nodeValue = lb.go || "VER TRABAJOS"; if (b2 && b2.firstChild) b2.firstChild.nodeValue = lb.reel || "VER DEMOREEL";
+      window.__applyUI(); const lb = UIo.lbl || {}, b1 = document.querySelector(".lcta .lbtn:not(.lbtn2)"), b2 = document.querySelector(".lcta .lbtn2:not(.lbtn3)"), b3 = document.querySelector(".lcta .lbtn3");
+      if (b1 && b1.firstChild) b1.firstChild.nodeValue = lb.go || "VER TRABAJOS"; if (b2 && b2.firstChild) b2.firstChild.nodeValue = lb.reel || "VER DEMOREEL"; if (b3 && b3.firstChild) b3.firstChild.nodeValue = lb.cont || "CONTACTAME";
       Object.keys(OBJ).forEach(k => { const el = document.querySelector(OBJ[k][0]); if (el) applyBox(k, el); }); try { applyCov(); fitTitles(); } catch (er) {} refresh();
     } else if (d.t === "nudge") nudge(d.key, d.shift); else if (d.t === "align" && selKeys.length) doAlign(d.dir, d.to); else if (d.t === "dist" && selKeys.length) doDist(d.dir, d.mode); });
   addEventListener("scroll", refresh, { passive: true }); addEventListener("resize", refresh); setTimeout(refresh, 400); setTimeout(refresh, 1500);
