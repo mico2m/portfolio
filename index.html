@@ -680,6 +680,8 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
   .simple .gsw{--gpad:42px; padding:0 var(--gpad)}
   .simple .gar{display:flex; width:36px; height:36px}
   .simple .gar.l{left:0}.simple .gar.r{right:0}
+  .simple .gsg{scroll-snap-type:x mandatory; scroll-padding:0}
+  .simple .gsg > *{scroll-snap-align:center; scroll-snap-stop:always}
   .simple .gar svg{width:18px; height:18px}
 }
 .simple .card,.simple .card.gold{padding:0; background:none; border:0; box-shadow:none; border-radius:0; overflow:visible}
