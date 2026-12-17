@@ -7,7 +7,7 @@
 window.PORTFOLIO = {
   "config": {
     "name": "Mirco Moreyra",
-    "photo": "assets/foto-63edbc9b.jpg",
+    "photo": "",
     "featuredLabel": "Más relevantes",
     "showAll": true,
     "clientGroups": true,
@@ -26,6 +26,9 @@ window.PORTFOLIO = {
       "bg": {
         "img": "assets/fondo-eb90cb3d.webp",
         "op": 26
+      },
+      "hide": {
+        "avatar": true
       }
     },
     "showCount": false,
