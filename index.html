@@ -1097,7 +1097,6 @@ function renderStack(g) {
     h("div", { class: "info" },
       h("h3", {}, h("span", { class: "t" }, g.label)),
       h("div", { class: "meta" }, h("b", {}, "Cliente"), ys.length ? " · " + (y0 === y1 ? y0 : y0 + "–" + y1) : null),
-      cs.length ? h("div", { class: "tags" }, cs.map(c => h("span", { class: "tag" }, c))) : null
     )
   );
   card.addEventListener("click", () => openFolder(g, card));
@@ -1201,7 +1200,6 @@ function renderCard(v, idx = 99) {
     h("div", { class: "info" },
       h("h3", {}, h("span", { class: "t" }, v.title)),
       h("div", { class: "meta" }, v.client ? h("b", {}, v.client) : null, v.client && fmtDate(v) ? " · " : null, fmtDate(v) || null),
-      cats(v).length ? h("div", { class: "tags" }, cats(v).map(c => h("span", { class: "tag" }, c))) : null,
     )
   );
   // vista previa: 10 s del video, sin sonido, al pasar el mouse por encima
