@@ -660,9 +660,9 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .sc small{margin-left:7px; opacity:1; font-size:11px}
 .sc.on{background:#fff; color:#000; border-color:#fff}
 .gsw{position:relative}
-.gsg{display:flex; gap:22px; align-items:flex-start; overflow-x:auto; overflow-y:hidden; padding:14px 0 34px; margin:-14px 0 -34px; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; scroll-behavior:smooth}
+.gsg{display:flex; gap:var(--cg,22px); align-items:flex-start; overflow-x:auto; overflow-y:hidden; padding:14px 0 34px; margin:-14px 0 -34px; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; scroll-behavior:smooth}
 .gsg::-webkit-scrollbar{display:none}
-.gsg > *{flex:0 0 calc((100% - (var(--cols,4) - 1) * 22px) / var(--cols,4)); min-width:0; scroll-snap-align:start}
+.gsg > *{flex:0 0 calc((100% - (var(--cols,4) - 1) * var(--cg,22px)) / var(--cols,4)); min-width:0; scroll-snap-align:start}
 .gar{position:absolute; top:calc(var(--ah,90px)); transform:translateY(-50%); z-index:5; width:40px; height:40px; border-radius:50%; border:0; background:#fff; color:#000; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 18px rgba(0,0,0,.5); padding:0}
 .gar[hidden]{display:none}
 .gar svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round}
@@ -963,8 +963,10 @@ function gradientFor(text) {
   return `linear-gradient(135deg,hsl(${n} 70% 45%),hsl(${(n + 70) % 360} 75% 35%))`;
 }
 function toolBadge(key, withName) {
-  const t = typeof key === "string" ? TOOLS[key] : key;
+  let t = typeof key === "string" ? TOOLS[key] : key;
   if (!t) return null;
+  const ov = typeof key === "string" && CONFIG.ui && CONFIG.ui.icons && CONFIG.ui.icons[key];   // ícono cambiado desde el builder
+  if (ov) t = Object.assign({}, t, { img: ov });
   const badge = t.img
     ? h("span", { class: "tool", title: t.name }, h("img", { src: t.img, alt: t.name }))
     : h("span", { class: "tool", title: t.name, style: `background:${t.bg || "#222"};color:${t.fg || "#fff"}` }, t.abbr || t.name.slice(0, 2));
@@ -1237,8 +1239,9 @@ function renderCard(v, idx = 99) {
       h("div", { class: "meta" }, v.client ? h("b", {}, v.client) : null, v.client && fmtDate(v) ? h("span", { class: "sep" }, " · ") : null, fmtDate(v) ? h("span", { class: "dt" }, fmtDate(v)) : null),
     )
   );
-  card.addEventListener("click", e => { if (e.target.closest(".thumb-share")) return; openModal(v); });
-  card.addEventListener("keydown", e => { if (e.target !== card) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openModal(v); } });
+  const openV = x => { if (window.__PV) parent.postMessage({ src: "pf", t: "vid", title: x.title || "", video: x.video || "" }, "*"); else openModal(x); };   // en el builder, tocar la portada abre su información
+  card.addEventListener("click", e => { if (e.target.closest(".thumb-share")) return; openV(v); });
+  card.addEventListener("keydown", e => { if (e.target !== card) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openV(v); } });
   return card;
 }
 
@@ -1254,20 +1257,24 @@ function renderGrid() {
   if (!CONFIG.showFilters) list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));   // destacados en las primeras filas y debajo los demás
   if (!CONFIG.showFilters) { // sin filtros: títulos principales por formato (Destacados, Videos, Reels); cada uno se pliega y se desglosa por subcategoría
     const secs = [], by = {}, put = (t, v) => { (by[t] || (by[t] = (secs.push(t), []))).push(v); };
+    const UI = CONFIG.ui || {}, SID = { "Destacados": "feat", "Videos horizontales": "h", "Videos verticales": "v" }, DEFT = { feat: "Destacados", h: "Videos horizontales", v: "Videos verticales" };
     list.filter(v => v.featured).forEach(v => put("Destacados", v));   // primer título: los destacados
     list.filter(v => oriKey(v) !== "v").forEach(v => put("Videos horizontales", v));   // los destacados también aparecen en su formato
     list.filter(v => oriKey(v) === "v").forEach(v => put("Videos verticales", v));
+    const ord = Array.isArray(UI.order && UI.order.secs) ? UI.order.secs : ["feat", "h", "v"];
+    secs.sort((a, b) => { const ia = ord.indexOf(SID[a]), ib = ord.indexOf(SID[b]); return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib); });
+    for (let i = secs.length - 1; i >= 0; i--) if (UI.show && UI.show[SID[secs[i]]] === false) secs.splice(i, 1);
     const subs = v => (v.category && v.category.length) ? v.category : ["Otros"];
     const reveal = root => root.querySelectorAll(".card").forEach((c, i) => { c.classList.add("reveal"); c.style.setProperty("--d", (i % 6) * 70 + "ms"); io ? io.observe(c) : c.classList.add("in"); });
     const redo = (t, node, center) => { const n = mk(t); node.replaceWith(n); n.querySelectorAll(".card").forEach(c => c.classList.add("reveal", "in")); fitTitles(); if (center) requestAnimationFrame(() => n.querySelector(".gsw").scrollIntoView({ behavior: "smooth", block: "center" })); };   // solo se rehace la sección tocada
     const mk = t => {
       const all = by[t], sel = GSEL[t] || "", cnt = {};
       all.forEach(v => subs(v).forEach(c => cnt[c] = (cnt[c] || 0) + 1));
-      const names = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+      const so = (UI.order && UI.order.subs && UI.order.subs[SID[t]]) || [], names = Object.keys(cnt).sort((a, b) => { const ia = so.indexOf(a), ib = so.indexOf(b); if (ia >= 0 || ib >= 0) return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); return cnt[b] - cnt[a]; });
       const shown = sel && cnt[sel] ? all.filter(v => subs(v).includes(sel)) : all;
       const open = true;
       const head = h("div", { class: "gh" },
-        h("span", { class: "ght" }, t), h("span", { class: "gn" }, String(all.length)));
+        h("span", { class: "ght" }, (UI.lbl && UI.lbl[SID[t]]) || DEFT[SID[t]] || t), h("span", { class: "gn" }, String(all.length)));
       const body = h("div", { class: "gsb" });
       if (names.length > 1) body.append(h("div", { class: "gsub" },
         ...["", ...names].map(n => h("button", { type: "button", class: "sc" + ((sel === n || (!sel && !n) || (sel && !cnt[sel] && !n)) ? " on" : ""), onclick: () => { GSEL[t] = n; redo(t, sec, true); } }, n ? n : "Todos", h("small", {}, String(n ? cnt[n] : all.length))))));
@@ -2099,6 +2106,36 @@ function applyBlocks() {
 
 { const so = $("#socials"); if (so) so.style.setProperty("--n", String(so.querySelectorAll("a").length || 1)); }
 applyBlocks();
+/* ---------- Parámetros de diseño (los edita el builder): CONFIG.ui ---------- */
+{
+  const UI = CONFIG.ui || {}, R = [];
+  const n = v => { v = parseFloat(v); return isFinite(v) ? v : null; };
+  const css = (sel, o) => { const a = Object.entries(o).filter(([, v]) => v !== null && v !== "" && v !== undefined).map(([k, v]) => k + ":" + v + " !important"); if (a.length) R.push(sel + "{" + a.join(";") + "}"); };
+  const px = v => { v = n(v); return v === null ? null : v + "px"; };
+  const T = { name: ".simple .hero h1", role: ".simple .hero .role", tag: ".simple .hero #heroText", prog: ".simple #programs .kick", sec: ".simple .gh .ght", also: ".simple .moreb .kick", cta: ".simple .contact .socials .slabel", card: ".simple .card h3", meta: ".simple .card .meta", chip: ".simple .sc" };
+  Object.entries(T).forEach(([k, sel]) => { const t = (UI.txt || {})[k]; if (!t) return; css(sel, { "font-size": px(t.size), "font-weight": t.weight || null, color: t.color || null, "letter-spacing": n(t.ls) === null ? null : n(t.ls) + "em", "text-transform": t.up === true ? "uppercase" : t.up === false ? "none" : null, "font-style": t.italic ? "italic" : null }); if (k === "card" && t) css(".simple .card h3 .t", { "font-size": px(t.size) }); });
+  const sp = UI.sp || {}, rd = UI.rd || {}, bx = UI.box || {}, sz = UI.sz || {};
+  css(".simple .gs + .gs", { "margin-top": px(sp.sec) });
+  css(".simple .gsg", { "--cg": px(sp.card), "row-gap": px(sp.card) });
+  css(".simple .gh", { "margin-bottom": px(sp.head) });
+  css(".simple .gsub", { "margin-bottom": px(sp.chips) });
+  css(".simple .moreb", { "margin-top": px(sp.also) });
+  css(".simple .thumb", { "border-radius": px(rd.cover) });
+  css(".simple .sc", { "border-radius": px(rd.chip) });
+  css(".lbtn", { "border-radius": px(rd.btn) });
+  css(".landing .reel", { "border-radius": px(rd.reel) });
+  css(".simple .progs .tool", { "border-radius": px(rd.prog), width: px(sz.prog), height: px(sz.prog) });
+  if (n(sz.prog)) css(".simple .progs", { "grid-template-columns": "repeat(4,minmax(0," + Math.max(84, n(sz.prog) + 28) + "px))" });
+  const c = bx.chip || {}, co = bx.chipOn || {}, b = bx.btn || {};
+  css(".simple .sc", { background: c.fill || null, "border-width": px(c.stroke), "border-color": c.strokeColor || null, color: c.text || null });
+  css(".simple .sc.on", { background: co.fill || null, "border-color": co.fill || null, color: co.text || null });
+  css(".lbtn", { background: b.fill || null, color: b.text || null, "border": (n(b.stroke) !== null || b.strokeColor) ? (n(b.stroke) || 0) + "px solid " + (b.strokeColor || "#fff") : null });
+  const pos = UI.pos || {};
+  if (pos.align === "center") { css(".simple .hero", { "justify-content": "center", "text-align": "center" }); css(".simple .hero .avatar", { "margin-left": "auto", "margin-right": "auto" }); css(".simple .hero #heroText", { "padding-right": "0", margin: "0 auto" }); css(".simple .progs", { "justify-content": "center" }); css(".simple #programs .kick", { "text-align": "center" }); }
+  if (pos.reel === "left") css(".landing .lright", { order: "-1" });
+  if (UI.lbl && UI.lbl.also) { const k = $("#moreb .kick"); if (k) k.textContent = UI.lbl.also; }
+  if (R.length) document.head.append(h("style", { id: "uistyle" }, R.join("\n")));
+}
 /* ---------- Portada: presentación a la izquierda + demo reel a la derecha + «Ver trabajos» (botón o scroll) ---------- */
 {
   const wrap = document.querySelector("main.wrap"), hero = wrap && wrap.querySelector(".hero"), prog = $("#programs"), projects = $("#blkProjects");
@@ -2128,14 +2165,14 @@ applyBlocks();
       const step = now => { const k = Math.min(1, (now - t0) / dur); scrollTo(0, y0 + (y1 - y0) * ease(k)); if (k < 1) requestAnimationFrame(step); else { de.style.scrollBehavior = prev; until = performance.now() + 450; busy = false; } };
       requestAnimationFrame(step);
     };
-    const btn = h("button", { type: "button", class: "lbtn", onclick: go }, "VER TRABAJOS", h("span", { class: "lchev" }, ico("next")));
+    const btn = h("button", { type: "button", class: "lbtn", onclick: go }, (CONFIG.ui && CONFIG.ui.lbl && CONFIG.ui.lbl.go) || "VER TRABAJOS", h("span", { class: "lchev" }, ico("next")));
     const landing = h("section", { class: "landing", id: "landing" }, h("div", { class: "lgrid" + (right ? "" : " solo") }, left, right), h("div", { class: "lcta" }, btn));
     hero.before(landing); left.append(hero); if (prog) left.append(prog);
     // scrollear hacia abajo desde arriba de todo baja directo a los trabajos
     const trigger = () => go();
     const locked = () => busy || performance.now() < until;
     const atTop = () => scrollY < 4 && !document.querySelector("#overlay.open") && !document.querySelector(".lb");
-    addEventListener("wheel", e => { if (locked()) { e.preventDefault(); return; } if (e.deltaY > 6 && atTop()) { e.preventDefault(); trigger(); } }, { passive: false });
+    addEventListener("wheel", e => { if (window.__PV) return; if (locked()) { e.preventDefault(); return; } if (e.deltaY > 6 && atTop()) { e.preventDefault(); trigger(); } }, { passive: false });
     addEventListener("keydown", e => { if ((e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey)) && (atTop() || locked()) && !/INPUT|TEXTAREA|BUTTON|A/.test((e.target.tagName || ""))) { e.preventDefault(); trigger(); } });
     let ty = null;
     addEventListener("touchstart", e => { ty = atTop() ? e.touches[0].clientY : null; }, { passive: true });
