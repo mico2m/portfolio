@@ -640,7 +640,7 @@ window.PORTFOLIO = {
       "lqip": "data:image/webp;base64,UklGRgoBAABXRUJQVlA4IP4AAADQBQCdASoYACsAPwFys1MrJqSipWsxYCAJZgALACXqe97xX8OnrJ/JVBxFZTNil69iWOIaDYAAAP7wQef/6yeyoQBUabgq6a/wyMUkAL9B7GB7dBmnRhQzrrgNGI7i5IQSuWLuY30VT/b6WolqaPIVJC+GsztgQBvYDSF6FeGX2dd0S7FhBipGh6W0/rKtXpOIfw4SbeInxVkj2nCtI9QZSr6Zo9cLrdRivawxR7UWrdAw8zdmY9w/c787b5qsg+ngl8VkKrFUHrz/eIvxXOEhD+oi7e4R7sDxFL8Y0ARfeJdjbclt8cK5H1P5ygawC9nGDmInCPjGDcVulQAAAA=="
     },
     {
-      "title": "TomiiGD - TU VEZ (Videoclip)",
+      "title": "TomiiGD - TU VOZ (Videoclip)",
       "client": "TomiiGD(Artista)",
       "category": [
         "Musica"
@@ -650,7 +650,7 @@ window.PORTFOLIO = {
       "duration": "3:06",
       "orientation": "horizontal",
       "video": "https://www.youtube.com/watch?v=D969ZeF_ukk",
-      "cover": "covers/tomiigd-tu-vez-videoclip-6b67102f-m.webp",
+      "cover": "covers/tomiigd-tu-voz-videoclip-6b67102f-m.webp",
       "tools": [
         "premiere",
         "aftereffects",
@@ -659,7 +659,7 @@ window.PORTFOLIO = {
       "description": "",
       "featured": true,
       "coverW": 800,
-      "coverSmall": "covers/tomiigd-tu-vez-videoclip-6b67102f-s.webp",
+      "coverSmall": "covers/tomiigd-tu-voz-videoclip-6b67102f-s.webp",
       "coverSmallW": 400,
       "lqip": "data:image/webp;base64,UklGRpQCAABXRUJQVlA4WAoAAAAgAAAAFwAADQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggpgAAAJAEAJ0BKhgADgA/AWisTqsmJCIwCAFgIAlsAJ0yhHciwAChMt1ZBFY7ot/PAAD8dx8YigeCqeN3K7JsCjBowSh3HFdU+P+9aeu+JFOwKw191LcTUNm4+e2vH7tVk+HPlJzoP9PtJIjhwlD8WHC6VUs/W4/mKoOMXvQ0+dvmczPA0C53fG9YS6YDdbGU692vbyYQQJWDejyLh64+gETW/8yj9IKIAAA="
     },
