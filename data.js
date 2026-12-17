@@ -39,15 +39,9 @@ window.PORTFOLIO = {
         "fade": 77
       },
       "hide": {
-        "avatar": true,
-        "also": true
+        "avatar": true
       },
       "bt": {
-        "contbtn": {
-          "fx": "glow",
-          "htext": "#000000",
-          "hfill": "#ffffff"
-        },
         "reelbtn": {
           "fx": "glow",
           "htext": "#000000",
@@ -55,6 +49,13 @@ window.PORTFOLIO = {
           "w": 202
         },
         "btn": {
+          "fx": "glow",
+          "htext": "#000000",
+          "hfill": "#ffffff",
+          "w": 508,
+          "type": "outline"
+        },
+        "contbtn": {
           "fx": "glow",
           "htext": "#000000",
           "hfill": "#ffffff",
