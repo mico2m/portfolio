@@ -2136,6 +2136,7 @@ applyBlocks();
   css(".simple .sc.on", { background: co.fill || null, "border-color": co.fill || null, color: co.text || null });
   css(".lbtn", { background: b.fill || null, color: b.text || null, "border": (n(b.stroke) !== null || b.strokeColor) ? (n(b.stroke) || 0) + "px solid " + (b.strokeColor || "#fff") : null });
   const OBJ = { avatar: ".simple .hero .avatar", name: ".simple .hero h1", role: ".simple .hero .role", tag: ".simple .hero #heroText", programs: ".simple #programs", reel: ".landing .lright", btn: ".landing .lcta .lbtn", also: ".simple .moreb", contact: ".simple .contact" };
+  Object.entries(OBJ).forEach(([k, sel]) => { if ((UI.hide || {})[k]) css(sel, { display: "none" }); });
   Object.entries(OBJ).forEach(([k, sel]) => { const t = (UI.tf || {})[k]; if (t && (n(t.x) || n(t.y) || (n(t.s) && n(t.s) !== 1))) css(sel, { transform: "translate(" + (n(t.x) || 0) + "px," + (n(t.y) || 0) + "px) scale(" + (n(t.s) || 1) + ")", "transform-origin": "0 0" }); });
   const pos = UI.pos || {};
   if (pos.align === "center") { css(".simple .hero", { "justify-content": "center", "text-align": "center" }); css(".simple .hero .avatar", { "margin-left": "auto", "margin-right": "auto" }); css(".simple .hero #heroText", { "padding-right": "0", margin: "0 auto" }); css(".simple .progs", { "justify-content": "center" }); css(".simple #programs .kick", { "text-align": "center" }); }
