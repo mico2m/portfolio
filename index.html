@@ -2328,7 +2328,7 @@ if (window.__PV) {
       window.__applyUI(); const lb = UIo.lbl || {}, b1 = document.querySelector(".lcta .lbtn:not(.lbtn2)"), b2 = document.querySelector(".lcta .lbtn2");
       if (b1 && b1.firstChild) b1.firstChild.nodeValue = lb.go || "VER TRABAJOS"; if (b2 && b2.firstChild) b2.firstChild.nodeValue = lb.reel || "VER DEMOREEL";
       Object.keys(OBJ).forEach(k => { const el = document.querySelector(OBJ[k][0]); if (el) applyBox(k, el); }); try { applyCov(); fitTitles(); } catch (er) {} refresh();
-    } else if (d.t === "align" && selKeys.length) doAlign(d.dir, d.to); else if (d.t === "dist" && selKeys.length) doDist(d.dir, d.mode); });
+    } else if (d.t === "nudge") nudge(d.key, d.shift); else if (d.t === "align" && selKeys.length) doAlign(d.dir, d.to); else if (d.t === "dist" && selKeys.length) doDist(d.dir, d.mode); });
   addEventListener("scroll", refresh, { passive: true }); addEventListener("resize", refresh); setTimeout(refresh, 400); setTimeout(refresh, 1500);
   document.addEventListener("mousemove", e => { if (mode === "off" || drag) return; const f = find(e.target); place(hov, f && f.k !== selKey ? f.el : null, f ? OBJ[f.k][1] : ""); }, true);
   let justDragged = 0;
@@ -2392,14 +2392,15 @@ if (window.__PV) {
   }, true);
   const end = () => { if (!drag) return; justDragged = performance.now(); const ks = drag.items.map(i => i.k); drag = null; SN = null; ks.forEach(send); refresh(); };
   document.addEventListener("pointerup", end, true); document.addEventListener("pointercancel", end, true); document.addEventListener("lostpointercapture", () => setTimeout(() => { if (drag) end(); }, 0), true); addEventListener("blur", end);
-  addEventListener("keydown", e => {
-    if (mode !== "move" || !selKeys.length || !/^Arrow/.test(e.key)) return; e.preventDefault();
-    const st = e.shiftKey ? (grid.size || 16) : 1;
+  const nudge = (key, shift) => {   // mover con las flechas: 1 px (con Shift, el tamaño de la grilla)
+    if (mode === "off" || !selKeys.length || !/^Arrow/.test(key)) return false;
+    const st = shift ? (grid.size || 16) : 1;
     selEls().forEach(({ k, el }) => { const t = TF[k] = TF[k] || {};
-      if (e.key === "ArrowLeft") t.x = (t.x || 0) - st; if (e.key === "ArrowRight") t.x = (t.x || 0) + st; if (e.key === "ArrowUp") t.y = (t.y || 0) - st; if (e.key === "ArrowDown") t.y = (t.y || 0) + st;
+      if (key === "ArrowLeft") t.x = (t.x || 0) - st; if (key === "ArrowRight") t.x = (t.x || 0) + st; if (key === "ArrowUp") t.y = (t.y || 0) - st; if (key === "ArrowDown") t.y = (t.y || 0) + st;
       apply(k, el); send(k); });
-    refresh();
-  });
+    refresh(); return true;
+  };
+  addEventListener("keydown", e => { if (nudge(e.key, e.shiftKey)) e.preventDefault(); });
   const doDist = (dir, mode) => {   // distribuir: separación (o centros) iguales entre 3 o más objetos; el primero y el último quedan quietos
     const list = selEls().map(o => Object.assign(o, { r: abs(o.el) })); if (list.length < 3) return; const H = dir === "h";
     list.sort((a, b) => H ? a.r.x - b.r.x : a.r.y - b.r.y);
