@@ -1039,7 +1039,7 @@ const SOCIALS = {
   $("#socials").append(a);
 });
 if (!(CONFIG.socials || []).length) $("#socials").remove();
-else $("#socials").prepend(h("span", { class: "slabel" }, (CONFIG.ctaLabel || "").trim() || "Contactame"), h("span", { class: "sdiv", "aria-hidden": "true" }));
+else $("#socials").prepend(h("span", { class: "slabel" }, (CONFIG.ctaLabel || "").trim() || "Trabajemos juntos"), h("span", { class: "sdiv", "aria-hidden": "true" }));
 
 /* ---------- Filtros + grilla ---------- */
 /* orden automático: del más nuevo al más viejo (usa la fecha completa si la hay; si solo hay año, cuenta como fin de ese año; sin fecha, al final) */
@@ -2054,7 +2054,7 @@ function applyBlocks() {
   const clean = a => (Array.isArray(a) ? a : []).filter(x => x && Object.values(x).some(t => String(t || "").trim()));
   const mail = (CONFIG.socials || []).find(x => x.type === "email");
   const ctaUrl = (CONFIG.ctaUrl || "").trim() || (mail ? (/^mailto:/.test(mail.url) ? mail.url : "mailto:" + mail.url) : "");
-  const ctaLabel = (CONFIG.ctaLabel || "").trim() || "Contactame";
+  const ctaLabel = (CONFIG.ctaLabel || "").trim() || "Trabajemos juntos";
   const sec = (id, title, ok) => { const e = $("#" + id); if (!ok) return null; const k = e.querySelector(".kick"); if (k) k.textContent = title; e.hidden = false; return e; };
   if ((CONFIG.availability || "").trim()) { const a = $("#avail"); a.append(h("i"), CONFIG.availability.trim()); a.hidden = false; }
   const about = (CONFIG.about || "").trim(), facts = clean(CONFIG.aboutFacts).filter(f => f.label && f.value);
