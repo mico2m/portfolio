@@ -588,11 +588,9 @@ body.editing{user-select:none; -webkit-user-select:none}
 .info h3.ov{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 38px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 38px),transparent)}
 .card:hover .info h3.ov,.card:focus-visible .info h3.ov{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent); mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
 .card:hover .info h3.ov .t,.card:focus-visible .info h3.ov .t{transform:translateX(calc(var(--sx) * -1)); transition:transform calc(var(--dur) * 1s) linear .25s}
-/* verticales: portada arriba y la info debajo, con el título completo (sin recortar) */
+/* verticales: portada arriba y la info debajo, con el título en una fila como las horizontales (se desvanece y se desliza al pasar el mouse) */
 .card.v{flex-direction:column; gap:10px}
 .card.v .info{flex:none; width:100%; padding:0 2px 2px; overflow:visible}
-.card.v .info h3{white-space:normal; overflow:visible; -webkit-mask-image:none !important; mask-image:none !important}
-.card.v .info h3 .t{display:inline; transform:none !important}
 .info .meta{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .tags,.tools{flex-wrap:nowrap; overflow:hidden}
 .tools{padding:6px 6px 4px; margin:6px -6px -4px} /* aire para que al subir el ícono con el mouse no se corte */
