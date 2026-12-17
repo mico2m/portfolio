@@ -783,6 +783,11 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 #cmodal .cmf input,#cmodal .cmf textarea{box-sizing:border-box; width:100%; font:inherit; font-size:16px; color:#fff; background:rgba(255,255,255,.08); border:1.5px solid rgba(255,255,255,.4); border-radius:16px; padding:13px 16px; outline:none; resize:vertical}
 #cmodal .cmf input::placeholder,#cmodal .cmf textarea::placeholder{color:rgba(255,255,255,.5)}
 #cmodal .cmf input:focus,#cmodal .cmf textarea:focus{border-color:#fff; background:rgba(255,255,255,.12)}
+#cmodal .cmw{position:relative}
+#cmodal .cmsug{position:absolute; left:0; right:0; top:100%; margin-top:6px; z-index:3; padding:5px; background:rgba(18,18,18,.97); border:1.5px solid rgba(255,255,255,.35); border-radius:16px; max-height:260px; overflow:auto; box-shadow:0 14px 40px rgba(0,0,0,.6)}
+#cmodal .cmsug button{display:block; width:100%; text-align:left; background:none; border:0; border-radius:11px; color:rgba(255,255,255,.7); font:inherit; font-size:15px; padding:10px 14px; cursor:pointer}
+#cmodal .cmsug button b{color:#fff; font-weight:600}
+#cmodal .cmsug button:hover,#cmodal .cmsug button.on{background:rgba(255,255,255,.16)}
 #cmodal .cmf .lbtn{align-self:center; justify-content:center; min-width:180px}
 #cmodal .cms{margin:0; text-align:center; font-size:14px; color:rgba(255,255,255,.85)}
 #cmodal .cms.ok{font-size:17px; padding:6px 0 18px}
@@ -2296,11 +2301,31 @@ window.__applyUI();
       if (window.__PV || document.getElementById("cmodal")) return;
       const CM = (CONFIG.ui && CONFIG.ui.cm) || {}, em = (CONFIG.socials || []).find(sc => sc.type === "email"), mailto = em ? (/^mailto:/.test(em.url) ? em.url : "mailto:" + em.url) : "";
       const close = () => { m.classList.remove("on"); document.removeEventListener("keydown", esc); setTimeout(() => m.remove(), 300); }, esc = e => { if (e.key === "Escape") close(); };
+      const emI = h("input", { type: "email", name: "email", required: "required", placeholder: LB.contE || "Tu email", autocomplete: "off", maxlength: "120" }), sug = h("div", { class: "cmsug", hidden: "hidden", role: "listbox" }), emW = h("div", { class: "cmw" }, emI, sug);
+      const DOMS = (LB.contD || "gmail.com, outlook.com, hotmail.com, yahoo.com, icloud.com, live.com, yahoo.com.ar, hotmail.com.ar").split(/[,\s]+/).map(x => x.trim().replace(/^@/, "")).filter(Boolean);
+      let sel = -1; const hideSug = () => { sug.hidden = true; sel = -1; };
+      const pick = d => { const v = emI.value, at = v.indexOf("@"); emI.value = v.slice(0, at + 1) + d; hideSug(); emI.focus(); };
+      const paint = () => { [...sug.children].forEach((c, i) => c.classList.toggle("on", i === sel)); };
+      const showSug = () => {
+        const v = emI.value, at = v.indexOf("@"); if (at < 1 || v.indexOf("@", at + 1) !== -1) { hideSug(); return; }
+        const part = v.slice(at + 1).toLowerCase(), list = DOMS.filter(d => d.toLowerCase().startsWith(part) && d.toLowerCase() !== part).slice(0, 8);
+        if (!list.length) { hideSug(); return; }
+        sug.replaceChildren(...list.map(d => h("button", { type: "button", role: "option", onmousedown: e => { e.preventDefault(); pick(d); } }, v.slice(0, at + 1), h("b", {}, d))));
+        sel = -1; sug.hidden = false;
+      };
+      emI.addEventListener("input", showSug); emI.addEventListener("blur", () => setTimeout(hideSug, 120));
+      emI.addEventListener("keydown", e => {
+        if (sug.hidden) return; const n = sug.children.length;
+        if (e.key === "ArrowDown") { e.preventDefault(); sel = (sel + 1) % n; paint(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); sel = (sel - 1 + n) % n; paint(); }
+        else if ((e.key === "Enter" || e.key === "Tab") && sel >= 0) { e.preventDefault(); pick(sug.children[sel].lastChild.textContent); }
+        else if (e.key === "Escape") { e.stopPropagation(); hideSug(); }
+      });
       const st = h("p", { class: "cms", role: "status" }), sendB = h("button", { type: "submit", class: "lbtn lbtn2 cmb" }, LB.contS || "Enviar");
       const f = h("form", { class: "cmf", name: "contacto", method: "POST", "data-netlify": "true", "netlify-honeypot": "bot-field" },
         h("input", { type: "text", name: "bot-field", tabindex: "-1", autocomplete: "off", style: "position:absolute;left:-9999px;opacity:0;height:0" }),
         h("input", { type: "text", name: "nombre", placeholder: LB.contN || "Tu nombre", autocomplete: "name", maxlength: "80" }),
-        h("input", { type: "email", name: "email", required: "required", placeholder: LB.contE || "Tu email", autocomplete: "email", maxlength: "120" }),
+        emW,
         h("textarea", { name: "mensaje", required: "required", rows: "5", placeholder: LB.contM || "Tu mensaje", maxlength: "3000" }),
         sendB, st);
       f.addEventListener("submit", async e => {
