@@ -2212,9 +2212,9 @@ applyBlocks();
     // animación propia (no se corta con la inercia de la rueda/trackpad): bloquea la entrada mientras dura y un instante después
     const go = (instant) => {
       if (busy) return;
-      if (instant === true) { const de = document.documentElement, prev = de.style.scrollBehavior; de.style.scrollBehavior = "auto"; scrollTo(0, landing.offsetHeight); de.style.scrollBehavior = prev; until = performance.now() + 250; return; }   // con la rueda: salto directo, sin scroll suave
+      document.querySelectorAll("#grid .gs:nth-child(-n+2) .card.reveal").forEach(c => c.classList.add("in"));   // las portadas ya están visibles al llegar (sin aparecer tarde)
       busy = true;
-      const y0 = scrollY, y1 = landing.offsetHeight, dur = 850, t0 = performance.now(), de = document.documentElement, prev = de.style.scrollBehavior;
+      const y0 = scrollY, y1 = landing.offsetHeight, dur = instant === true ? 380 : 850, t0 = performance.now(), de = document.documentElement, prev = de.style.scrollBehavior;
       de.style.scrollBehavior = "auto";
       const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       const step = now => { const k = Math.min(1, (now - t0) / dur); scrollTo(0, y0 + (y1 - y0) * ease(k)); if (k < 1) requestAnimationFrame(step); else { de.style.scrollBehavior = prev; until = performance.now() + 450; busy = false; } };
