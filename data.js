@@ -409,7 +409,12 @@ window.PORTFOLIO = {
         "premiere",
         "blender"
       ],
-      "description": "¿Qué costo tiene grabar un cortometraje un día antes de la fecha de entrega?"
+      "description": "¿Qué costo tiene grabar un cortometraje un día antes de la fecha de entrega?",
+      "review": {
+        "text": "Tu trabajo es genial! Quiero enviarlo al concurso de cortos ¿Me dejas? Espero que sí.",
+        "author": "Marisa Paz",
+        "role": "Profesora"
+      }
     },
     {
       "title": "RENOVACIÓN DE BELTRÁN",
