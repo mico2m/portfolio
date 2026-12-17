@@ -848,7 +848,7 @@ const selF = (label, o, k, opts, cb) => {
 let TXCLIP = (() => { try { return JSON.parse(localStorage.getItem("portfolio-admin-txclip") || "null"); } catch (e) { return null; } })();
 const TXDEF = { name: 58, role: 15, tag: 17, prog: 24, sec: 24, also: 24, cta: 24, card: 16, meta: 13, chip: 13 };
 const TXCOL = { name: "#f2f2ee", role: "#9a9a9a", tag: "#9a9a9a", prog: "#ffffff", sec: "#ffffff", also: "#ffffff", cta: "#ffffff", card: "#ffffff", meta: "#9a9a9a", chip: "#ffffff" };
-/* estilo de un texto: tamaño, grosor, color, espaciado de letras, mayúsculas, cursiva + copiar / pegar estilo */
+/* estilo de un texto: tamaño, grosor, color, espaciado de letras, mayúsculas, cursiva (copiar / pegar estilo: solo desde la rueda) */
 const txEditor = (key, hint) => {
   const t = UIS("txt")[key] = UIS("txt")[key] || {};
   const d = h("details", { class: "txd" }, h("summary", {}, "Estilo del texto" + (hint ? " · " + hint : ""))), body = h("div", { class: "txb" });
@@ -860,8 +860,6 @@ const txEditor = (key, hint) => {
     h("div", { class: "f" }, h("label", {}, "Mayúsculas"), (() => { const s = h("select", {}, [["", "Original"], ["1", "MAYÚSCULAS"], ["0", "minúsculas / normal"]].map(([v, l]) => h("option", { value: v }, l))); s.value = t.up === true ? "1" : t.up === false ? "0" : ""; s.addEventListener("change", () => { if (s.value === "") delete t.up; else t.up = s.value === "1"; changed(); }); return s; })()),
     uCk("Cursiva", t, "italic", false),
     h("div", { class: "add", style: "display:flex;gap:8px;flex-wrap:wrap" },
-      btn("Copiar estilo", () => { TXCLIP = JSON.parse(JSON.stringify(t)); try { localStorage.setItem("portfolio-admin-txclip", JSON.stringify(TXCLIP)); } catch (e) {} toast("Estilo copiado. Pegalo en otro texto."); }),
-      btn("Pegar estilo", () => { if (!TXCLIP) { toast("Primero copiá el estilo de otro texto."); return; } Object.keys(t).forEach(k => delete t[k]); Object.assign(t, JSON.parse(JSON.stringify(TXCLIP))); draw(); changed(); toast("Estilo pegado."); }),
       btn("Volver al original", () => { Object.keys(t).forEach(k => delete t[k]); draw(); changed(); }, "ghost")));
   draw(); d.append(body); return d;
 };
@@ -870,7 +868,7 @@ const txRow = (label, o, k, key, opts = {}) => h("div", { class: "txi" },
   key ? txEditor(key, opts.hint) : null);
 function secTextos() {
   const c = S.config, lbl = UIS("lbl"), P = c.programs = Object.assign({ on: true, title: "", mode: "auto", list: [] }, c.programs);
-  return sec("Textos y estilos", "Cada texto se edita acá. Con «Copiar estilo» y «Pegar estilo» pasás el mismo estilo de un texto a otro.",
+  return sec("Textos y estilos", "Cada texto se edita acá. Para copiar y pegar el estilo de un texto usá la rueda (clic derecho sobre el texto en la vista previa).",
     txRow("Nombre", c, "name", "name"),
     txRow("Rol (junto al nombre)", c, "title", "role", { ph: "Editor de Video" }),
     txRow("Descripción", c, "tagline", "tag", { area: true }),
@@ -1076,7 +1074,12 @@ function showWheel(key, pt) {
   let X = r.left + pt.x * k, Y = r.top + pt.y * k; X = Math.max(90, Math.min(innerWidth - 90, X)); Y = Math.max(90, Math.min(innerHeight - 90, Y));
   const sec = SECSID[key], tx = OBJTX[key] || (sec ? "sec" : ""), tf = UIS("tf");
   const items = [];
-  if (tx) items.push(["text", "Texto: color, tamaño, copiar formato", () => openPop(sec ? "Títulos de las secciones" : OBJN[key], contentField(key), h("p", { class: "hint", style: "margin:0 0 8px" }, sec ? "Todos los títulos de sección comparten este estilo." : "Estilo del texto."), (() => { const e = txEditor(tx, ""); e.open = true; return e; })())]);
+  if (tx) {
+    const tt = () => UIS("txt")[tx] = UIS("txt")[tx] || {};
+    items.push(["copy", "Copiar estilo del texto", () => { TXCLIP = JSON.parse(JSON.stringify(tt())); try { localStorage.setItem("portfolio-admin-txclip", JSON.stringify(TXCLIP)); } catch (e) {} toast("Estilo del texto copiado."); }]);
+    items.push(["paste", "Pegar estilo del texto", () => { if (!TXCLIP) { toast("Primero copiá el estilo de otro texto."); return; } const t = tt(); Object.keys(t).forEach(k => delete t[k]); Object.assign(t, JSON.parse(JSON.stringify(TXCLIP))); changed(); toast("Estilo pegado."); }]);
+  }
+  if (tx) items.push(["text", "Texto: contenido, color y tamaño", () => openPop(sec ? "Títulos de las secciones" : OBJN[key], contentField(key), h("p", { class: "hint", style: "margin:0 0 8px" }, sec ? "Todos los títulos de sección comparten este estilo." : "Estilo del texto."), (() => { const e = txEditor(tx, ""); e.open = true; return e; })())]);
   if (sec) {
     items.push(["tiles", "Tamaño de las portadas", () => { const c = UIS("cov"), g = UIS("sp"); openPop("Portadas · " + OBJN[key], sl("Portadas por fila (0 = automático)", c, sec, 0, 6, 0, ""), sl("Espacio entre portadas", g, "card", 6, 60, 22), h("p", { class: "hint", style: "margin:6px 0 0" }, "Menos portadas por fila = portadas más grandes. En celular se adapta solo.")); }]);
     items.push(["plus", "Agregar video acá", () => { const nv = blankVideo(); if (sec === "v") nv.orientation = "vertical"; if (sec === "feat") nv.featured = true; S.videos.push(nv); changed(); hideWheel(); curSide = "videos"; openEditor(nv._id); }]);
