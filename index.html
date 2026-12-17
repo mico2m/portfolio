@@ -1317,8 +1317,17 @@ function renderGrid() {
       if (names.length > 1) body.append(h("div", { class: "gsub" },
         ...["", ...names].map(n => h("button", { type: "button", class: "sc" + ((sel === n || (!sel && !n) || (sel && !cnt[sel] && !n)) ? " on" : ""), onclick: () => { GSEL[t] = n; redo(t, sec, true); } }, n ? n : "Todos", h("small", {}, String(n ? cnt[n] : all.length))))));
       const inner = h("div", { class: "gsg" }, ...shown.map(renderCard));
-      const bp = h("button", { type: "button", class: "gar l", "aria-label": "Anterior", onclick: () => inner.scrollBy({ left: -inner.clientWidth, behavior: "smooth" }) }, ico("prev"));
-      const bn = h("button", { type: "button", class: "gar r", "aria-label": "Siguiente", onclick: () => inner.scrollBy({ left: inner.clientWidth, behavior: "smooth" }) }, ico("next"));
+      // las portadas siempre quedan completas: el desplazamiento se acomoda a un múltiplo exacto de «portada + espacio»
+      const pitch = () => { const c = inner.children; return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : (c[0] ? c[0].offsetWidth : inner.clientWidth); };
+      const colsN = () => Math.max(1, Math.round((inner.clientWidth + 1) / (pitch() || 1)));
+      const snapTo = x => { const p = pitch() || 1; return Math.round(x / p) * p; };
+      let settleT = 0, touching = false;
+      inner.addEventListener("touchstart", () => { touching = true; clearTimeout(settleT); }, { passive: true });
+      inner.addEventListener("touchend", () => { touching = false; clearTimeout(settleT); settleT = setTimeout(settle, 160); }, { passive: true });
+      const settle = () => { if (touching) return; const max = inner.scrollWidth - inner.clientWidth, t = Math.min(max, snapTo(inner.scrollLeft)); if (Math.abs(t - inner.scrollLeft) > 2) inner.scrollTo({ left: t, behavior: "smooth" }); };
+      inner.addEventListener("scroll", () => { clearTimeout(settleT); if (!touching) settleT = setTimeout(settle, 140); }, { passive: true });
+      const bp = h("button", { type: "button", class: "gar l", "aria-label": "Anterior", onclick: () => inner.scrollTo({ left: Math.max(0, snapTo(inner.scrollLeft - pitch() * colsN())), behavior: "smooth" }) }, ico("prev"));
+      const bn = h("button", { type: "button", class: "gar r", "aria-label": "Siguiente", onclick: () => inner.scrollTo({ left: Math.min(inner.scrollWidth - inner.clientWidth, snapTo(inner.scrollLeft + pitch() * colsN())), behavior: "smooth" }) }, ico("next"));
       const upd = () => { const th = inner.querySelector(".thumb"); if (th) bp.style.top = bn.style.top = (th.offsetTop + th.offsetHeight / 2 + 30) + "px"; const m = inner.scrollWidth - inner.clientWidth > 4; bp.hidden = !m || inner.scrollLeft < 4; bn.hidden = !m || inner.scrollLeft > inner.scrollWidth - inner.clientWidth - 4; };
       inner.addEventListener("scroll", upd, { passive: true }); if (window.ResizeObserver) new ResizeObserver(upd).observe(inner); setTimeout(upd, 60); setTimeout(upd, 600); addEventListener("resize", upd);
       body.append(h("div", { class: "gsw" }, inner, bp, bn));
