@@ -669,6 +669,20 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .gar.l{left:-58px}
 .gar.r{right:-58px}
 @media (hover:none){.gar{display:none}}
+/* pista de que hay más trabajos: cada 10 s la fila se mueve a la derecha y se desvanece en el borde */
+@keyframes gnudge{0%,100%{transform:translateX(0)}35%,58%{transform:translateX(-64px)}}
+@keyframes gfade{0%,100%{opacity:0}30%,62%{opacity:1}}
+.gsw::after{content:""; position:absolute; top:0; bottom:0; right:var(--gpad,0px); width:120px; background:linear-gradient(to right,rgba(12,12,13,0),#0c0c0d 92%); opacity:0; pointer-events:none; z-index:4}
+.gsw.hint .gsg > *{animation:gnudge 1.9s cubic-bezier(.45,0,.2,1)}
+.gsw.hint::after{animation:gfade 1.9s ease}
+@media(prefers-reduced-motion:reduce){.gsw.hint .gsg > *,.gsw.hint::after{animation:none}}
+/* móvil: portadas más chicas para que entren los controles de deslizamiento a los costados */
+@media(max-width:720px){
+  .simple .gsw{--gpad:42px; padding:0 var(--gpad)}
+  .simple .gar{display:flex; width:36px; height:36px}
+  .simple .gar.l{left:0}.simple .gar.r{right:0}
+  .simple .gar svg{width:18px; height:18px}
+}
 .simple .card,.simple .card.gold{padding:0; background:none; border:0; box-shadow:none; border-radius:0; overflow:visible}
 .simple .card:hover{transform:none}
 .simple .card.reveal{translate:0 16px; scale:1}
@@ -1311,6 +1325,9 @@ function renderGrid() {
     };
     $("#grid").replaceChildren(...secs.map(mk));
     reveal($("#grid"));
+    if (!window.__hintT && !window.__PV) { let lastTouch = 0; addEventListener("pointerdown", () => lastTouch = Date.now(), true); addEventListener("wheel", () => lastTouch = Date.now(), { passive: true });
+      window.__hintT = setInterval(() => { if (document.hidden || Date.now() - lastTouch < 5000 || matchMedia("(prefers-reduced-motion:reduce)").matches || document.body.classList.contains("locked")) return;
+        document.querySelectorAll(".gsw").forEach(w => { const g = w.querySelector(".gsg"), r = w.getBoundingClientRect(); if (!g || r.bottom < 80 || r.top > innerHeight - 80 || g.scrollWidth - g.clientWidth - g.scrollLeft < 8) return; w.classList.add("hint"); setTimeout(() => w.classList.remove("hint"), 2000); }); }, 10000); }
     $("#empty").hidden = list.length > 0;
     fitTitles();
     return;
