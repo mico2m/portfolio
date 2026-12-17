@@ -110,7 +110,7 @@ nav a:hover{background:rgba(255,255,255,.14)}
 .card.v .play span{width:42px; height:42px}
 .card.v .play svg{width:17px; height:17px}
 .card{padding:10px; cursor:pointer; flex:none;
-  transition:transform .45s var(--ease),opacity .9s var(--ease) var(--d,0s),translate .9s var(--ease) var(--d,0s),scale .9s var(--ease) var(--d,0s)}
+  transition:transform .45s var(--ease),opacity .9s var(--ease) var(--d,0s),translate .9s var(--ease) var(--d,0s),scale .9s var(--ease) var(--d,0s),left .75s cubic-bezier(.45,0,.2,1)}
 .card.reveal{opacity:0; translate:0 40px; scale:.95}
 .card.reveal.in{opacity:1; translate:0 0; scale:1}
 .card:hover{transform:translateY(-6px) scale(1.012)}
@@ -670,12 +670,11 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .gar.r{right:-58px}
 @media (hover:none){.gar{display:none}}
 /* pista de que hay más trabajos: cada 10 s la fila se mueve a la derecha y se desvanece en el borde */
-@media(hover:hover){.gsw .gsg > *{transition:translate .75s cubic-bezier(.45,0,.2,1)}}
-.gsw .gsg > *{transition:translate .75s cubic-bezier(.45,0,.2,1)}
-.gsw::after{content:""; position:absolute; top:0; bottom:0; right:var(--gpad,0px); width:120px; background:linear-gradient(to right,rgba(12,12,13,0),#0c0c0d 92%); opacity:0; pointer-events:none; z-index:4; transition:opacity .75s ease}
-.gsw.hint .gsg > *{translate:-64px 0}
+.gsw .gsg > *{position:relative; left:0}
+.gsw::after{content:""; position:absolute; top:0; bottom:0; right:var(--gpad,0px); width:90px; background:linear-gradient(to right,rgba(12,12,13,0),#0c0c0d 100%); opacity:0; pointer-events:none; z-index:4; transition:opacity .75s ease}
+.gsw.hint .gsg > *{left:calc(var(--hs,64px) * -1)}
 .gsw.hint::after{opacity:1}
-@media(prefers-reduced-motion:reduce){.gsw.hint .gsg > *{translate:none}.gsw.hint::after{opacity:0}}
+@media(prefers-reduced-motion:reduce){.gsw.hint .gsg > *{left:0}.gsw.hint::after{opacity:0}}
 /* móvil: portadas más chicas para que entren los controles de deslizamiento a los costados */
 @media(max-width:720px){
   .simple .gsw{--gpad:42px; padding:0 var(--gpad)}
@@ -1330,7 +1329,7 @@ function renderGrid() {
       document.addEventListener("mouseover", e => { const w = e.target.closest && e.target.closest(".gsw"); if (w) { w.classList.remove("hint"); w._rest = Infinity; } }, true);
       document.addEventListener("mouseout", e => { const w = e.target.closest && e.target.closest(".gsw"); if (w && !(e.relatedTarget && w.contains(e.relatedTarget))) w._rest = Date.now() + 8000; }, true);
       window.__hintT = setInterval(() => { if (document.hidden || Date.now() - lastTouch < 5000 || matchMedia("(prefers-reduced-motion:reduce)").matches || document.body.classList.contains("locked")) return;
-        document.querySelectorAll(".gsw").forEach(w => { const g = w.querySelector(".gsg"), r = w.getBoundingClientRect(); if (!g || (w._rest || 0) > Date.now() || w.matches(":hover") || r.bottom < 80 || r.top > innerHeight - 80 || g.scrollWidth - g.clientWidth - g.scrollLeft < 8) return; w.classList.add("hint"); setTimeout(() => w.classList.remove("hint"), 1100); }); }, 3000); }
+        document.querySelectorAll(".gsw").forEach(w => { const g = w.querySelector(".gsg"), r = w.getBoundingClientRect(); if (!g || (w._rest || 0) > Date.now() || w.matches(":hover") || r.bottom < 80 || r.top > innerHeight - 80 || g.scrollWidth - g.clientWidth - g.scrollLeft < 8) return; const c0 = g.firstElementChild; if (c0) w.style.setProperty("--hs", Math.round(c0.getBoundingClientRect().width / 2 + (parseFloat(getComputedStyle(g).columnGap) || 22)) + "px"); w.classList.add("hint"); setTimeout(() => w.classList.remove("hint"), 1100); }); }, 3000); }
     $("#empty").hidden = list.length > 0;
     fitTitles();
     return;
