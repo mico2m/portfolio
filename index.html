@@ -705,7 +705,8 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 /* foto de fondo de la presentación: se desvanece hacia abajo (debajo del botón) */
 .landing{position:relative}
 .landing > *:not(.lbg){position:relative; z-index:1}
-.landing .lbg{position:absolute; top:0; bottom:0; left:50%; width:100vw; transform:translateX(-50%); z-index:0; pointer-events:none; background-repeat:no-repeat; -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 var(--fade,78%),transparent 100%); mask-image:linear-gradient(to bottom,#000 0,#000 var(--fade,78%),transparent 100%)}
+@keyframes lbgin{from{opacity:0}}
+.landing .lbg{animation:lbgin 2s ease-out .15s backwards; position:absolute; top:0; bottom:0; left:50%; width:100vw; transform:translateX(-50%); z-index:0; pointer-events:none; background-repeat:no-repeat; -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 var(--fade,78%),transparent 100%); mask-image:linear-gradient(to bottom,#000 0,#000 var(--fade,78%),transparent 100%)}
 .simple #programs{margin-bottom:44px}
 /* «Programas que utilizo» es un título más */
 .simple #programs .kick{display:flex; align-items:center; gap:14px; font-size:24px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#fff; padding:0; margin:0 0 20px; border:0; text-align:left}
@@ -2173,7 +2174,7 @@ applyBlocks();
     };
     const btn = h("button", { type: "button", class: "lbtn", onclick: go }, (CONFIG.ui && CONFIG.ui.lbl && CONFIG.ui.lbl.go) || "VER TRABAJOS", h("span", { class: "lchev" }, ico("next")));
     const landing = h("section", { class: "landing", id: "landing" }, h("div", { class: "lgrid" + (right ? "" : " solo") }, left, right), h("div", { class: "lcta" }, btn));
-    { const bg = (CONFIG.ui || {}).bg; if (bg && bg.img) { const n = v => { v = parseFloat(v); return isFinite(v) ? v : null; }; landing.prepend(h("div", { class: "lbg", style: "background-image:url(\"" + String(bg.img).replace(/"/g, "%22") + "\");background-size:" + (n(bg.scale) || 100) + "% auto;background-position:" + (n(bg.x) ?? 50) + "% " + (n(bg.y) ?? 0) + "%;opacity:" + ((n(bg.op) ?? 100) / 100) + ";--fade:" + (n(bg.fade) ?? 78) + "%" })); document.documentElement.style.overflowX = "clip"; } }
+    { const bg = (CONFIG.ui || {}).bg; if (bg && bg.img) { const n = v => { v = parseFloat(v); return isFinite(v) ? v : null; }; landing.prepend(h("div", { class: "lbg", style: "background-image:url(\"" + String(bg.img).replace(/"/g, "%22") + "\");background-size:" + (n(bg.scale) || 100) + "% auto;background-position:" + (n(bg.x) ?? 50) + "% " + (n(bg.y) ?? 0) + "%;opacity:" + ((n(bg.op) ?? 100) / 100) + ";--fade:" + (n(bg.fade) ?? 78) + "%" })); document.documentElement.style.overflowX = "clip"; if (window.__PV) landing.firstChild.style.animation = "none"; } }
     hero.before(landing); hero.style.display = ""; left.append(hero); if (prog) { if ((CONFIG.programs || {}).on !== false) prog.style.display = ""; left.append(prog); }   // la portada siempre muestra presentación y programas
     // scrollear hacia abajo desde arriba de todo baja directo a los trabajos
     const trigger = () => go();
