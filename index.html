@@ -223,6 +223,14 @@ nav a:hover{background:rgba(255,255,255,.14)}
 @media(max-width:820px){
   .mbody,.mbody.vert{grid-template-columns:1fr}
   .player.v{height:auto; width:min(100%,340px); margin:0 auto}
+  /* celular: botón cerrar, título, video y después el resto de la info */
+  .mbody:not(.case){gap:14px}
+  .mbody:not(.case) .mleft,.mbody:not(.case) .minfo{display:contents}
+  .mbody:not(.case) > *, .mbody:not(.case) .mleft > *, .mbody:not(.case) .minfo > *{order:5}
+  .mbody:not(.case) .minfo > h2{order:1; margin:0; padding:0 6px}
+  .mbody:not(.case) .minfo > .meta{order:2; margin:-8px 0 2px; padding:0 6px}
+  .mbody:not(.case) .mleft > :first-child{order:3}
+  .mbody:not(.case) .mleft > .facts{order:4; margin:0}
   nav a{padding:7px 11px; font-size:13px}
 }
 
