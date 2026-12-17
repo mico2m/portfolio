@@ -2077,7 +2077,11 @@ function applyBlocks() {
   { const cnt = {}; VIDEOS.forEach(v => (v.tools || []).forEach(t => { if (typeof t === "string" && TOOLS[t]) cnt[t] = (cnt[t] || 0) + 1; }));
     const cnt2 = {}; VIDEOS.filter(v => !UNI || v._sec === "main").forEach(v => (v.tools || []).forEach(t => { if (typeof t === "string" && TOOLS[t]) cnt2[t] = (cnt2[t] || 0) + 1; }));
     const keys = PR.mode === "custom" ? (Array.isArray(PR.list) ? PR.list : []).filter(k => TOOLS[k]) : Object.keys(cnt2).sort((a, b) => cnt2[b] - cnt2[a]);
-    if (PR.on !== false && sec("programs", (PR.title || "").trim() || "Programas que uso", keys.length)) keys.forEach(k => $("#progRow").append(h("div", { class: "prog" }, toolBadge(k), h("span", {}, TOOLS[k].name)))); }
+    if (PR.on !== false && sec("programs", (PR.title || "").trim() || "Programas que uso", keys.length)) {
+    const pk = $("#programs .kick"); if (pk) { pk.classList.add("rise"); pk.style.setProperty("--d", ".5s"); }
+    keys.forEach((k, i) => $("#progRow").append(h("div", { class: "prog rise", style: "--d:" + (0.58 + i * 0.07).toFixed(2) + "s" }, toolBadge(k), h("span", {}, TOOLS[k].name))));
+    }
+  }
   const cv = (CONFIG.cvUrl || "").trim();
   // la pastilla «Contactame | redes» vive solo al final de la página
   const sc = $("#socials");
