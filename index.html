@@ -1409,7 +1409,7 @@ function toast(msg) {
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => el.classList.remove("show"), 2200);
+  toast.t = setTimeout(() => el.classList.remove("show"), 2800);
 }
 function legacyCopy(text) {
   const ta = document.createElement("textarea");
@@ -1428,13 +1428,8 @@ async function copyProjectLink(text) {
 }
 async function shareProject(v) {
   const url = projectUrl(v);
-  const data = { title: v.title, text: `${v.title}${v.client ? " — " + v.client : ""} · ${CONFIG.name}`, url };
-  if (navigator.share) {
-    try { await navigator.share(data); return; }
-    catch (e) { if (e && e.name === "AbortError") return; }
-  }
   const ok = await copyProjectLink(url);
-  if (ok) toast("Enlace copiado");
+  if (ok) toast("✓ Enlace copiado a tu portapapeles");
   else prompt("Copiá el enlace del proyecto:", url);
 }
 function syncProjectUrl(v) {
