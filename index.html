@@ -1069,6 +1069,7 @@ function dateParts(v) { // devuelve {y, mo, d} si v.date es una fecha completa v
   const y = +m[1], mo = +m[2], d = +m[3], t = new Date(Date.UTC(y, mo - 1, d));
   return t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d ? { y, mo, d } : null;
 }
+const numDate = v => { const p = dateParts(v); const z = n => String(n).padStart(2, "0"); return p ? z(p.d) + "/" + z(p.mo) + "/" + z(p.y % 100) : ""; };   // DD/MM/AA
 // valor para ordenar: fecha completa tal cual; solo año = 31 de diciembre de ese año; sin fecha = 0
 const vSort = v => { const p = dateParts(v); return p ? Date.UTC(p.y, p.mo - 1, p.d) : (Number(v.year) ? Date.UTC(Number(v.year), 11, 31) : 0); };
 // texto para mostrar: "15 mar 2026" / "15 de marzo de 2026" (long) o solo "2026"
@@ -1635,7 +1636,7 @@ function openCase(v) {
   body.className = "mbody case";
   body.replaceChildren(
     h("div", { class: "chead" }, h("h2", {}, v.title),
-      h("div", { class: "facts" }, fact("Cliente", v.client), dateParts(v) ? fact("Fecha", fmtDate(v, true)) : fact("Año", v.year ? String(v.year) : ""), fact("Tipo", cats(v).join(" · ")))),
+      h("div", { class: "facts" }, fact("Cliente", v.client), dateParts(v) ? fact("Fecha", numDate(v)) : fact("Año", v.year ? String(v.year) : ""), fact("Tipo", cats(v).join(" · ")))),
     paras.length ? h("div", { class: "desc" }, paras) : null,
     reviewBlock(v),
     blocks.length ? h("div", { class: "cblocks" }, blocks) : null,
@@ -1674,7 +1675,7 @@ function openModal(v) {
 
   /* en formato horizontal los datos van en el hueco que queda debajo del video; en vertical, junto al texto */
   const facts = h("div", { class: "facts" },
-    fact("Cliente", v.client), dateParts(v) ? fact("Fecha", fmtDate(v, true)) : fact("Año", v.year ? String(v.year) : ""), fact("Tipo", cats(v).join(" · ")));
+    fact("Cliente", v.client), dateParts(v) ? fact("Fecha", numDate(v)) : fact("Año", v.year ? String(v.year) : ""), fact("Tipo", cats(v).join(" · ")));
   const under = o !== "v";
   const info = h("div", { class: "minfo" },
     h("h2", {}, v.title),
