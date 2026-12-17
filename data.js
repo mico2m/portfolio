@@ -38,7 +38,8 @@ window.PORTFOLIO = {
         "gm": 32
       },
       "hide": {
-        "avatar": true
+        "avatar": true,
+        "also": true
       },
       "bt": {
         "reelbtn": {
