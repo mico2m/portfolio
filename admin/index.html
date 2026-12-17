@@ -812,7 +812,7 @@ function render() {
   const T = ev ? "projects" : curSide;
   $("#stabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.t === T));
   const tabs = {
-    design: () => [secSeleccion(), secOcultar(), secTextos(), secFondo(), secEgg(), secMedidas(), secCuadros(), secPosicion()],
+    design: () => [secSeleccion(), secOcultar(), secTextos(), secFondo(), secMedidas(), secCuadros(), secPosicion()],
     projects: () => [secVideos()],
     progs: () => [secProgs()],
     settings: () => secPerfilNuevo()
@@ -952,7 +952,7 @@ function secEgg() {
   const setP = () => { player.replaceChildren(); if (eg.audio) { const a = h("audio", { controls: "controls", preload: "none", style: "width:100%" }); a.src = U(eg.audio); player.append(a); } st.textContent = eg.audio ? (eg.audioName ? "Audio: " + eg.audioName : "Audio cargado.") : "Todavía no elegiste un audio (sin audio, el ícono solo rebota unos segundos)."; };
   setP();
   const pick = () => { const i = h("input", { type: "file", accept: "audio/*", style: "display:none" }); i.addEventListener("change", () => { const f = i.files[0]; i.remove(); if (!f) return; if (f.size > 12 * 1024 * 1024) { alert("Ese audio pesa " + (f.size / 1048576).toFixed(1) + " MB. Usá uno de hasta 12 MB (alcanza con 30 segundos en MP3)."); return; } const r = new FileReader(); r.onload = () => { eg.audio = r.result; eg.audioName = f.name; setP(); changed(); }; r.readAsDataURL(f); }); document.body.append(i); i.click(); };
-  return sec("Easter egg del ícono", "Al tocar varias veces seguidas un ícono de «Programas que domino», rebota y suena el audio que elijas. Dura el tiempo configurado aunque el audio sea más corto (se repite) o más largo (se corta), y baja el volumen al final.",
+  return h("div", { class: "f", style: "margin-top:18px;border-top:1px solid var(--line2);padding-top:14px" }, h("b", {}, "Easter egg del ícono"), h("p", { class: "hint", style: "margin:4px 0 10px" }, "Al tocar varias veces seguidas un ícono de «Programas que domino», rebota y suena el audio que elijas. Dura el tiempo configurado aunque el audio sea más corto (se repite) o más largo (se corta), y baja el volumen al final."),
     h("div", { class: "f" }, h("label", { class: "ck" }, (() => { const c = h("input", { type: "checkbox" }); c.checked = eg.off !== true; c.addEventListener("change", () => { if (c.checked) delete eg.off; else eg.off = true; changed(); }); return c; })(), " Activado")),
     st, player,
     h("div", { class: "add", style: "display:flex;gap:8px;flex-wrap:wrap" }, btn("Subir audio", pick), eg.audio ? btn("Quitar", () => { delete eg.audio; delete eg.audioName; render(); changed(); }, "ghost") : null),
@@ -1002,7 +1002,7 @@ function secProgs() {
   const add = h("select", {}, h("option", { value: "" }, "＋ Agregar programa…"), ...rest.map(([k, n]) => h("option", { value: k }, n)));
   add.addEventListener("change", () => { if (add.value) save([...list, add.value]); });
   return sec("Programas que utilizo", "Orden e íconos. Al tocar cualquier cambio, la lista pasa a ser manual. Si usás un programa que no está, sumalo desde «Programas extra».",
-    uCk("Mostrar la sección", P, "on", true), box, h("div", { class: "add" }, add), secTools());
+    uCk("Mostrar la sección", P, "on", true), box, h("div", { class: "add" }, add), secTools(), secEgg());
 }
 function secPerfilNuevo() { const c = S.config; return [secPerfil(), secContacto(), secSocials()].filter(Boolean); }
 
