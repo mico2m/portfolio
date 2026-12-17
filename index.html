@@ -2167,7 +2167,7 @@ applyBlocks();
     };
     const btn = h("button", { type: "button", class: "lbtn", onclick: go }, (CONFIG.ui && CONFIG.ui.lbl && CONFIG.ui.lbl.go) || "VER TRABAJOS", h("span", { class: "lchev" }, ico("next")));
     const landing = h("section", { class: "landing", id: "landing" }, h("div", { class: "lgrid" + (right ? "" : " solo") }, left, right), h("div", { class: "lcta" }, btn));
-    hero.before(landing); left.append(hero); if (prog) left.append(prog);
+    hero.before(landing); hero.style.display = ""; left.append(hero); if (prog) { if ((CONFIG.programs || {}).on !== false) prog.style.display = ""; left.append(prog); }   // la portada siempre muestra presentación y programas
     // scrollear hacia abajo desde arriba de todo baja directo a los trabajos
     const trigger = () => go();
     const locked = () => busy || performance.now() < until;
