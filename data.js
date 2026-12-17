@@ -39,7 +39,8 @@ window.PORTFOLIO = {
         "fade": 77
       },
       "hide": {
-        "avatar": true
+        "avatar": true,
+        "also": true
       },
       "bt": {
         "reelbtn": {
