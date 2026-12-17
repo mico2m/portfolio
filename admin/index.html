@@ -763,7 +763,7 @@ window.addEventListener("message", e => {
   render(); if (d.t === "set") refreshPreview();
   const row = document.querySelector("#form .brow.open"); if (row) row.scrollIntoView({ block: "nearest" });
 });
-const BTDEF = () => ({ btn: { s: 2 }, reelbtn: { s: 2 }, contbtn: { s: 2 } });   // por defecto los 3 botones de la portada van a escala 200%
+const BTDEF = () => ({});   // valores por defecto de posición/tamaño (ninguno: escala 100%)
 $("#pvReset").addEventListener("click", () => { const u = UIO(); if (JSON.stringify(u.tf || {}) === JSON.stringify(BTDEF())) { toast("Todos los objetos ya están en su posición por defecto."); return; } u.tf = BTDEF(); SELOBJ = ""; SELOBJS = []; hideWheel(); changed(); render(); refreshPreview(); pushTool(); toast("Posiciones y tamaños restablecidos (Ctrl+Z para deshacer)."); });
 $("#pvTop").addEventListener("click", () => { lastScroll = 0; try { $("#pv").contentWindow.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {} });
 function refreshPreview() {
