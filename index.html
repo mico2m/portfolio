@@ -785,7 +785,8 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 #cmodal .cmf input:focus,#cmodal .cmf textarea:focus{border-color:#fff; background:rgba(255,255,255,.12)}
 #cmodal .cmf .lbtn{align-self:center; justify-content:center; min-width:180px}
 #cmodal .cms{margin:0; text-align:center; font-size:14px; color:rgba(255,255,255,.85)}
-#cmodal .cms.ok{font-size:17px; padding:18px 0}
+#cmodal .cms.ok{font-size:17px; padding:6px 0 18px}
+#cmodal .cmt.ok{font-size:30px; letter-spacing:.12em; margin-bottom:6px}
 #cmodal .cms.err{color:#ffb4b4}
 #cmodal .cms a{color:#fff}
 #cmodal .cmx{margin-top:14px; background:none; border:0; color:rgba(255,255,255,.6); font:inherit; font-size:13px; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; padding:8px 14px}
@@ -2308,14 +2309,15 @@ window.__applyUI();
           const body = new URLSearchParams(new FormData(f)); body.set("form-name", "contacto");
           const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() });
           if (!r.ok) throw new Error("http " + r.status);
-          f.replaceChildren(h("p", { class: "cms ok" }, LB.contOk || "¡Gracias! Tu mensaje fue enviado."));
+          ttl.textContent = LB.contOkT || "¡Gracias!"; ttl.classList.add("ok"); f.replaceChildren(h("p", { class: "cms ok" }, LB.contOk || "Tu mensaje fue enviado con éxito."));
         } catch (er) {
           sendB.disabled = false; st.className = "cms err"; st.textContent = (LB.contErr || "No se pudo enviar el mensaje.") + " ";
           if (mailto) st.append(h("a", { href: mailto }, "Escribime por mail"));
         }
       });
+      const ttl = h("h3", { class: "cmt" }, LB.contT || "Escribime un mensaje");
       const m = h("div", { id: "cmodal", role: "dialog", "aria-modal": "true", onclick: e => { if (e.target === m) close(); } },
-        h("h3", { class: "cmt" }, LB.contT || "Escribime un mensaje"), f,
+        ttl, f,
         h("button", { type: "button", class: "cmx", onclick: close }, LB.contX || "Cerrar"));
       m.style.setProperty("--cmo", ((parseFloat(CM.op) >= 0 ? parseFloat(CM.op) : 88) / 100).toString());
       document.body.append(m); requestAnimationFrame(() => { m.classList.add("on"); const ta = f.querySelector("input[name=email]"); if (ta) ta.focus({ preventScroll: true }); }); document.addEventListener("keydown", esc);
