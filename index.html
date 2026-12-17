@@ -2235,16 +2235,17 @@ function applyBlocks() {
           if (!M.on) return; M.on = false; clearTimeout(M.t); clearTimeout(M.bt);
           try { const c = M.ctx; if (ms > 0) { const t = c.currentTime, g = M.master.gain; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(g.value, 0.0001), t); g.linearRampToValueAtTime(0.0001, t + ms / 1000); } setTimeout(() => { try { c.close(); } catch (e) {} }, ms > 0 ? ms + 150 : 3500); } catch (e) {}   // sin corte: si no hay que bajar el sonido (ms = 0), cada nota termina sola
           if (M.kk) { swapTxt(M.kk, M.k0); M.kk = null; }
-          const g = M.grid, w = M.wrap; M.grid = M.wrap = null; M.said = false; M.hist = []; const mg = w.querySelector(".cmsg"); if (mg) mg.classList.remove("vis");
+          const g = M.grid, w = M.wrap; M.grid = M.wrap = null; M.said = false; M.hist = []; const mg = w.querySelector(".cmsg"); if (mg) { mg.style.transition = "opacity .25s ease"; mg.classList.remove("vis"); }
           w.style.height = row.offsetHeight + "px"; g.classList.remove("vis"); row.classList.remove("out");   // la altura, los pads y los íconos cambian a la vez, con fundido
-          setTimeout(() => { row.style.cssText = ""; w.replaceWith(row); g.remove(); }, 480);
+          setTimeout(() => { row.style.cssText = ""; w.replaceWith(row); g.remove(); if (M.L) { M.L.style.cssText = M.Ls; M.L = null; } }, 480);
         };
         const begin = el => {
           try { AC = AC || window.AudioContext || window.webkitAudioContext; M.ctx = new AC(); if (M.ctx.state === "suspended") M.ctx.resume(); M.master = M.ctx.createGain(); M.master.gain.value = VOL * 0.6; M.master.connect(M.ctx.destination); } catch (e) { return; }
           M.on = true;
           const b = row.firstElementChild.firstElementChild, r = b.getBoundingClientRect(), cs = getComputedStyle(b), sz = Math.round(r.width) + "px", h0 = row.offsetHeight, rc = getComputedStyle(row), pr = row.firstElementChild.getBoundingClientRect();   // mismas medidas y separación que los íconos originales
-          const grid = h("div", { class: "cgrid" }), wrap = h("div", { class: "cwrap", style: "position:relative;height:" + h0 + "px;transition:height .45s ease" }); M.grid = grid; M.wrap = wrap;
+          const grid = h("div", { class: "cgrid" }), wrap = h("div", { class: "cwrap", style: "overflow-anchor:none;position:relative;height:" + h0 + "px;transition:height .45s ease" }); M.grid = grid; M.wrap = wrap;
           for (let i = 0; i < 8; i++) grid.append(h("div", { class: "cp", "data-i": i }, h("div", { class: "cpad", style: "width:" + sz + ";height:" + sz + ";border-radius:" + cs.borderRadius }, nameOf(i)), h("span", {}, String(KP[i]))));   // 3 por fila, como el teclado numérico: 7 8 9 / 4 5 6 / 1 2
+          const L = document.querySelector("#landing"), lg = L && L.querySelector(".lgrid"); if (L && lg && L.contains(row)) { M.L = L; M.Ls = L.style.cssText; const off = lg.getBoundingClientRect().top - L.getBoundingClientRect().top; L.style.justifyContent = "flex-start"; L.style.paddingTop = off + "px"; }   // el bloque queda anclado arriba: no se corre el título mientras crece o se achica la sección
           row.before(wrap); wrap.append(row, grid); row.style.cssText = "position:absolute;left:0;right:0;top:0"; grid.style.cssText = "display:grid;position:absolute;left:0;right:0;top:0;gap:" + rc.rowGap + " " + rc.columnGap + ";grid-template-columns:repeat(3," + Math.round(pr.width) + "px);--ch:" + Math.round(pr.height) + "px";
           const h1 = grid.offsetHeight;
           grid.addEventListener("click", e => { const c = e.target.closest(".cp"); if (c && M.on) play(c); });
