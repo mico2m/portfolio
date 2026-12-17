@@ -2427,7 +2427,8 @@ window.__applyUI();
     };
     dim.addEventListener("click", () => closeReel());
     addEventListener("keydown", e => { if (e.key === "Escape" && reelOn) closeReel(); });
-    addEventListener("scroll", () => { if (reelOn && scrollY > 40) closeReel(); const pr = $("#blkProjects"); if (pulsing && pr && pr.getBoundingClientRect().top < innerHeight * 0.6) stopPulse(); }, { passive: true });   // al bajar lo suficiente como para ver los trabajos, dejan de titilar
+    addEventListener("scroll", () => { if (reelOn && scrollY >= landing.offsetHeight - 4) closeReel();   // recién se corta al llegar a la altura de «Ver trabajos"
+       const pr = $("#blkProjects"); if (pulsing && pr && pr.getBoundingClientRect().top < innerHeight * 0.6) stopPulse(); }, { passive: true });   // al bajar lo suficiente como para ver los trabajos, dejan de titilar
     const right = reel ? h("div", { class: "lright" }, reel) : null;
     let busy = false, until = 0, cancel = false;
     // animación propia (no se corta con la inercia de la rueda/trackpad): bloquea la entrada mientras dura y un instante después
