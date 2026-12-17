@@ -1047,12 +1047,12 @@ function alignUI() {
     SELOBJS.length < 3 ? h("p", { class: "hint", style: "margin:4px 0 0" }, "Elegí 3 o más objetos con Shift + clic para distribuirlos.") : null);
 }
 /* ======== Rueda de opciones: aparece al tocar un objeto de la vista previa ======== */
-let WHEEL = null, WPOP = null, WKEY = "";
+let WHEEL = null, WPOP = null, WKEY = "", WRECT = null;
 const SECSID = { secf: "feat", sech: "h", secv: "v" };
 function closePop() { if (WPOP) { WPOP.remove(); WPOP = null; } }
 function hideWheel() { closePop(); if (WHEEL) { WHEEL.remove(); WHEEL = null; } WKEY = ""; }
 function openPop(title, ...content) {
-  closePop(); const w = WHEEL && WHEEL.getBoundingClientRect(), cx = w ? w.left : 300, cy = w ? w.top : 200;
+  closePop(); const w = WHEEL ? (WRECT = WHEEL.getBoundingClientRect()) : WRECT, cx = w ? w.left : 300, cy = w ? w.top : 200;
   const p = h("div", { class: "wpop" }, h("h4", {}, title, h("button", { type: "button", class: "ib x", title: "Cerrar", onclick: closePop }, ico("x"))), ...content);
   document.body.append(p); const pw = 310, ph = Math.min(p.offsetHeight, innerHeight * .72);
   let L = cx + 60; if (L + pw > innerWidth - 10) L = cx - pw - 60; if (L < 10) L = Math.max(10, Math.min(innerWidth - pw - 10, cx - pw / 2));
@@ -1080,7 +1080,7 @@ function showWheel(key, pt) {
   items.push(["eyeoff", "Ocultar", () => { UIS("hide")[key] = true; SELOBJ = ""; SELOBJS = []; hideWheel(); pushTool(); changed(); render(); }]);
   items.push(["reset", "Restablecer posición", () => { delete tf[key]; changed(); render(); refreshPreview(); }]);
   const R = items.length > 5 ? 72 : 62, n = items.length;
-  const w = h("div", { class: "wheel", style: "left:" + X + "px;top:" + Y + "px" }, h("i", { class: "wc" }), ...items.map(([i, t, f], j) => { const ang = -Math.PI / 2 + j * 2 * Math.PI / n; const cx = Math.round(Math.cos(ang) * R), lf = cx < -8; return h("button", { type: "button", class: "wb" + (lf ? " lf" : ""), style: (lf ? "right:" + (-cx) + "px" : "left:" + cx + "px") + ";top:" + Math.round(Math.sin(ang) * R) + "px;animation-delay:" + j * 28 + "ms", title: t, "aria-label": t, onclick: e => { e.stopPropagation(); f(); } }, ico(i), h("em", {}, t)); }));
+  let w0; const w = w0 = h("div", { class: "wheel", style: "left:" + X + "px;top:" + Y + "px" }, h("i", { class: "wc" }), ...items.map(([i, t, f], j) => { const ang = -Math.PI / 2 + j * 2 * Math.PI / n; const cx = Math.round(Math.cos(ang) * R), lf = cx < -8; return h("button", { type: "button", class: "wb" + (lf ? " lf" : ""), style: (lf ? "right:" + (-cx) + "px" : "left:" + cx + "px") + ";top:" + Math.round(Math.sin(ang) * R) + "px;animation-delay:" + j * 28 + "ms", title: t, "aria-label": t, onclick: e => { e.stopPropagation(); f(); if (WHEEL === w0) { WHEEL.remove(); WHEEL = null; } } }, ico(i), h("em", {}, t)); }));
   document.body.append(w); WHEEL = w;
 }
 document.addEventListener("pointerdown", e => { if (WHEEL && !e.target.closest(".wheel,.wpop")) hideWheel(); }, true);
