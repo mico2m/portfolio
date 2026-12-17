@@ -2210,6 +2210,7 @@ applyBlocks();
     const right = reel ? h("div", { class: "lright" }, reel) : null;
     let busy = false, until = 0;
     // animación propia (no se corta con la inercia de la rueda/trackpad): bloquea la entrada mientras dura y un instante después
+    setTimeout(() => document.querySelectorAll("#grid .gs:nth-child(-n+2) .card.reveal").forEach(c => c.classList.add("in")), 600);   // las primeras filas se preparan fuera de pantalla, para que ya estén visibles al llegar
     const go = (instant) => {
       if (busy) return;
       document.querySelectorAll("#grid .gs:nth-child(-n+2) .card.reveal").forEach(c => c.classList.add("in"));   // las portadas ya están visibles al llegar (sin aparecer tarde)
