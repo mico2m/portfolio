@@ -577,6 +577,7 @@ body.editing{user-select:none; -webkit-user-select:none}
 /* ---------- Tarjetas de tamaño fijo + títulos largos ---------- */
 :root{--info-h:142px}
 .card{height:calc(var(--th) + var(--info-h) + 20px); overflow:hidden}
+@media(max-width:720px){.card.h{height:auto}.card.h .info{flex:none}}   /* en celular la tarjeta horizontal mide lo que mide su contenido (sin hueco debajo) */
 .card.v{height:auto}
 .card.s{height:auto} /* cuadradas: la info va al costado, no hace falta el alto de la info de abajo */
 .card.h{display:flex; flex-direction:column}
