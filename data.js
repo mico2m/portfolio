@@ -14,6 +14,9 @@ window.PORTFOLIO = {
     "clients": [],
     "title": "Editor de video",
     "ui": {
+      "lbl": {
+        "reel": "VER DEMOREEL"
+      },
       "icons": {
         "davinci": "assets/icono-ec28f56e.png",
         "premiere": "assets/icono-5d154d14.png",
@@ -26,14 +29,31 @@ window.PORTFOLIO = {
       "bg": {
         "img": "assets/fondo-eb90cb3d.webp",
         "op": 65,
-        "gi": 79,
-        "gs": 35,
+        "gi": 100,
+        "gs": 17,
         "x": 28,
         "scale": 126,
-        "y": 56
+        "y": 56,
+        "ge": 66,
+        "gm": 32
       },
       "hide": {
         "avatar": true
+      },
+      "bt": {
+        "reelbtn": {
+          "fx": "glow",
+          "htext": "#000000",
+          "hfill": "#ffffff",
+          "w": 202
+        },
+        "btn": {
+          "fx": "glow",
+          "htext": "#000000",
+          "hfill": "#ffffff",
+          "w": 508,
+          "type": "outline"
+        }
       }
     },
     "showCount": false,
@@ -101,7 +121,7 @@ window.PORTFOLIO = {
     },
     "programs": {
       "on": true,
-      "title": "",
+      "title": "PROGRAMAS QUE DOMINO",
       "mode": "custom",
       "list": [
         "premiere",
