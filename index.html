@@ -1185,7 +1185,6 @@ function renderCard(v, idx = 99) {
   const imgsAll = (v.images || []).filter(i => i && (i.src || i.video));
   const isVideo = !!(v.video || v.coverIsVideo || (!v.cover && imgsAll.length && imgsAll[0].video && !imgsAll.some(i => i.src)));
   if (isVideo) thumb.append(h("div", { class: "play" }, h("span", {}, playIcon())));
-  if (v.featured) thumb.append(h("span", { class: "star", title: "Destacado" }, ico("star")));
   if (durOf(v)) thumb.append(h("span", { class: "dur" }, durOf(v)));
   const shareBtn = h("button", { class: "thumb-share", type: "button", title: "Compartir proyecto", "aria-label": "Compartir " + v.title, onclick: e => { e.stopPropagation(); shareProject(v); } }, shareIcon());
   shareBtn.addEventListener("keydown", e => e.stopPropagation());
