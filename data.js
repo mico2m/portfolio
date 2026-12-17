@@ -501,11 +501,11 @@ window.PORTFOLIO = {
       "title": "SHOW DE NAVIDAD",
       "client": "Mala Muerte",
       "category": [
-        "Reels"
+        "Humor"
       ],
       "year": 2025,
       "duration": "0:43",
-      "orientation": "vertical",
+      "orientation": "horizontal",
       "video": "https://drive.google.com/file/d/1cBlxG_OMYGk9Utk9jbmbPYWsJStXde0i/view?usp=drive_link",
       "cover": "covers/show-de-navidad-bfd73b3f-m.webp",
       "tools": [
