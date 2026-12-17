@@ -643,7 +643,7 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .simple .grid{gap:34px 22px}
 .gs{grid-column:1/-1}
 .gs + .gs{margin-top:26px}
-.gh{display:flex; align-items:center; gap:14px; width:100%; background:none; border:0; border-bottom:1px solid rgba(255,255,255,.1); padding:0 0 12px; margin:0 0 22px; cursor:pointer; font:inherit; color:#fff; text-align:left}
+.gh{display:flex; align-items:center; gap:14px; width:100%; background:none; border:0; border-bottom:1px solid rgba(255,255,255,.1); padding:0 0 12px; margin:0 0 22px; font:inherit; color:#fff; text-align:left}
 .gh .ght{font-size:24px; font-weight:700; letter-spacing:.08em; text-transform:uppercase}
 .gh .gn{display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:#fff; color:#000; font-size:15px; font-weight:700; line-height:1; flex:none}
 .gh .gc{margin-left:auto; display:inline-flex; width:24px; height:24px; color:var(--muted)}
@@ -727,6 +727,16 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .simple .contact{text-align:left}
 .simple .contact .crow,.simple .socials{justify-content:flex-start}
 @media(max-width:720px){.simple .wrap{padding:0 18px}.simple .hero{padding-top:28px}}
+
+/* títulos «También hago…» y «Contactame»: centrados, texto negro sobre fondo blanco */
+.simple .moreb{text-align:center}
+.simple .moreb .kick{display:block; width:fit-content; margin:0 auto 20px; padding:12px 28px; border:0; border-radius:99px; background:#fff; color:#000; text-align:center; font-size:20px; font-weight:700; letter-spacing:.08em; text-transform:uppercase}
+.simple .moreb .bubbles{margin:0 auto; justify-content:center}
+.simple .contact{text-align:center}
+.simple .contact .crow{justify-content:center}
+.simple .contact .socials{display:inline-grid; grid-template-columns:repeat(var(--n,4),42px); justify-content:center; align-items:center; gap:18px 6px; max-width:100%}
+.simple .contact .socials .slabel{grid-column:1/-1; justify-self:center; margin:0; padding:12px 28px; border-radius:99px; background:#fff; color:#000; font-size:20px; font-weight:700; letter-spacing:.08em; text-transform:uppercase}
+.simple .contact .socials .sdiv{display:none}
 </style>
 <script>
 /* modo liviano: con «ahorro de datos», conexión 2G o poca memoria se quitan los desenfoques más pesados y las animaciones de fondo. El diseño y todo lo demás queda igual */
@@ -804,7 +814,7 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
   </div>
 </aside>
 
-<button class="snd glass" id="snd" type="button" aria-label="Sonido"></button>
+<button class="snd glass" id="snd" type="button" aria-label="Sonido" hidden style="display:none"></button>
 <script>
 /* =====================================================================
    1) DATOS — tu información y tus videos están en el archivo data.js (al lado de este index.html).
@@ -1245,9 +1255,9 @@ function renderGrid() {
       all.forEach(v => subs(v).forEach(c => cnt[c] = (cnt[c] || 0) + 1));
       const names = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
       const shown = sel && cnt[sel] ? all.filter(v => subs(v).includes(sel)) : all;
-      const open = !GCLOSED[t];
-      const head = h("button", { type: "button", class: "gh", "aria-expanded": String(open), onclick: () => { GCLOSED[t] = open; redo(t, sec); } },
-        h("span", { class: "ght" }, t), h("span", { class: "gn" }, String(all.length)), h("span", { class: "gc" }, ico("next")));
+      const open = true;
+      const head = h("div", { class: "gh" },
+        h("span", { class: "ght" }, t), h("span", { class: "gn" }, String(all.length)));
       const body = h("div", { class: "gsb" });
       if (names.length > 1) body.append(h("div", { class: "gsub" },
         ...["", ...names].map(n => h("button", { type: "button", class: "sc" + ((sel === n || (!sel && !n) || (sel && !cnt[sel] && !n)) ? " on" : ""), onclick: () => { GSEL[t] = n; redo(t, sec, true); } }, n ? n : "Todos", h("small", {}, String(n ? cnt[n] : all.length))))));
@@ -1637,7 +1647,7 @@ else addEventListener("resize", layoutSoon);
 {
   const key = "sound", btn = $("#snd");
   let on = true, ctx = null;
-  try { on = localStorage.getItem(key) !== "0"; } catch (e) {}
+  on = false;   // sin sonidos de interfaz y sin botón de volumen
   const AC = window.AudioContext || window.webkitAudioContext;
   const paint = () => { btn.replaceChildren(ico(on ? "sndOn" : "sndOff")); btn.classList.toggle("off", !on); btn.setAttribute("aria-pressed", String(on)); btn.title = on ? "Sonido activado (tocá para silenciar)" : "Sonido silenciado (tocá para activar)"; };
   /* una nota: frecuencia inicial → final, con ataque rápido y caída suave */
@@ -2073,6 +2083,7 @@ function applyBlocks() {
   if (!VIDEOS.length) { $("#filters").hidden = true; $("#grid").style.minHeight = "0"; $("#empty").textContent = CONFIG.emptyText || "Pronto vas a ver acá mis trabajos."; $("#empty").hidden = false; }
 }
 
+{ const so = $("#socials"); if (so) so.style.setProperty("--n", String(so.querySelectorAll("a").length || 1)); }
 applyBlocks();
 /* ---------- Portada: presentación a la izquierda + demo reel a la derecha + «Ver trabajos» (botón o scroll) ---------- */
 {
