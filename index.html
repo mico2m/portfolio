@@ -815,6 +815,10 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .cpad{box-sizing:border-box; display:flex; align-items:center; justify-content:center; border:2px solid #fff; background:transparent; color:#fff; font-weight:700; font-size:17px; letter-spacing:.02em; transition:background .08s, color .08s}
 .cpad.on{background:#fff; color:#000}
 @keyframes eggs{0%{transform:scale(1)}25%{transform:scale(.82)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+.mblk{margin-top:18px}
+.mhead{margin:0 0 10px; font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.mblk .rev{margin:0}
+.mblk .mtools{margin-top:0}
 .rev{margin:18px 0 6px; padding:14px 18px; border-left:3px solid rgba(255,255,255,.55); background:rgba(255,255,255,.06); border-radius:0 14px 14px 0}
 .rev blockquote{margin:0; font-size:16px; line-height:1.55; color:rgba(245,246,255,.95); font-style:italic}
 .rev figcaption{margin-top:8px; font-size:13px; color:var(--muted)}
@@ -1635,7 +1639,7 @@ function openCase(v) {
     paras.length ? h("div", { class: "desc" }, paras) : null,
     reviewBlock(v),
     blocks.length ? h("div", { class: "cblocks" }, blocks) : null,
-    (v.tools || []).length ? h("div", { class: "mtools" }, v.tools.map(t => toolBadge(t, true))) : null,
+    toolsBlock(v),
     h("div", { class: "mactions" }, h("button", { class: "btn share-project", type: "button", onclick: () => shareProject(v) }, shareIcon(), "Compartir proyecto")));
   galGo = null; syncProjectUrl(v);
   clearTimeout(closeT);
@@ -1647,9 +1651,11 @@ function openCase(v) {
   $(".panel", $("#overlay")).scrollTop = 0;
   document.body.classList.add("locked");
 }
+const mHead = (k, d) => h("h4", { class: "mhead" }, ((CONFIG.ui || {}).lbl || {})[k] || d);
+function toolsBlock(v) { return (v.tools || []).length ? h("div", { class: "mblk" }, mHead("toolsT", "Programas utilizados"), h("div", { class: "mtools" }, v.tools.map(t => toolBadge(t, true)))) : null; }
 function reviewBlock(v) {   // reseña del cliente (campo «review» del proyecto)
   const r = v.review; if (!r || !String(r.text || "").trim()) return null;
-  return h("figure", { class: "rev" }, h("blockquote", {}, "“" + String(r.text).trim() + "”"), (r.author || r.role) ? h("figcaption", {}, h("b", {}, (r.author || "").trim()), (r.author && r.role) ? " · " : "", (r.role || "").trim()) : null);
+  return h("div", { class: "mblk" }, mHead("revT", "Reseña del cliente"), h("figure", { class: "rev" }, h("blockquote", {}, "“" + String(r.text).trim() + "”"), (r.author || r.role) ? h("figcaption", {}, h("b", {}, (r.author || "").trim()), (r.author && r.role) ? " · " : "", (r.role || "").trim()) : null));
 }
 function openModal(v) {
   if (caseLayout(v)) return openCase(v);
@@ -1676,7 +1682,7 @@ function openModal(v) {
     under ? null : facts,
     paras.length ? h("div", { class: "desc" }, paras) : null,
     reviewBlock(v),
-    (v.tools || []).length ? h("div", { class: "mtools" }, v.tools.map(t => toolBadge(t, true))) : null,
+    toolsBlock(v),
     h("div", { class: "mactions" }, h("button", { class: "btn share-project", type: "button", onclick: () => shareProject(v) }, shareIcon(), "Compartir proyecto"))
   );
   const body = $("#mbody");
@@ -2735,7 +2741,7 @@ if (window.__PV) {
   const UIc = CONFIG.ui || {}, LG = UIc.lang || {};
   if (LG.on !== false && !window.__PV) {
     const BASE = {
-      "proyectos": "Projects", "programas que domino": "Programs I master", "herramientas principales": "Core tools", "que buena onda!!!!!!! quedó brutal locoo": "So cool!!!!!!! It turned out amazing dude", "tu trabajo es genial! quiero enviarlo al concurso de cortos ¿me dejas? espero que sí.": "Your work is great! I want to send it to the short film contest, may I? I hope so.", "profesora": "Professor", "programas que utilizo": "Programs I use", "programas que uso": "Programs I use",
+      "proyectos": "Projects", "programas que domino": "Programs I master", "herramientas principales": "Core tools", "reseña del cliente": "Client review", "programas utilizados": "Tools used", "que buena onda!!!!!!! quedó brutal locoo": "So cool!!!!!!! It turned out amazing dude", "tu trabajo es genial! quiero enviarlo al concurso de cortos ¿me dejas? espero que sí.": "Your work is great! I want to send it to the short film contest, may I? I hope so.", "profesora": "Professor", "programas que utilizo": "Programs I use", "programas que uso": "Programs I use",
       "ver demoreel": "Watch demo reel", "ver trabajos": "View work", "contactame": "Contact me", "destacados": "Featured", "todos": "All", "documental": "Documentary", "musica": "Music", "música": "Music", "otros": "Other",
       "videos horizontales": "Horizontal videos", "videos verticales": "Vertical videos", "humor": "Comedy", "gameplays": "Gameplays", "reels": "Reels",
       "no hay videos en esta categoría todavía.": "No videos in this category yet.", "también hago...": "I also do...", "animación 3d": "3D animation", "trabajemos juntos": "Let's work together",
