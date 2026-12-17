@@ -2288,7 +2288,7 @@ window.__applyUI();
       if (busy) return;
       document.querySelectorAll("#grid .gs:nth-child(-n+2) .card.reveal").forEach(c => c.classList.add("in"));   // las portadas ya están visibles al llegar (sin aparecer tarde)
       busy = true;
-      const y0 = scrollY, y1 = landing.offsetHeight, dur = instant === true ? 380 : 850, t0 = performance.now(), de = document.documentElement, prev = de.style.scrollBehavior;
+      const y0 = scrollY, y1 = landing.offsetHeight, dur = instant === true ? 380 : (parseFloat((((CONFIG.ui || {}).bt || {}).btn || {}).sd) > 0 ? parseFloat(CONFIG.ui.bt.btn.sd) : 450), t0 = performance.now(), de = document.documentElement, prev = de.style.scrollBehavior;
       de.style.scrollBehavior = "auto";
       const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       const step = now => { if (cancel) { cancel = false; de.style.scrollBehavior = prev; busy = false; return; } const k = Math.min(1, (now - t0) / dur); scrollTo(0, y0 + (y1 - y0) * ease(k)); if (k < 1) requestAnimationFrame(step); else { de.style.scrollBehavior = prev; until = performance.now() + 450; busy = false; } };
