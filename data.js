@@ -22,10 +22,8 @@ window.PORTFOLIO = {
       }
     ],
     "alsoTitle": "También hago esto",
-    "title": "Editor de Video",
     "tagline": "¡Hola! soy Mirco y tengo +8 años de experiencia editando videos utilizando multiples programas.",
     "intro": {
-      "subtitle": "Editor de video, animación 3D y diseño gráfico. Buenos Aires.",
       "on": false,
       "showPhoto": true,
       "hint": true,
@@ -66,26 +64,35 @@ window.PORTFOLIO = {
       },
       "buttons": [
         {
-          "label": "VER TRABAJOS",
+          "label": "Ver proyectos",
           "kind": "section",
           "target": "projects"
+        },
+        {
+          "label": "Contacto",
+          "kind": "section",
+          "target": "contact",
+          "outline": true
         }
       ]
     },
     "programs": {
       "on": true,
-      "title": "Programas que utilizo",
-      "mode": "auto",
-      "list": []
+      "title": "",
+      "mode": "custom",
+      "list": [
+        "premiere",
+        "photoshop",
+        "aftereffects",
+        "blender",
+        "capcut"
+      ]
     },
     "blocks": [
       {
         "type": "header",
-        "id": "6emgcdv"
-      },
-      {
-        "type": "programs",
-        "id": "prg0001"
+        "id": "6emgcdv",
+        "hide": true
       },
       {
         "type": "projects",
