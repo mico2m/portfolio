@@ -2292,9 +2292,9 @@ if (window.__PV) {
   const drawGuides = () => {
     gl.replaceChildren(); if (mode === "off") return;
     const F = frame(), r = union(selEls());
-    if (gd.mar) {
+    if (gd.mar || drag) {   // al mover o redimensionar siempre se muestra la distancia a los márgenes
       [F.L, F.R].forEach(x => line(x, F.T, x, F.B, "#f59e0b", true)); [F.T, F.B].forEach(y => line(F.L, y, F.R, y, "#f59e0b", true)); line(F.cx, F.T, F.cx, F.B, "rgba(245,158,11,.45)", true);
-      if (r && r.w) { const my = r.y + r.h / 2, mx = r.x + r.w / 2; measure(0, my, r.x, my, "#f59e0b"); measure(r.x + r.w, my, F.W, my, "#f59e0b"); measure(mx, F.T, mx, r.y, "#f59e0b"); measure(mx, r.y + r.h, mx, F.B, "#f59e0b"); }
+      if (r && r.w) { const my = r.y + r.h / 2, mx = r.x + r.w / 2; measure(F.L, my, r.x, my, "#f59e0b"); measure(r.x + r.w, my, F.R, my, "#f59e0b"); measure(mx, F.T, mx, r.y, "#f59e0b"); measure(mx, r.y + r.h, mx, F.B, "#f59e0b"); }
     }
     if (gd.dist && r && r.w) {
       const o = others(selKeys), ov = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0) > 0, mid = (a0, a1, b0, b1) => (Math.max(a0, b0) + Math.min(a1, b1)) / 2;
