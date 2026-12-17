@@ -779,7 +779,8 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 @keyframes eggb{0%,100%{transform:translateY(0) scale(1,1)}18%{transform:translateY(-26px) scale(.94,1.08)}36%{transform:translateY(0) scale(1.12,.86)}52%{transform:translateY(-11px) scale(.98,1.03)}68%{transform:translateY(0) scale(1.05,.95)}84%{transform:translateY(0) scale(1,1)}}
 @keyframes eggt{40%{transform:scale(.86)}}
 .simple .prog > :first-child{transform-origin:50% 100%}
-.simple .prog.hit > :first-child{animation:eggb .7s ease-in-out}
+@keyframes eggj{0%{transform:translateY(0) scale(1,1)}12%{transform:translateY(-24px) scale(.95,1.07)}32%{transform:translateY(0) scale(1.1,.88)}48%{transform:translateY(-8px) scale(.98,1.03)}64%{transform:translateY(0) scale(1.04,.96)}80%,100%{transform:translateY(0) scale(1,1)}}
+.simple .prog.hit > :first-child{animation:eggj .5s ease-out; will-change:transform}
 .simple .progs.cm .prog > :nth-child(2){display:none}
 .simple .progs.cm .prog{cursor:pointer}
 .cpad{box-sizing:border-box; display:flex; align-items:center; justify-content:center; border:2px solid #fff; background:transparent; color:#fff; font-weight:700; font-size:17px; letter-spacing:.02em; margin:0 auto; animation:cpin .35s ease-out; user-select:none}
