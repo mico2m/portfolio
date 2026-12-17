@@ -514,7 +514,8 @@ window.PORTFOLIO = {
       "video": "https://drive.google.com/file/d/1cBlxG_OMYGk9Utk9jbmbPYWsJStXde0i/view?usp=drive_link",
       "cover": "covers/show-de-navidad-bfd73b3f-m.webp",
       "tools": [
-        "premiere"
+        "premiere",
+        "davinci"
       ],
       "description": "",
       "coverW": 360,
@@ -534,7 +535,8 @@ window.PORTFOLIO = {
       "video": "https://drive.google.com/file/d/1Gbe4zEbhvW3FzXTv_BrXCfHYka6yUWis/view?usp=drive_link",
       "cover": "covers/presentacion-bajista-ff2ef1de-m.webp",
       "tools": [
-        "premiere"
+        "premiere",
+        "davinci"
       ],
       "description": "",
       "coverW": 360,
