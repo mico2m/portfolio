@@ -2289,13 +2289,15 @@ if (window.__PV) {
   const line = (x1, y1, x2, y2, c, dash) => { gl.append(h("div", { style: "position:absolute;left:" + Math.min(x1, x2) + "px;top:" + Math.min(y1, y2) + "px;width:" + (Math.abs(x2 - x1) || 1) + "px;height:" + (Math.abs(y2 - y1) || 1) + "px;" + (dash ? "border-left:" + (x1 === x2 ? "1px dashed " + c : "0") + ";border-top:" + (y1 === y2 ? "1px dashed " + c : "0") + ";" : "background:" + c + ";") })); };
   const lab = (x, y, t, c) => { gl.append(h("span", { style: "position:absolute;left:" + x + "px;top:" + y + "px;transform:translate(-50%,-50%);background:" + c + ";color:#fff;font:600 10px/1 system-ui;padding:3px 5px;border-radius:3px;white-space:nowrap" }, t)); };
   const measure = (x1, y1, x2, y2, c) => { const v = Math.round(Math.abs(x2 - x1) + Math.abs(y2 - y1)); if (v < 1) return; line(x1, y1, x2, y2, c); if (x1 === x2) { line(x1 - 4, y1, x1 + 4, y1, c); line(x2 - 4, y2, x2 + 4, y2, c); } else { line(x1, y1 - 4, x1, y1 + 4, c); line(x2, y2 - 4, x2, y2 + 4, c); } lab((x1 + x2) / 2, (y1 + y2) / 2, v, c); };
-  const mm = (x1, y1, x2, y2, v) => { v = Math.round(v); const c = v < 0 ? "#ef4444" : "#f59e0b"; if (v !== 0) { line(x1, y1, x2, y2, c); if (x1 === x2) { line(x1 - 4, y1, x1 + 4, y1, c); line(x2 - 4, y2, x2 + 4, y2, c); } else { line(x1, y1 - 4, x1, y1 + 4, c); line(x2, y2 - 4, x2, y2 + 4, c); } } lab((x1 + x2) / 2, (y1 + y2) / 2 + (v === 0 ? (x1 === x2 ? 0 : -12) : 0), v, c); };
+  const mm = (x1, y1, x2, y2, v, col) => { v = Math.round(v); const c = v < 0 ? "#ef4444" : (col || "#f59e0b"); if (v !== 0) { line(x1, y1, x2, y2, c); if (x1 === x2) { line(x1 - 4, y1, x1 + 4, y1, c); line(x2 - 4, y2, x2 + 4, y2, c); } else { line(x1, y1 - 4, x1, y1 + 4, c); line(x2, y2 - 4, x2, y2 + 4, c); } } lab((x1 + x2) / 2, (y1 + y2) / 2 + (v === 0 ? (x1 === x2 ? 0 : -12) : 0), v, c); };
   const drawGuides = () => {
     gl.replaceChildren(); if (mode === "off") return;
     const F = frame(), r = union(selEls());
     if (gd.mar || drag || performance.now() < NUDGE) {   // al mover o redimensionar siempre se muestra la distancia a los márgenes
       [F.L, F.R].forEach(x => line(x, F.T, x, F.B, "#f59e0b", true)); [F.T, F.B].forEach(y => line(F.L, y, F.R, y, "#f59e0b", true)); line(F.cx, F.T, F.cx, F.B, "rgba(245,158,11,.45)", true);
-      if (r && r.w) { const my = r.y + r.h / 2, mx = r.x + r.w / 2; mm(0, my, r.x, my, r.x); mm(r.x + r.w, my, F.W, my, F.W - (r.x + r.w)); mm(mx, F.T, mx, r.y, r.y - F.T); mm(mx, r.y + r.h, mx, F.B, F.B - (r.y + r.h)); }
+      if (r && r.w) { const my = r.y + r.h / 2, mx = r.x + r.w / 2; mm(F.L, my, r.x, my, r.x - F.L); mm(r.x + r.w, my, F.R, my, F.R - (r.x + r.w)); mm(mx, F.T, mx, r.y, r.y - F.T); mm(mx, r.y + r.h, mx, F.B, F.B - (r.y + r.h));
+      const PH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight), pc = "#3b82f6", oy = my + 16, ox = mx + 44;   // distancias a los bordes de la página entera (azul)
+      mm(0, oy, r.x, oy, r.x, pc); mm(r.x + r.w, oy, F.W, oy, F.W - (r.x + r.w), pc); mm(ox, 0, ox, r.y, r.y, pc); mm(ox, r.y + r.h, ox, PH, PH - (r.y + r.h), pc); }
     }
     if (gd.dist && r && r.w) {
       const o = others(selKeys), ov = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0) > 0, mid = (a0, a1, b0, b1) => (Math.max(a0, b0) + Math.min(a1, b1)) / 2;
