@@ -781,9 +781,9 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .simple .prog > :first-child{transform-origin:50% 100%}
 @keyframes eggj{0%{transform:translateY(0) scale(1,1)}12%{transform:translateY(-24px) scale(.95,1.07)}32%{transform:translateY(0) scale(1.1,.88)}48%{transform:translateY(-8px) scale(.98,1.03)}64%{transform:translateY(0) scale(1.04,.96)}80%,100%{transform:translateY(0) scale(1,1)}}
 .simple .progs:not(.cm) .prog.hit > :first-child{animation:eggj .5s ease-out; will-change:transform}
-.simple .progs{transition:opacity .3s ease}
+.simple .progs{transition:opacity .4s ease}
 .simple .progs.out{opacity:0}
-.cgrid{display:none; grid-template-columns:repeat(3,minmax(0,84px)); gap:26px 30px; justify-content:start; opacity:0; transition:opacity .3s ease}
+.cgrid{display:grid; grid-template-columns:repeat(3,minmax(0,84px)); gap:26px 30px; justify-content:start; opacity:0; transition:opacity .4s ease}
 .cgrid.vis{opacity:1}
 .cp{display:flex; flex-direction:column; align-items:center; gap:10px; cursor:pointer; color:#fff; font-size:12.5px; text-align:center; user-select:none}
 .cpad{box-sizing:border-box; display:flex; align-items:center; justify-content:center; border:2px solid #fff; background:transparent; color:#fff; font-weight:700; font-size:17px; letter-spacing:.02em; transition:background .08s, color .08s}
@@ -2224,22 +2224,23 @@ function applyBlocks() {
           if (!M.on) return; M.on = false; clearTimeout(M.t); clearTimeout(M.bt);
           try { const c = M.ctx; if (ms > 0) { const t = c.currentTime, g = M.master.gain; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(g.value, 0.0001), t); g.linearRampToValueAtTime(0.0001, t + ms / 1000); } setTimeout(() => { try { c.close(); } catch (e) {} }, ms > 0 ? ms + 150 : 3500); } catch (e) {}   // sin corte: si no hay que bajar el sonido (ms = 0), cada nota termina sola
           if (M.kk) { swapTxt(M.kk, M.k0); M.kk = null; }
-          const g = M.grid; M.grid = null; g.classList.remove("vis");
-          setTimeout(() => { g.remove(); row.style.display = ""; void row.offsetWidth; row.classList.remove("out"); }, g.style.display === "grid" ? 300 : 0);   // los íconos originales vuelven con un fundido
+          const g = M.grid, w = M.wrap; M.grid = M.wrap = null;
+          w.style.height = row.offsetHeight + "px"; g.classList.remove("vis"); row.classList.remove("out");   // la altura, los pads y los íconos cambian a la vez, con fundido
+          setTimeout(() => { row.style.cssText = ""; w.replaceWith(row); g.remove(); }, 480);
         };
         const KP = [7, 8, 9, 4, 5, 6, 1, 2, 3];   // las teclas siguen la disposición del teclado numérico: 7 8 9 / 4 5 6 / 1 2 3
         const begin = el => {
           try { AC = AC || window.AudioContext || window.webkitAudioContext; M.ctx = new AC(); if (M.ctx.state === "suspended") M.ctx.resume(); M.master = M.ctx.createGain(); M.master.gain.value = VOL * 0.6; M.master.connect(M.ctx.destination); } catch (e) { return; }
           M.on = true;
-          const b = row.firstElementChild.firstElementChild, r = b.getBoundingClientRect(), cs = getComputedStyle(b), sz = Math.round(r.width) + "px";
-          const grid = h("div", { class: "cgrid" }); M.grid = grid;
+          const b = row.firstElementChild.firstElementChild, r = b.getBoundingClientRect(), cs = getComputedStyle(b), sz = Math.round(r.width) + "px", h0 = row.offsetHeight;
+          const grid = h("div", { class: "cgrid" }), wrap = h("div", { class: "cwrap", style: "position:relative;height:" + h0 + "px;transition:height .45s ease" }); M.grid = grid; M.wrap = wrap;
           for (let i = 0; i < 8; i++) grid.append(h("div", { class: "cp", "data-i": i }, h("div", { class: "cpad", style: "width:" + sz + ";height:" + sz + ";border-radius:" + cs.borderRadius }, nameOf(i)), h("span", {}, String(KP[i]))));   // 3 por fila, como el teclado numérico: 7 8 9 / 4 5 6 / 1 2
-          row.after(grid);
+          row.before(wrap); wrap.append(row, grid); row.style.cssText = "position:absolute;left:0;right:0;top:0"; grid.style.cssText = "display:grid;position:absolute;left:0;right:0;top:0";
+          const h1 = grid.offsetHeight;
           grid.addEventListener("click", e => { const c = e.target.closest(".cp"); if (c && M.on) play(c); });
-          const kk = row.parentElement.querySelector(".kick"); if (kk) { M.kk = kk; M.k0 = kk.textContent; swapTxt(kk, String(EG.title || "").trim() || "TOCATE ALGO"); }   // el título de la sección cambia
-          row.classList.add("out");
+          const kk = row.parentElement.parentElement.querySelector(".kick"); if (kk) { M.kk = kk; M.k0 = kk.textContent; swapTxt(kk, String(EG.title || "").trim() || "TOCATE ALGO"); }   // el título de la sección cambia
           const i0 = idxOf(el); try { strum(chordOf(i0)); } catch (e) {}
-          M.bt = setTimeout(() => { row.style.display = "none"; grid.style.display = "grid"; requestAnimationFrame(() => requestAnimationFrame(() => { grid.classList.add("vis"); const c = grid.children[i0]; if (c) { hit(c); c.firstElementChild.classList.add("on"); setTimeout(() => c.firstElementChild.classList.remove("on"), LIT); } })); }, 300);
+          requestAnimationFrame(() => requestAnimationFrame(() => { wrap.style.height = h1 + "px"; row.classList.add("out"); grid.classList.add("vis"); const c = grid.children[i0]; if (c) { hit(c); c.firstElementChild.classList.add("on"); setTimeout(() => c.firstElementChild.classList.remove("on"), LIT); } }));
           idle();
         };
         document.addEventListener("click", e => { if (M.on && e.target.closest && e.target.closest(".card, .reel, .lbtn2:not(.lbtn3), .stackthumb")) end(CUT); }, true);   // si abren un video, todo baja rápido y suave
@@ -2247,7 +2248,7 @@ function applyBlocks() {
         document.addEventListener("keydown", e => {   // con el teclado (también el numérico) 1, 2, 3… tocan los acordes
           if (!M.on || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target;
           if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
-          const mc = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || ""), n = mc ? +mc[1] : (/^[1-9]$/.test(e.key) ? +e.key : 0); const ix = KP.indexOf(n), cell = M.grid && M.grid.children[ix]; if (cell && M.grid.style.display === "grid") { e.preventDefault(); play(cell); }
+          const mc = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || ""), n = mc ? +mc[1] : (/^[1-9]$/.test(e.key) ? +e.key : 0); const ix = KP.indexOf(n), cell = M.grid && M.grid.children[ix]; if (cell) { e.preventDefault(); play(cell); }
         });
         row.addEventListener("click", e => {
           const el = e.target.closest(".prog"); if (!el) return; const now = Date.now();
