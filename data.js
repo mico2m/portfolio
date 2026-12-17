@@ -38,8 +38,7 @@ window.PORTFOLIO = {
         "gm": 32
       },
       "hide": {
-        "avatar": true,
-        "also": true
+        "avatar": true
       },
       "bt": {
         "reelbtn": {
@@ -605,7 +604,7 @@ window.PORTFOLIO = {
     },
     {
       "title": "TomiiGD - TU VEZ (Videoclip)",
-      "client": "",
+      "client": "TomiiGD(Artista)",
       "category": [
         "Musica"
       ],
