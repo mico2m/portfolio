@@ -1221,7 +1221,7 @@ function renderGrid() {
     list.filter(v => !v.featured && oriKey(v) === "v").forEach(v => put("Videos verticales", v));
     const subs = v => (v.category && v.category.length) ? v.category : ["Otros"];
     const reveal = root => root.querySelectorAll(".card").forEach((c, i) => { c.classList.add("reveal"); c.style.setProperty("--d", (i % 6) * 70 + "ms"); io ? io.observe(c) : c.classList.add("in"); });
-    const redo = (t, node) => { const n = mk(t); node.replaceWith(n); n.querySelectorAll(".card").forEach(c => c.classList.add("reveal", "in")); fitTitles(); };   // solo se rehace la sección tocada
+    const redo = (t, node, center) => { const n = mk(t); node.replaceWith(n); n.querySelectorAll(".card").forEach(c => c.classList.add("reveal", "in")); fitTitles(); if (center) requestAnimationFrame(() => n.querySelector(".gsw").scrollIntoView({ behavior: "smooth", block: "center" })); };   // solo se rehace la sección tocada
     const mk = t => {
       const all = by[t], sel = GSEL[t] || "", cnt = {};
       all.forEach(v => subs(v).forEach(c => cnt[c] = (cnt[c] || 0) + 1));
@@ -1232,7 +1232,7 @@ function renderGrid() {
         h("span", { class: "ght" }, t), h("span", { class: "gn" }, String(all.length)), h("span", { class: "gc" }, ico("next")));
       const body = h("div", { class: "gsb" });
       if (names.length > 1) body.append(h("div", { class: "gsub" },
-        ...["", ...names].map(n => h("button", { type: "button", class: "sc" + ((sel === n || (!sel && !n) || (sel && !cnt[sel] && !n)) ? " on" : ""), onclick: () => { GSEL[t] = n; redo(t, sec); } }, n ? n : "Todos", h("small", {}, String(n ? cnt[n] : all.length))))));
+        ...["", ...names].map(n => h("button", { type: "button", class: "sc" + ((sel === n || (!sel && !n) || (sel && !cnt[sel] && !n)) ? " on" : ""), onclick: () => { GSEL[t] = n; redo(t, sec, true); } }, n ? n : "Todos", h("small", {}, String(n ? cnt[n] : all.length))))));
       const inner = h("div", { class: "gsg" }, ...shown.map(renderCard));
       const bp = h("button", { type: "button", class: "gar l", "aria-label": "Anterior", onclick: () => inner.scrollBy({ left: -inner.clientWidth, behavior: "smooth" }) }, ico("prev"));
       const bn = h("button", { type: "button", class: "gar r", "aria-label": "Siguiente", onclick: () => inner.scrollBy({ left: inner.clientWidth, behavior: "smooth" }) }, ico("next"));
