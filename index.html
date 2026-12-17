@@ -641,10 +641,21 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .simple .chip:hover{background:none; color:var(--text)}
 .simple .chip.on{background:#fff; color:#0c0c0d; border-color:#fff; box-shadow:none}
 .simple .grid{gap:34px 22px}
-.gh{grid-column:1/-1; margin:18px 0 -14px; font-size:24px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#fff; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.1)}
-.gh{display:flex; align-items:center; gap:14px}
-.gh .gn{display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:#fff; color:#000; font-size:15px; font-weight:700; letter-spacing:0; line-height:1; flex:none}
-.gh:first-child{margin-top:0}
+.gs{grid-column:1/-1}
+.gs + .gs{margin-top:26px}
+.gh{display:flex; align-items:center; gap:14px; width:100%; background:none; border:0; border-bottom:1px solid rgba(255,255,255,.1); padding:0 0 12px; margin:0 0 22px; cursor:pointer; font:inherit; color:#fff; text-align:left}
+.gh .ght{font-size:24px; font-weight:700; letter-spacing:.08em; text-transform:uppercase}
+.gh .gn{display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:#fff; color:#000; font-size:15px; font-weight:700; line-height:1; flex:none}
+.gh .gc{margin-left:auto; display:inline-flex; width:24px; height:24px; color:var(--muted)}
+.gh .gc svg{width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; transform:rotate(90deg); transition:transform .2s}
+.gs.closed .gh .gc svg{transform:rotate(0)}
+.gs.closed .gh{margin-bottom:0}
+.gs.closed .gsb{display:none}
+.gsub{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 22px}
+.sc{border:1px solid rgba(255,255,255,.18); background:transparent; color:var(--muted); border-radius:99px; padding:7px 14px; font:inherit; font-size:13px; cursor:pointer}
+.sc small{margin-left:7px; opacity:.7; font-size:11px}
+.sc.on{background:#fff; color:#000; border-color:#fff}
+.gsg{display:grid; grid-template-columns:repeat(var(--cols,4),minmax(0,1fr)); gap:34px 22px; align-items:start}
 .simple .card,.simple .card.gold{padding:0; background:none; border:0; box-shadow:none; border-radius:0; overflow:visible}
 .simple .card:hover{transform:none}
 .simple .card.reveal{translate:0 16px; scale:1}
@@ -1195,17 +1206,34 @@ const io = "IntersectionObserver" in window
       { threshold: .12, rootMargin: "0px 0px -40px 0px" })
   : null;
 
+const GSEL = {}, GCLOSED = {};
 function renderGrid() {
   const list = VIDEOS.filter(inCat);
   if (!CONFIG.showFilters) list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));   // destacados en las primeras filas y debajo los demás
-  if (!CONFIG.showFilters) { // sin filtros: videos divididos con título por tipo (Destacados primero)
-    const sec = [], by = {}, put = (t, v) => { (by[t] || (by[t] = (sec.push(t), []))).push(v); };
+  if (!CONFIG.showFilters) { // sin filtros: títulos principales por formato (Destacados, Videos, Reels); cada uno se pliega y se desglosa por subcategoría
+    const secs = [], by = {}, put = (t, v) => { (by[t] || (by[t] = (secs.push(t), []))).push(v); };
     list.forEach(v => { if (v.featured) put("Destacados", v); });
-    list.forEach(v => { if (!v.featured) put((v.category && v.category[0]) || "Otros", v); });
+    list.filter(v => !v.featured && oriKey(v) !== "v").forEach(v => put("Videos", v));
+    list.filter(v => !v.featured && oriKey(v) === "v").forEach(v => put("Reels", v));
+    const subs = (v, t) => { const c = (v.category || []).filter(x => x && x !== t); return c.length ? c : ["General"]; };
     const nodes = [];
-    sec.forEach(t => { nodes.push(h("h2", { class: "gh" }, t, h("span", { class: "gn" }, String(by[t].length)))); by[t].forEach(v => nodes.push(renderCard(v))); });
+    secs.forEach(t => {
+      const all = by[t], sel = GSEL[t] || "", cnt = {};
+      all.forEach(v => subs(v, t).forEach(c => cnt[c] = (cnt[c] || 0) + 1));
+      const names = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+      const shown = sel && cnt[sel] ? all.filter(v => subs(v, t).includes(sel)) : all;
+      const open = !GCLOSED[t];
+      const head = h("button", { type: "button", class: "gh", "aria-expanded": String(open), onclick: () => { GCLOSED[t] = open; renderGrid(); } },
+        h("span", { class: "ght" }, t), h("span", { class: "gn" }, String(all.length)), h("span", { class: "gc" }, ico("next")));
+      const body = h("div", { class: "gsb" });
+      if (names.length > 1) body.append(h("div", { class: "gsub" },
+        ...["", ...names].map(n => h("button", { type: "button", class: "sc" + ((sel === n || (!sel && !n) || (sel && !cnt[sel] && !n)) ? " on" : ""), onclick: () => { GSEL[t] = n; renderGrid(); } }, n ? n : "Todos", h("small", {}, String(n ? cnt[n] : all.length))))));
+      const inner = h("div", { class: "gsg" }, ...shown.map(renderCard));
+      body.append(inner);
+      nodes.push(h("section", { class: "gs" + (open ? "" : " closed") }, head, body));
+    });
     $("#grid").replaceChildren(...nodes);
-    nodes.forEach((c, i) => { if (c.classList.contains("gh")) return; c.classList.add("reveal"); c.style.setProperty("--d", (i % 6) * 70 + "ms"); io ? io.observe(c) : c.classList.add("in"); });
+    $("#grid").querySelectorAll(".card").forEach((c, i) => { c.classList.add("reveal"); c.style.setProperty("--d", (i % 6) * 70 + "ms"); io ? io.observe(c) : c.classList.add("in"); });
     $("#empty").hidden = list.length > 0;
     fitTitles();
     return;
