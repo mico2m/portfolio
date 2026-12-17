@@ -782,7 +782,7 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .landing .reel{cursor:pointer}
 .landing .reel.act{cursor:default}
 .landing .reel.act iframe,.landing .reel.act video{pointer-events:auto}
-.landing .lgrid{position:relative}
+.landing .lgrid{position:relative; grid-template-columns:minmax(0,1fr)}   /* el demoreel va por encima, así que la presentación usa todo el ancho: «Video editor» queda al lado del nombre en español e inglés */
 .landing .lright{position:absolute; top:0; bottom:0; right:calc(var(--rx,48px) * -1); width:min(54%,700px); display:flex; align-items:center; z-index:7; opacity:0; pointer-events:none; transition:opacity var(--rvt,.35s) ease}
 .landing.reelon .lright{opacity:1; pointer-events:auto}
 .landing > .reeldim{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 220px),transparent); mask-image:linear-gradient(to bottom,#000 calc(100% - 220px),transparent); position:absolute !important; top:0; bottom:0; left:50%; width:100vw; margin:0 0 0 -50vw; height:auto; z-index:6 !important; background:rgba(0,0,0,var(--rdim,.86)); opacity:0; pointer-events:none; transition:opacity var(--rdt,2s) ease; cursor:pointer}
