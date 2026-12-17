@@ -2199,9 +2199,9 @@ function applyBlocks() {
     { const EG = (CONFIG.ui || {}).egg || {}, num = (v, d) => { v = parseFloat(v); return isFinite(v) ? v : d; };
       if (EG.off !== true && !window.__PV) {
         const NEED = Math.max(2, Math.round(num(EG.clicks, 3))), DUR = Math.max(1, num(EG.dur, 10)) * 1000, FADE = Math.min(DUR, Math.max(0, num(EG.fade, 3)) * 1000), VOL = Math.min(1, Math.max(0, num(EG.vol, 80) / 100)), CUT = Math.max(50, num(EG.cut, 400)), LIT = Math.max(50, num(EG.lit, 500));
-        const KEY = Math.round(num(EG.key, 0)), DEG = [0, 2, 4, 5, 7, 9, 11], QUAL = EG.chords === "major" ? [0, 0, 0, 0, 0, 0, 0] : [0, 1, 1, 0, 0, 1, 2], TRI = [[0, 4, 7], [0, 3, 7], [0, 3, 6]], WAVE = ({ soft: "sine", warm: "triangle", synth: "sawtooth" })[EG.tone] || "triangle";
-        const NOTE = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"], QN = EG.chords === "major" ? ["", "", "", "", "", "", ""] : ["", "m", "m", "", "", "m", "°"];
-        const chordOf = idx => { const d = idx % 7, oct = Math.floor(idx / 7), root = 60 + KEY + DEG[d] + 12 * oct - (DEG[d] + KEY > 6 ? 12 : 0); return TRI[QUAL[d]].map(x => 440 * Math.pow(2, (root + x - 69) / 12)); };   // do, re, mi, fa, sol, la, si según la posición en la lista
+        const KEY = Math.round(num(EG.key, 0)), DEG = [0, 2, 4, 5, 7, 9, 11], QUAL = EG.chords === "diatonic" ? [0, 1, 1, 0, 0, 1, 2] : [0, 0, 0, 0, 0, 0, 0], TRI = [[0, 4, 7], [0, 3, 7], [0, 3, 6]], WAVE = ({ soft: "sine", warm: "triangle", synth: "sawtooth" })[EG.tone] || "triangle";
+        const NOTE = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"], QN = EG.chords === "diatonic" ? ["", "m", "m", "", "", "m", "°"] : ["", "", "", "", "", "", ""];
+        const chordOf = idx => { const d = idx % 7, oct = Math.floor(idx / 7), root = 60 + KEY + DEG[d] + 12 * oct; return TRI[QUAL[d]].map(x => 440 * Math.pow(2, (root + x - 69) / 12)); };   // do, re, mi, fa, sol, la, si según la posición en la lista
         const nameOf = idx => NOTE[(KEY + DEG[idx % 7]) % 12];   // se muestra solo la nota: Do Re Mi Fa Sol La Si Do
         const row = $("#progRow"), idxOf = el => [...row.children].indexOf(el);
         let cnt = 0, last = null, lastT = 0, AC = null; const M = { on: false, ctx: null, master: null, t: 0 };
