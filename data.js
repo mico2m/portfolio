@@ -657,7 +657,7 @@ window.PORTFOLIO = {
       ],
       "description": "",
       "review": {
-        "text": "¡Quedó brutal!",
+        "text": "Que buena onda!!!!!!! Quedó brutal locoo",
         "author": "TomiiGD",
         "role": "Artista"
       },
