@@ -42,7 +42,17 @@ window.PORTFOLIO = {
         "avatar": true,
         "also": true
       },
+      "tf": {
+        "btn": { "s": 2 },
+        "reelbtn": { "s": 2 },
+        "contbtn": { "s": 2 }
+      },
       "bt": {
+        "contbtn": {
+          "fx": "glow",
+          "htext": "#000000",
+          "hfill": "#ffffff"
+        },
         "reelbtn": {
           "fx": "glow",
           "htext": "#000000",
