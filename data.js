@@ -39,8 +39,7 @@ window.PORTFOLIO = {
         "fade": 77
       },
       "hide": {
-        "avatar": true,
-        "also": true
+        "avatar": true
       },
       "bt": {
         "reelbtn": {
@@ -62,6 +61,21 @@ window.PORTFOLIO = {
           "hfill": "#ffffff",
           "w": 508,
           "type": "outline"
+        }
+      },
+      "tf": {
+        "programs": {
+          "x": 0,
+          "y": 0,
+          "s": 1
+        }
+      },
+      "egg": {
+        "by": {
+          "premiere": {
+            "audio": "assets/easter-83b25288.mp3",
+            "name": "Phil Collins - In the Air Tonight - Rewind Music (mp3cut.net).mp3"
+          }
         }
       }
     },
