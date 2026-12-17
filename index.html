@@ -1235,8 +1235,8 @@ function renderGrid() {
   if (!CONFIG.showFilters) { // sin filtros: títulos principales por formato (Destacados, Videos, Reels); cada uno se pliega y se desglosa por subcategoría
     const secs = [], by = {}, put = (t, v) => { (by[t] || (by[t] = (secs.push(t), []))).push(v); };
     list.filter(v => v.featured).forEach(v => put("Destacados", v));   // primer título: los destacados
-    list.filter(v => !v.featured && oriKey(v) !== "v").forEach(v => put("Videos horizontales", v));
-    list.filter(v => !v.featured && oriKey(v) === "v").forEach(v => put("Videos verticales", v));
+    list.filter(v => oriKey(v) !== "v").forEach(v => put("Videos horizontales", v));   // los destacados también aparecen en su formato
+    list.filter(v => oriKey(v) === "v").forEach(v => put("Videos verticales", v));
     const subs = v => (v.category && v.category.length) ? v.category : ["Otros"];
     const reveal = root => root.querySelectorAll(".card").forEach((c, i) => { c.classList.add("reveal"); c.style.setProperty("--d", (i % 6) * 70 + "ms"); io ? io.observe(c) : c.classList.add("in"); });
     const redo = (t, node, center) => { const n = mk(t); node.replaceWith(n); n.querySelectorAll(".card").forEach(c => c.classList.add("reveal", "in")); fitTitles(); if (center) requestAnimationFrame(() => n.querySelector(".gsw").scrollIntoView({ behavior: "smooth", block: "center" })); };   // solo se rehace la sección tocada
