@@ -785,7 +785,7 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .simple .progs.out{opacity:0}
 .cgrid{display:grid; grid-template-columns:repeat(3,minmax(0,84px)); gap:26px 30px; justify-content:start; opacity:0; transition:opacity .4s ease}
 .cgrid.vis{opacity:1}
-.cp{display:flex; flex-direction:column; align-items:center; gap:10px; cursor:pointer; color:#fff; font-size:12.5px; text-align:center; user-select:none}
+.cp{height:var(--ch,auto); display:flex; flex-direction:column; align-items:center; gap:10px; cursor:pointer; color:#fff; font-size:12.5px; text-align:center; user-select:none}
 .cpad{box-sizing:border-box; display:flex; align-items:center; justify-content:center; border:2px solid #fff; background:transparent; color:#fff; font-weight:700; font-size:17px; letter-spacing:.02em; transition:background .08s, color .08s}
 .cpad.on{background:#fff; color:#000}
 @keyframes eggs{0%{transform:scale(1)}25%{transform:scale(.82)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
@@ -2232,10 +2232,10 @@ function applyBlocks() {
         const begin = el => {
           try { AC = AC || window.AudioContext || window.webkitAudioContext; M.ctx = new AC(); if (M.ctx.state === "suspended") M.ctx.resume(); M.master = M.ctx.createGain(); M.master.gain.value = VOL * 0.6; M.master.connect(M.ctx.destination); } catch (e) { return; }
           M.on = true;
-          const b = row.firstElementChild.firstElementChild, r = b.getBoundingClientRect(), cs = getComputedStyle(b), sz = Math.round(r.width) + "px", h0 = row.offsetHeight;
+          const b = row.firstElementChild.firstElementChild, r = b.getBoundingClientRect(), cs = getComputedStyle(b), sz = Math.round(r.width) + "px", h0 = row.offsetHeight, rc = getComputedStyle(row), pr = row.firstElementChild.getBoundingClientRect();   // mismas medidas y separación que los íconos originales
           const grid = h("div", { class: "cgrid" }), wrap = h("div", { class: "cwrap", style: "position:relative;height:" + h0 + "px;transition:height .45s ease" }); M.grid = grid; M.wrap = wrap;
           for (let i = 0; i < 8; i++) grid.append(h("div", { class: "cp", "data-i": i }, h("div", { class: "cpad", style: "width:" + sz + ";height:" + sz + ";border-radius:" + cs.borderRadius }, nameOf(i)), h("span", {}, String(KP[i]))));   // 3 por fila, como el teclado numérico: 7 8 9 / 4 5 6 / 1 2
-          row.before(wrap); wrap.append(row, grid); row.style.cssText = "position:absolute;left:0;right:0;top:0"; grid.style.cssText = "display:grid;position:absolute;left:0;right:0;top:0";
+          row.before(wrap); wrap.append(row, grid); row.style.cssText = "position:absolute;left:0;right:0;top:0"; grid.style.cssText = "display:grid;position:absolute;left:0;right:0;top:0;gap:" + rc.rowGap + " " + rc.columnGap + ";grid-template-columns:repeat(3," + Math.round(pr.width) + "px);--ch:" + Math.round(pr.height) + "px";
           const h1 = grid.offsetHeight;
           grid.addEventListener("click", e => { const c = e.target.closest(".cp"); if (c && M.on) play(c); });
           const kk = row.parentElement.parentElement.querySelector(".kick"); if (kk) { M.kk = kk; M.k0 = kk.textContent; swapTxt(kk, String(EG.title || "").trim() || "TOCATE ALGO"); }   // el título de la sección cambia
