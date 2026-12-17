@@ -702,11 +702,11 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .progs{display:grid; grid-template-columns:repeat(4,minmax(0,84px)); gap:26px 30px; justify-content:center}
 @media(max-width:560px){.progs{gap:22px 10px}.prog{width:auto}}
 @media(max-width:560px){
-  .simple #programs .progs{grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:16px 6px !important}
-  .simple #programs .progs .tool{width:42px !important; height:42px !important; border-radius:11px !important; font-size:14px}
+  .simple #programs .progs{grid-template-columns:repeat(var(--np,4),minmax(0,1fr)) !important; gap:12px 3px !important}   /* todos los programas en una sola fila */
+  .simple #programs .progs .tool{width:min(42px,100%) !important; height:auto !important; aspect-ratio:1; border-radius:11px !important; font-size:13px}
   .simple #programs .progs .tool img,.simple #programs .progs .tool svg{max-width:100%; max-height:100%}
-  .simple #programs .progs .prog{gap:6px}
-  .simple #programs .progs .prog span,.simple #programs .progs .prog small,.simple #programs .progs .tname{font-size:10.5px !important; line-height:1.25}
+  .simple #programs .progs .prog{gap:6px; width:100% !important; min-width:0}
+  .simple #programs .progs .prog span,.simple #programs .progs .prog small,.simple #programs .progs .tname{font-size:8.5px !important; line-height:1.2; overflow-wrap:anywhere; hyphens:auto}
   .simple #programs .kick{font-size:18px !important}
 }   /* máximo 4 iconos por fila */
 .prog{display:flex; flex-direction:column; align-items:center; gap:10px; width:84px; font-size:12.5px; color:var(--muted); text-align:center}
@@ -2135,6 +2135,7 @@ function applyBlocks() {
     const keys = PR.mode === "custom" ? (Array.isArray(PR.list) ? PR.list : []).filter(k => TOOLS[k]) : Object.keys(cnt2).sort((a, b) => cnt2[b] - cnt2[a]);
     if (PR.on !== false && sec("programs", (PR.title || "").trim() || "Programas que utilizo", keys.length)) {
     const pk = $("#programs .kick"); if (pk) { pk.classList.add("rise"); pk.style.setProperty("--d", ".5s"); }
+    $("#progRow").style.setProperty("--np", Math.max(1, keys.length));
     keys.forEach((k, i) => $("#progRow").append(h("div", { class: "prog rise", style: "--d:" + (0.58 + i * 0.07).toFixed(2) + "s" }, toolBadge(k), h("span", {}, TOOLS[k].name))));
     }
   }
