@@ -236,7 +236,7 @@ nav a:hover{background:rgba(255,255,255,.14)}
   .mbody .facts .fact,.case .facts .fact{background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; border-radius:0; min-height:0 !important; font-size:15px; color:var(--text); -webkit-backdrop-filter:none; backdrop-filter:none; text-align:left}
   .mbody .facts .fact small,.case .facts .fact small{display:inline; font-size:inherit; letter-spacing:0; text-transform:none; color:var(--muted); margin-right:6px}
   .mbody .facts .fact small::after,.case .facts .fact small::after{content:":"}
-  .mbody .facts .fact[data-k="Duración"],.case .facts .fact[data-k="Duración"]{display:none}
+  .mbody .facts .fact[data-k="Tipo"],.case .facts .fact[data-k="Tipo"]{display:none}   /* en celular la categoría ya está bajo el título */
   nav a{padding:7px 11px; font-size:13px}
 }
 
@@ -1635,7 +1635,7 @@ function openCase(v) {
   body.className = "mbody case";
   body.replaceChildren(
     h("div", { class: "chead" }, h("h2", {}, v.title), h("div", { class: "meta" }, cats(v).join(" · ")),
-      h("div", { class: "facts" }, fact("Cliente", v.client), dateParts(v) ? fact("Fecha", fmtDate(v, true)) : fact("Año", v.year ? String(v.year) : ""))),
+      h("div", { class: "facts" }, fact("Cliente", v.client), dateParts(v) ? fact("Fecha", fmtDate(v, true)) : fact("Año", v.year ? String(v.year) : ""), fact("Tipo", cats(v).join(" · ")))),
     paras.length ? h("div", { class: "desc" }, paras) : null,
     reviewBlock(v),
     blocks.length ? h("div", { class: "cblocks" }, blocks) : null,
@@ -1674,7 +1674,7 @@ function openModal(v) {
 
   /* en formato horizontal los datos van en el hueco que queda debajo del video; en vertical, junto al texto */
   const facts = h("div", { class: "facts" },
-    fact("Cliente", v.client), dateParts(v) ? fact("Fecha", fmtDate(v, true)) : fact("Año", v.year ? String(v.year) : ""),);
+    fact("Cliente", v.client), dateParts(v) ? fact("Fecha", fmtDate(v, true)) : fact("Año", v.year ? String(v.year) : ""), fact("Tipo", cats(v).join(" · ")));
   const under = o !== "v";
   const info = h("div", { class: "minfo" },
     h("h2", {}, v.title),
@@ -2741,7 +2741,7 @@ if (window.__PV) {
   const UIc = CONFIG.ui || {}, LG = UIc.lang || {};
   if (LG.on !== false && !window.__PV) {
     const BASE = {
-      "proyectos": "Projects", "programas que domino": "Programs I master", "herramientas principales": "Core tools", "reseña del cliente": "Client review", "programas utilizados": "Tools used", "que buena onda!!!!!!! quedó brutal locoo": "So cool!!!!!!! It turned out amazing dude", "tu trabajo es genial! quiero enviarlo al concurso de cortos ¿me dejas? espero que sí.": "Your work is great! I want to send it to the short film contest, may I? I hope so.", "profesora": "Professor", "programas que utilizo": "Programs I use", "programas que uso": "Programs I use",
+      "proyectos": "Projects", "programas que domino": "Programs I master", "herramientas principales": "Core tools", "reseña del cliente": "Client review", "programas utilizados": "Tools used", "tipo": "Type", "que buena onda!!!!!!! quedó brutal locoo": "So cool!!!!!!! It turned out amazing dude", "tu trabajo es genial! quiero enviarlo al concurso de cortos ¿me dejas? espero que sí.": "Your work is great! I want to send it to the short film contest, may I? I hope so.", "profesora": "Professor", "programas que utilizo": "Programs I use", "programas que uso": "Programs I use",
       "ver demoreel": "Watch demo reel", "ver trabajos": "View work", "contactame": "Contact me", "destacados": "Featured", "todos": "All", "documental": "Documentary", "musica": "Music", "música": "Music", "otros": "Other",
       "videos horizontales": "Horizontal videos", "videos verticales": "Vertical videos", "humor": "Comedy", "gameplays": "Gameplays", "reels": "Reels",
       "no hay videos en esta categoría todavía.": "No videos in this category yet.", "también hago...": "I also do...", "animación 3d": "3D animation", "trabajemos juntos": "Let's work together",
