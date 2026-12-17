@@ -779,8 +779,15 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 #cmodal{position:fixed; inset:0; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:24px; background:rgba(0,0,0,var(--cmo,.88)); -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px); opacity:0; transition:opacity .3s ease; overflow:auto}
 #cmodal.on{opacity:1}
 #cmodal .cmt{margin:0 0 10px; font-size:14px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:#fff; text-align:center}
-#cmodal .cml{display:flex; flex-direction:column; align-items:center; gap:12px}
-#cmodal a.lbtn{text-decoration:none; justify-content:center; min-width:220px}
+#cmodal .cmf{position:relative; display:flex; flex-direction:column; gap:12px; width:min(440px,100%)}
+#cmodal .cmf input,#cmodal .cmf textarea{box-sizing:border-box; width:100%; font:inherit; font-size:16px; color:#fff; background:rgba(255,255,255,.08); border:1.5px solid rgba(255,255,255,.4); border-radius:16px; padding:13px 16px; outline:none; resize:vertical}
+#cmodal .cmf input::placeholder,#cmodal .cmf textarea::placeholder{color:rgba(255,255,255,.5)}
+#cmodal .cmf input:focus,#cmodal .cmf textarea:focus{border-color:#fff; background:rgba(255,255,255,.12)}
+#cmodal .cmf .lbtn{align-self:center; justify-content:center; min-width:180px}
+#cmodal .cms{margin:0; text-align:center; font-size:14px; color:rgba(255,255,255,.85)}
+#cmodal .cms.ok{font-size:17px; padding:18px 0}
+#cmodal .cms.err{color:#ffb4b4}
+#cmodal .cms a{color:#fff}
 #cmodal .cmx{margin-top:14px; background:none; border:0; color:rgba(255,255,255,.6); font:inherit; font-size:13px; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; padding:8px 14px}
 #cmodal .cmx:hover{color:#fff}
 .lbtn .lplay svg{width:17px; height:17px; fill:currentColor; display:block}
@@ -823,6 +830,7 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 </script>
 </head>
 <body>
+<form name="contacto" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true"><input name="bot-field"><input name="nombre"><input name="email"><textarea name="mensaje"></textarea></form>
 <div class="bg"><i></i><i></i><i></i><i></i></div>
 
 <nav class="glass">
@@ -2285,16 +2293,32 @@ window.__applyUI();
     const LB = (CONFIG.ui && CONFIG.ui.lbl) || {};
     const openContact = () => {
       if (window.__PV || document.getElementById("cmodal")) return;
-      const CM = (CONFIG.ui && CONFIG.ui.cm) || {}, items = [];
-      (CONFIG.socials || []).forEach(sc => { const d = SOCIALS[sc.type] || { name: sc.label || sc.type || "Link" }; const url = sc.type === "email" && !/^mailto:/.test(sc.url) ? "mailto:" + sc.url : sc.url; if (url) items.push([d.name, url]); });
-      const cvu = (CONFIG.cvUrl || "").trim(); if (cvu) items.push([(CONFIG.cvLabel || "").trim() || "Ver mi CV", cvu]);
+      const CM = (CONFIG.ui && CONFIG.ui.cm) || {}, em = (CONFIG.socials || []).find(sc => sc.type === "email"), mailto = em ? (/^mailto:/.test(em.url) ? em.url : "mailto:" + em.url) : "";
       const close = () => { m.classList.remove("on"); document.removeEventListener("keydown", esc); setTimeout(() => m.remove(), 300); }, esc = e => { if (e.key === "Escape") close(); };
+      const st = h("p", { class: "cms", role: "status" }), sendB = h("button", { type: "submit", class: "lbtn lbtn2 cmb" }, LB.contS || "Enviar");
+      const f = h("form", { class: "cmf", name: "contacto", method: "POST", "data-netlify": "true", "netlify-honeypot": "bot-field" },
+        h("input", { type: "text", name: "bot-field", tabindex: "-1", autocomplete: "off", style: "position:absolute;left:-9999px;opacity:0;height:0" }),
+        h("input", { type: "text", name: "nombre", placeholder: LB.contN || "Tu nombre", autocomplete: "name", maxlength: "80" }),
+        h("input", { type: "email", name: "email", required: "required", placeholder: LB.contE || "Tu email", autocomplete: "email", maxlength: "120" }),
+        h("textarea", { name: "mensaje", required: "required", rows: "5", placeholder: LB.contM || "Tu mensaje", maxlength: "3000" }),
+        sendB, st);
+      f.addEventListener("submit", async e => {
+        e.preventDefault(); sendB.disabled = true; st.textContent = ""; st.className = "cms";
+        try {
+          const body = new URLSearchParams(new FormData(f)); body.set("form-name", "contacto");
+          const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() });
+          if (!r.ok) throw new Error("http " + r.status);
+          f.replaceChildren(h("p", { class: "cms ok" }, LB.contOk || "¡Gracias! Tu mensaje fue enviado."));
+        } catch (er) {
+          sendB.disabled = false; st.className = "cms err"; st.textContent = (LB.contErr || "No se pudo enviar el mensaje.") + " ";
+          if (mailto) st.append(h("a", { href: mailto }, "Escribime por mail"));
+        }
+      });
       const m = h("div", { id: "cmodal", role: "dialog", "aria-modal": "true", onclick: e => { if (e.target === m) close(); } },
-        h("h3", { class: "cmt" }, LB.contT || "Todos los medios de contacto"),
-        h("div", { class: "cml" }, items.map(([name, url], i) => h("a", { class: "lbtn lbtn2 cmb rise", style: "--d:" + (0.1 + i * 0.08).toFixed(2) + "s", href: url, target: /^https?:/.test(url) ? "_blank" : null, rel: "noopener" }, name))),
+        h("h3", { class: "cmt" }, LB.contT || "Escribime un mensaje"), f,
         h("button", { type: "button", class: "cmx", onclick: close }, LB.contX || "Cerrar"));
       m.style.setProperty("--cmo", ((parseFloat(CM.op) >= 0 ? parseFloat(CM.op) : 88) / 100).toString());
-      document.body.append(m); requestAnimationFrame(() => m.classList.add("on")); document.addEventListener("keydown", esc);
+      document.body.append(m); requestAnimationFrame(() => { m.classList.add("on"); const ta = f.querySelector("input[name=email]"); if (ta) ta.focus({ preventScroll: true }); }); document.addEventListener("keydown", esc);
     };
     const contBtn = h("button", { type: "button", class: "lbtn lbtn2 lbtn3 rise", onclick: openContact }, LB.cont || "CONTACTAME");
     const landing = h("section", { class: "landing", id: "landing" }, h("div", { class: "lgrid" + (right ? "" : " solo") }, left, right), h("div", { class: "lcta", style: "--d:" + (0.58 + Math.max(0, ($("#progRow") ? $("#progRow").children.length : 0) - 1) * 0.07 + 0.3).toFixed(2) + "s" }, reelBtn, btn, contBtn));   // aparece suave, después de que cargan los íconos
