@@ -779,7 +779,11 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 @keyframes eggb{0%,100%{transform:translateY(0) scale(1,1)}18%{transform:translateY(-26px) scale(.94,1.08)}36%{transform:translateY(0) scale(1.12,.86)}52%{transform:translateY(-11px) scale(.98,1.03)}68%{transform:translateY(0) scale(1.05,.95)}84%{transform:translateY(0) scale(1,1)}}
 @keyframes eggt{40%{transform:scale(.86)}}
 .simple .prog > :first-child{transform-origin:50% 100%}
-.simple .prog.egg > :first-child{animation:eggb .8s ease-in-out infinite}
+.simple .prog.hit > :first-child{animation:eggb .7s ease-in-out}
+.simple .progs.cm .prog > :nth-child(2){display:none}
+.simple .progs.cm .prog{cursor:pointer}
+.cpad{box-sizing:border-box; display:flex; align-items:center; justify-content:center; border:2px solid #fff; background:transparent; color:#fff; font-weight:700; font-size:17px; letter-spacing:.02em; margin:0 auto; animation:cpin .35s ease-out; user-select:none}
+@keyframes cpin{from{opacity:0;transform:scale(.7)}}
 .simple .prog.eggt > :first-child{animation:eggt .18s ease-out}
 #cmodal{position:fixed; inset:0; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:24px; background:rgba(0,0,0,var(--cmo,.88)); -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px); opacity:0; transition:opacity .3s ease; overflow:auto}
 #cmodal.on{opacity:1}
@@ -2190,43 +2194,44 @@ function applyBlocks() {
     { const EG = (CONFIG.ui || {}).egg || {}, num = (v, d) => { v = parseFloat(v); return isFinite(v) ? v : d; };
       if (EG.off !== true && !window.__PV) {
         const NEED = Math.max(2, Math.round(num(EG.clicks, 5))), DUR = Math.max(1, num(EG.dur, 30)) * 1000, FADE = Math.min(DUR, Math.max(0, num(EG.fade, 3)) * 1000), VOL = Math.min(1, Math.max(0, num(EG.vol, 80) / 100)), CUT = Math.max(50, num(EG.cut, 400));
-        const DEG = [0, 2, 4, 5, 7, 9, 11], QUAL = EG.chords === "major" ? [0, 0, 0, 0, 0, 0, 0] : [0, 1, 1, 0, 0, 1, 2], TRI = [[0, 4, 7], [0, 3, 7], [0, 3, 6]], WAVE = ({ soft: "sine", warm: "triangle", synth: "sawtooth" })[EG.tone] || "triangle";
-        const chordOf = idx => { const d = idx % 7, oct = Math.floor(idx / 7), root = 60 + Math.round(num(EG.key, 0)) + DEG[d] + 12 * oct - (DEG[d] + Math.round(num(EG.key, 0)) > 6 ? 12 : 0); return TRI[QUAL[d]].map(x => 440 * Math.pow(2, (root + x - 69) / 12)); };   // do, re, mi, fa, sol, la, si según la posición en la lista
-        let cnt = 0, last = null, lastT = 0, playing = null, AC = null;
-        const kill = (p, ms) => {
-          if (!p || p.dead) return; p.dead = true; clearInterval(p.iv); cancelAnimationFrame(p.raf); p.el.classList.remove("egg");
-          if (!p.ctx) return; const t = p.ctx.currentTime, g = p.master.gain; try { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.0001, t + ms / 1000); } catch (e) {}
-          setTimeout(() => { try { p.ctx.close(); } catch (e) {} }, ms + 120);
-        };
-        const stop = (ms = 120) => { if (!playing) return; const p = playing; playing = null; kill(p, ms); };
-        const strum = (p, freqs) => {
-          const c = p.ctx, t0 = c.currentTime + 0.02;
+        const KEY = Math.round(num(EG.key, 0)), DEG = [0, 2, 4, 5, 7, 9, 11], QUAL = EG.chords === "major" ? [0, 0, 0, 0, 0, 0, 0] : [0, 1, 1, 0, 0, 1, 2], TRI = [[0, 4, 7], [0, 3, 7], [0, 3, 6]], WAVE = ({ soft: "sine", warm: "triangle", synth: "sawtooth" })[EG.tone] || "triangle";
+        const NOTE = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"], QN = EG.chords === "major" ? ["", "", "", "", "", "", ""] : ["", "m", "m", "", "", "m", "°"];
+        const chordOf = idx => { const d = idx % 7, oct = Math.floor(idx / 7), root = 60 + KEY + DEG[d] + 12 * oct - (DEG[d] + KEY > 6 ? 12 : 0); return TRI[QUAL[d]].map(x => 440 * Math.pow(2, (root + x - 69) / 12)); };   // do, re, mi, fa, sol, la, si según la posición en la lista
+        const nameOf = idx => NOTE[(KEY + DEG[idx % 7]) % 12] + QN[idx % 7];
+        const row = $("#progRow"), idxOf = el => [...row.children].indexOf(el);
+        let cnt = 0, last = null, lastT = 0, AC = null; const M = { on: false, ctx: null, master: null, t: 0 };
+        const strum = freqs => {
+          const c = M.ctx, t0 = c.currentTime + 0.02;
           freqs.forEach((f, k) => { [0, 1].forEach(dt => {
             const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(), st = t0 + k * 0.055;
             o.type = WAVE; o.frequency.value = f; o.detune.value = dt ? 7 : -7; lp.type = "lowpass"; lp.frequency.value = WAVE === "sawtooth" ? 1600 : 3200;
             g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.26, st + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, st + 2.3);
-            o.connect(lp); lp.connect(g); g.connect(p.master); o.start(st); o.stop(st + 2.4);
+            o.connect(lp); lp.connect(g); g.connect(M.master); o.start(st); o.stop(st + 2.4);
           }); });
         };
-        const start = el => {
-          stop(); const p = playing = { el, ctx: null, master: null, iv: 0, raf: 0, dead: false }; el.classList.add("egg");
-          try {
-            AC = AC || window.AudioContext || window.webkitAudioContext; const ctx = p.ctx = new AC(); if (ctx.state === "suspended") ctx.resume();
-            p.master = ctx.createGain(); p.master.gain.value = VOL * 0.6; p.master.connect(ctx.destination);
-            const notes = chordOf([...el.parentElement.children].indexOf(el)); strum(p, notes); p.iv = setInterval(() => strum(p, notes), 2400);
-          } catch (e) {}
-          const t0 = performance.now(), tick = now => { if (playing !== p) return; const e = now - t0; if (e >= DUR) { stop(60); return; }
-            if (p.ctx && FADE > 0 && e > DUR - FADE) { p.master.gain.value = Math.max(0.0001, VOL * 0.6 * (DUR - e) / FADE); } p.raf = requestAnimationFrame(tick); };
-          p.raf = requestAnimationFrame(tick);
+        const hit = el => { el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 800); };
+        const play = el => { try { strum(chordOf(idxOf(el))); } catch (e) {} hit(el); };   // suena UNA vez (sin repetirse)
+        const end = ms => {
+          if (!M.on) return; M.on = false; clearTimeout(M.t);
+          try { const t = M.ctx.currentTime, g = M.master.gain; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(g.value, 0.0001), t); g.linearRampToValueAtTime(0.0001, t + ms / 1000); const c = M.ctx; setTimeout(() => { try { c.close(); } catch (e) {} }, ms + 150); } catch (e) {}
+          row.classList.remove("cm"); [...row.children].forEach(p => { p.classList.remove("hit"); const c = p.querySelector(".cpad"); if (c) c.remove(); });
         };
-        document.addEventListener("click", e => { if (playing && e.target.closest && e.target.closest(".card, .reel, .lbtn2:not(.lbtn3), .stackthumb")) stop(CUT); }, true);   // si abren un video, el acorde baja rápido y suave
-        document.addEventListener("play", e => { if (playing) stop(CUT); }, true);
-        $("#progRow").addEventListener("click", e => {
+        const begin = el => {
+          try { AC = AC || window.AudioContext || window.webkitAudioContext; M.ctx = new AC(); if (M.ctx.state === "suspended") M.ctx.resume(); M.master = M.ctx.createGain(); M.master.gain.value = VOL * 0.6; M.master.connect(M.ctx.destination); } catch (e) { return; }
+          M.on = true;
+          [...row.children].forEach((p, i) => { const b = p.firstElementChild, r = b.getBoundingClientRect(), cs = getComputedStyle(b), pad = h("div", { class: "cpad", style: "width:" + Math.round(r.width) + "px;height:" + Math.round(r.height) + "px;border-radius:" + cs.borderRadius }, nameOf(i)); p.prepend(pad); });
+          row.classList.add("cm"); play(el);
+          const t = M.ctx.currentTime; if (FADE > 0) { M.master.gain.setValueAtTime(VOL * 0.6, t + (DUR - FADE) / 1000); M.master.gain.linearRampToValueAtTime(0.0001, t + DUR / 1000); }
+          M.t = setTimeout(() => end(80), DUR);
+        };
+        document.addEventListener("click", e => { if (M.on && e.target.closest && e.target.closest(".card, .reel, .lbtn2:not(.lbtn3), .stackthumb")) end(CUT); }, true);   // si abren un video, todo baja rápido y suave
+        document.addEventListener("play", () => { if (M.on) end(CUT); }, true);
+        row.addEventListener("click", e => {
           const el = e.target.closest(".prog"); if (!el) return; const now = Date.now();
-          if (playing && playing.el === el) { stop(250); cnt = 0; return; }   // tocarlo de nuevo mientras suena lo detiene
+          if (M.on) { play(el); return; }
           if (el !== last || now - lastT > 2000) cnt = 0; last = el; lastT = now; cnt++;
           el.classList.remove("eggt"); void el.offsetWidth; el.classList.add("eggt"); setTimeout(() => el.classList.remove("eggt"), 220);
-          if (cnt >= NEED) { cnt = 0; start(el); }
+          if (cnt >= NEED) { cnt = 0; begin(el); }
         });
       } }
     }
