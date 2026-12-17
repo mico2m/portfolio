@@ -2186,7 +2186,7 @@ function applyBlocks() {
     if (PR.on !== false && sec("programs", (PR.title || "").trim() || "Programas que utilizo", keys.length)) {
     const pk = $("#programs .kick"); if (pk) { pk.classList.add("rise"); pk.style.setProperty("--d", ".5s"); }
     $("#progRow").style.setProperty("--np", Math.max(1, keys.length));
-    keys.forEach((k, i) => $("#progRow").append(h("div", { class: "prog rise", style: "--d:" + (0.58 + i * 0.07).toFixed(2) + "s" }, toolBadge(k), h("span", {}, TOOLS[k].name))));
+    keys.forEach((k, i) => $("#progRow").append(h("div", { class: "prog rise", "data-k": k, style: "--d:" + (0.58 + i * 0.07).toFixed(2) + "s" }, toolBadge(k), h("span", {}, TOOLS[k].name))));
     { const EG = (CONFIG.ui || {}).egg || {}, num = (v, d) => { v = parseFloat(v); return isFinite(v) ? v : d; };
       if (EG.off !== true && !window.__PV) {
         const NEED = Math.max(2, Math.round(num(EG.clicks, 5))), DUR = Math.max(1, num(EG.dur, 30)) * 1000, FADE = Math.min(DUR, Math.max(0, num(EG.fade, 3)) * 1000), VOL = Math.min(1, Math.max(0, num(EG.vol, 80) / 100));
@@ -2195,7 +2195,7 @@ function applyBlocks() {
         const start = el => {
           stop(); const p = playing = { el, au: null, t1: 0, raf: 0 }; el.classList.add("egg");
           const t0 = performance.now();
-          if (EG.audio) { try { const au = p.au = new Audio(EG.audio); au.loop = true; au.volume = VOL; au.play().catch(() => {}); } catch (e) {} }
+          const SRC = ((EG.by || {})[el.dataset.k] || {}).audio || EG.audio; if (SRC) { try { const au = p.au = new Audio(SRC); au.loop = true; au.volume = VOL; au.play().catch(() => {}); } catch (e) {} }
           const tick = now => { if (playing !== p) return; const e = now - t0; if (e >= DUR) { stop(); return; } if (p.au && FADE > 0 && e > DUR - FADE) p.au.volume = Math.max(0, VOL * (DUR - e) / FADE); p.raf = requestAnimationFrame(tick); };
           p.raf = requestAnimationFrame(tick);
         };
