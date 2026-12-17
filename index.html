@@ -790,6 +790,8 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .cpad{box-sizing:border-box; display:flex; align-items:center; justify-content:center; border:2px solid #fff; background:transparent; color:#fff; font-weight:700; font-size:17px; letter-spacing:.02em; transition:background .08s, color .08s}
 .cpad.on{background:#fff; color:#000}
 @keyframes eggs{0%{transform:scale(1)}25%{transform:scale(.82)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+.langbtn{position:fixed; top:16px; right:16px; z-index:80; padding:8px 14px; border-radius:999px; border:1.5px solid rgba(255,255,255,.85); background:rgba(0,0,0,.35); color:#fff; font:600 13px/1 inherit; font-family:inherit; letter-spacing:.1em; cursor:pointer; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); transition:background .2s,color .2s}
+.langbtn:hover{background:#fff; color:#000}
 .cmsg{position:absolute; left:0; white-space:nowrap; opacity:0; transition:opacity .9s ease; color:#fff; font-size:15px; font-weight:500; letter-spacing:.02em; pointer-events:none}
 .cmsg.vis{opacity:1}
 .cp.hit > .cpad{animation:eggs .35s ease-out; transform-origin:center center; will-change:transform}
@@ -2645,6 +2647,54 @@ if (window.__PV) {
   if (p) {
     const v = VIDEOS.find(x => projectCode(x) === p) || VIDEOS.find(x => projectSlug(x) === p);
     if (v) openModal(v);
+  }
+}
+
+/* ---------- Idioma: botón arriba a la derecha para alternar español / inglés ---------- */
+{
+  const UIc = CONFIG.ui || {}, LG = UIc.lang || {};
+  if (LG.on !== false && !window.__PV) {
+    const BASE = {
+      "proyectos": "Projects", "programas que domino": "Programs I master", "programas que utilizo": "Programs I use", "programas que uso": "Programs I use",
+      "ver demoreel": "Watch demo reel", "ver trabajos": "View work", "contactame": "Contact me", "destacados": "Featured", "todos": "All", "documental": "Documentary", "musica": "Music", "música": "Music", "otros": "Other",
+      "videos horizontales": "Horizontal videos", "videos verticales": "Vertical videos", "humor": "Comedy", "gameplays": "Gameplays", "reels": "Reels",
+      "no hay videos en esta categoría todavía.": "No videos in this category yet.", "también hago...": "I also do...", "animación 3d": "3D animation", "trabajemos juntos": "Let's work together",
+      "editor de video": "Video editor", "¡hola! soy mirco y tengo +8 años de experiencia editando videos utilizando multiples programas.": "Hi! I'm Mirco and I have 8+ years of experience editing videos using multiple programs.",
+      "escribime un mensaje": "Send me a message", "tu nombre": "Your name", "tu email": "Your email", "tu mensaje": "Your message", "enviar": "Send", "cerrar": "Close",
+      "tu mensaje fue enviado con éxito.": "Your message was sent successfully.", "¡gracias!": "Thank you!", "no se pudo enviar el mensaje.": "The message could not be sent.",
+      "tocate algo": "Play something", "mi cumpleaños es el 17 de octubre :)": "My birthday is on October 17 :)", "saludar": "Say hi", "compartir proyecto": "Share project",
+      "cliente": "Client", "fecha": "Date", "duración": "Duration", "año": "Year", "programas": "Programs", "compartir": "Share", "copiar enlace": "Copy link", "ver proyecto": "View project"
+    };
+    const MES = { ene: "Jan", feb: "Feb", mar: "Mar", abr: "Apr", may: "May", jun: "Jun", jul: "Jul", ago: "Aug", sep: "Sep", set: "Sep", oct: "Oct", nov: "Nov", dic: "Dec" };
+    const D = Object.assign({}, BASE); { const e = UIc.en || {}; Object.keys(e).forEach(k => { const v = String(e[k] || "").trim(); if (v) D[k.trim().toLowerCase()] = v; }); }   // lo que se escribe en el builder pisa lo de fábrica
+    let lang = LG.def === "en" ? "en" : "es"; try { const sv = localStorage.getItem("pf-lang"); if (sv === "en" || sv === "es") lang = sv; } catch (e) {}
+    const tr = str => {
+      const t = str.trim(); if (!t) return null; let r = D[t.toLowerCase()], m;
+      if (!r && (m = /^(\d{1,2}) (ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic) (\d{4})$/i.exec(t))) r = MES[m[2].toLowerCase()] + " " + m[1] + ", " + m[3];
+      if (!r && (m = /^Ver (.+)$/.exec(t))) r = "View " + (D[m[1].toLowerCase()] || m[1]);
+      if (!r && (m = /^Compartir (.+)$/.exec(t))) r = "Share " + (D[m[1].toLowerCase()] || m[1]);
+      if (!r) return null; if (t === t.toUpperCase() && /[A-ZÁÉÍÓÚÑ]/.test(t)) r = r.toUpperCase(); return r;
+    };
+    const doneT = new Set(), doneA = new Set(), ATT = ["placeholder", "aria-label", "title"];
+    const doText = n => { const v = n.nodeValue; if (n.__en === v) return; const r = tr(v); if (r === null) return; const m = /^(\s*)[\s\S]*?(\s*)$/.exec(v); n.__es = v; n.__en = m[1] + r + m[2]; n.nodeValue = n.__en; doneT.add(n); };
+    const doEl = el => { ATT.forEach(a => { const v = el.getAttribute && el.getAttribute(a); if (!v) return; el.__ea = el.__ea || {}; if (el.__ea[a] && el.__ea[a].en === v) return; const r = tr(v); if (r === null) return; el.__ea[a] = { es: v, en: r }; el.setAttribute(a, r); doneA.add(el); }); };
+    const walk = root => {
+      if (root.nodeType === 3) { if (!/^(SCRIPT|STYLE|TEXTAREA)$/.test(root.parentNode && root.parentNode.tagName)) doText(root); return; }
+      if (root.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(root.tagName)) return;
+      doEl(root); root.querySelectorAll("[placeholder],[aria-label],[title]").forEach(doEl);
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.tagName)) doText(n); }
+    };
+    const mo = new MutationObserver(ms => { if (lang !== "en") { mo.takeRecords(); return; }
+      ms.forEach(m => { if (m.type === "childList") m.addedNodes.forEach(walk); else if (m.type === "characterData") doText(m.target); else if (m.type === "attributes") doEl(m.target); }); mo.takeRecords(); });
+    const btn = h("button", { type: "button", class: "langbtn", "aria-label": "Language / Idioma" });
+    const set = l => {
+      lang = l; try { localStorage.setItem("pf-lang", l); } catch (e) {} document.documentElement.lang = l; btn.textContent = l === "en" ? "ES" : "EN";
+      if (l === "en") { walk(document.body); mo.takeRecords(); }
+      else { doneT.forEach(n => { if (n.__es !== undefined && n.nodeValue === n.__en) n.nodeValue = n.__es; n.__en = undefined; }); doneT.clear(); doneA.forEach(el => { Object.keys(el.__ea || {}).forEach(a => { const x = el.__ea[a]; if (el.getAttribute(a) === x.en) el.setAttribute(a, x.es); }); el.__ea = {}; }); doneA.clear(); mo.takeRecords(); }
+    };
+    btn.addEventListener("click", () => set(lang === "en" ? "es" : "en"));
+    document.body.append(btn); mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    set(lang);
   }
 }
 </script>
