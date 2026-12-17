@@ -1212,15 +1212,15 @@ function renderGrid() {
   if (!CONFIG.showFilters) list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));   // destacados en las primeras filas y debajo los demás
   if (!CONFIG.showFilters) { // sin filtros: títulos principales por formato (Destacados, Videos, Reels); cada uno se pliega y se desglosa por subcategoría
     const secs = [], by = {}, put = (t, v) => { (by[t] || (by[t] = (secs.push(t), []))).push(v); };
-    const fs = list.slice().sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));   // destacados primero dentro de cada formato
-    fs.filter(v => oriKey(v) !== "v").forEach(v => put("Videos horizontales", v));
-    fs.filter(v => oriKey(v) === "v").forEach(v => put("Videos verticales", v));
-    const subs = v => ((v.featured ? ["★ Destacados"] : []).concat((v.category && v.category.length) ? v.category : ["Otros"]));
+    list.filter(v => v.featured).forEach(v => put("Destacados", v));   // primer título: los destacados
+    list.filter(v => !v.featured && oriKey(v) !== "v").forEach(v => put("Videos horizontales", v));
+    list.filter(v => !v.featured && oriKey(v) === "v").forEach(v => put("Videos verticales", v));
+    const subs = v => (v.category && v.category.length) ? v.category : ["Otros"];
     const nodes = [];
     secs.forEach(t => {
       const all = by[t], sel = GSEL[t] || "", cnt = {};
       all.forEach(v => subs(v).forEach(c => cnt[c] = (cnt[c] || 0) + 1));
-      const names = Object.keys(cnt).sort((a, b) => (b[0] === "★") - (a[0] === "★") || cnt[b] - cnt[a]);
+      const names = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
       const shown = sel && cnt[sel] ? all.filter(v => subs(v).includes(sel)) : all;
       const open = !GCLOSED[t];
       const head = h("button", { type: "button", class: "gh", "aria-expanded": String(open), onclick: () => { GCLOSED[t] = open; renderGrid(); } },
