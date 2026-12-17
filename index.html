@@ -722,9 +722,10 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .role{margin:0 0 10px; font-size:13px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
 .hero .role[hidden]{display:none}
 /* reflejo que recorre el texto del rol */
-@keyframes roleshine{0%,18%{background-position:130% 0,0 0}70%,100%{background-position:-30% 0,0 0}}
-.simple .hero .role:not([hidden]){background:linear-gradient(105deg,transparent 38%,#fff 50%,transparent 62%) 130% 0/260% 100% no-repeat,linear-gradient(currentColor,currentColor); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:roleshine 4.5s ease-in-out 1.2s infinite}
-@media(prefers-reduced-motion:reduce){.simple .hero .role:not([hidden]){animation:none; background:none; -webkit-text-fill-color:currentColor}}
+@keyframes roleshine{0%,18%{background-position:130% 0}70%,100%{background-position:-30% 0}}
+.simple .hero h1,.simple .hero .role,.simple .hero #heroText,.simple #programs .prog{color:#fff}   /* texto de la presentación en blanco; se cambia desde el builder */
+.simple .hero .role:not([hidden]){background:linear-gradient(105deg,currentColor 38%,color-mix(in srgb,currentColor 35%,transparent) 50%,currentColor 62%) 130% 0/260% 100% repeat-x; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:rise 1s var(--ease) .2s both,roleshine 4.5s ease-in-out 1.4s infinite}
+@media(prefers-reduced-motion:reduce){.simple .hero .role:not([hidden]){animation:rise 1s var(--ease) .2s both; background:none; -webkit-text-fill-color:currentColor}}
 .hero .role{background:none; border:0; padding:0; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; border-radius:0; width:auto}
 
 /* foto de fondo de la presentación: se desvanece hacia abajo (debajo del botón) */
@@ -807,7 +808,7 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
   <section class="hero">
     <div class="avatar glass" id="avatar"></div>
     <h1 class="rise" style="--d:.2s" id="heroName"></h1>
-    <p class="role rise" style="--d:.26s" id="heroRole" hidden></p>
+    <p class="role rise" style="--d:.2s" id="heroRole" hidden></p>
     <nav class="bubbles rise" style="--d:.32s" id="bubbles" aria-label="Lo que hago"></nav>
     <p class="rise" style="--d:.44s" id="heroText"></p>
     <div class="avail rise" style="--d:.48s" id="avail" hidden></div>
@@ -1325,11 +1326,12 @@ function renderGrid() {
     $("#grid").replaceChildren(...secs.map(mk));
     reveal($("#grid"));
     if (!window.__hintT && !window.__PV) { let lastTouch = 0; addEventListener("pointerdown", () => lastTouch = Date.now(), true); addEventListener("wheel", () => lastTouch = Date.now(), { passive: true });
-      // el cursor sobre una fila detiene la pista (vuelve suave); al salir, se reanuda a los 8 s
-      document.addEventListener("mouseover", e => { const w = e.target.closest && e.target.closest(".gsw"); if (w) { w.classList.remove("hint"); w._rest = Infinity; } }, true);
-      document.addEventListener("mouseout", e => { const w = e.target.closest && e.target.closest(".gsw"); if (w && !(e.relatedTarget && w.contains(e.relatedTarget))) w._rest = Date.now() + 8000; }, true);
+      // el cursor sobre una portada de la fila detiene la pista (vuelve suave); al salir, se reanuda a los 8 s. Un espacio vacío de la fila no cuenta
+      const cardW = el => { const c = el && el.closest && el.closest(".gsg > .card"); return c ? c.closest(".gsw") : null; };
+      document.addEventListener("mouseover", e => { const w = cardW(e.target); if (w) { w.classList.remove("hint"); w._over = true; } }, true);
+      document.addEventListener("mouseout", e => { const w = cardW(e.target); if (w && cardW(e.relatedTarget) !== w) { w._over = false; w._rest = Date.now() + 8000; } }, true);
       window.__hintT = setInterval(() => { if (document.hidden || Date.now() - lastTouch < 5000 || matchMedia("(prefers-reduced-motion:reduce)").matches || document.body.classList.contains("locked")) return;
-        document.querySelectorAll(".gsw").forEach(w => { const g = w.querySelector(".gsg"), r = w.getBoundingClientRect(); if (!g || (w._rest || 0) > Date.now() || w.matches(":hover") || r.bottom < 80 || r.top > innerHeight - 80 || g.scrollWidth - g.clientWidth - g.scrollLeft < 8) return; const c0 = g.firstElementChild; if (c0) w.style.setProperty("--hs", Math.round(c0.getBoundingClientRect().width / 2 + (parseFloat(getComputedStyle(g).columnGap) || 22)) + "px"); w.classList.add("hint"); setTimeout(() => w.classList.remove("hint"), 1100); }); }, 3000); }
+        document.querySelectorAll(".gsw").forEach(w => { const g = w.querySelector(".gsg"), r = w.getBoundingClientRect(), now = Date.now(); if (!g || w._over || (w._rest || 0) > now || now - (w._last || 0) < 8000 || r.bottom < 80 || r.top > innerHeight - 80 || g.scrollWidth - g.clientWidth - g.scrollLeft < 8) return; w._last = now; const c0 = g.firstElementChild; if (c0) w.style.setProperty("--hs", Math.round(c0.getBoundingClientRect().width / 2 + (parseFloat(getComputedStyle(g).columnGap) || 22)) + "px"); w.classList.add("hint"); setTimeout(() => w.classList.remove("hint"), 1100); }); }, 500); }
     $("#empty").hidden = list.length > 0;
     fitTitles();
     return;
