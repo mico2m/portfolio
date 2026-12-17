@@ -780,7 +780,9 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 @keyframes eggt{40%{transform:scale(.86)}}
 .simple .prog > :first-child{transform-origin:50% 100%}
 @keyframes eggj{0%{transform:translateY(0) scale(1,1)}12%{transform:translateY(-24px) scale(.95,1.07)}32%{transform:translateY(0) scale(1.1,.88)}48%{transform:translateY(-8px) scale(.98,1.03)}64%{transform:translateY(0) scale(1.04,.96)}80%,100%{transform:translateY(0) scale(1,1)}}
-.simple .prog.hit > :first-child{animation:eggj .5s ease-out; will-change:transform}
+.simple .progs:not(.cm) .prog.hit > :first-child{animation:eggj .5s ease-out; will-change:transform}
+@keyframes eggs{0%{transform:scale(1)}25%{transform:scale(.82)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+.simple .progs.cm .prog.hit > .cpad{animation:eggs .35s ease-out; transform-origin:center center; will-change:transform}
 .simple .prog > :not(.cpad):not(:last-child){transition:opacity .4s ease}
 .simple .progs.cm .prog > :not(.cpad):not(:last-child){opacity:0}
 .simple .prog{position:relative}
