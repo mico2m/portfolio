@@ -19,6 +19,7 @@ window.PORTFOLIO = {
     "backLabel": "← Edición de video",
     "emptyText": "Pronto vas a ver acá mis trabajos de modelado y animación 3D.",
     "tagline": "Personajes, escenas y animaciones.",
+    "location": "Buenos Aires, Argentina",
     "does": [
       {
         "label": "Edición de video",

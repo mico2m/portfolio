@@ -19,6 +19,7 @@ window.PORTFOLIO = {
     "backLabel": "← Edición de video",
     "emptyText": "Pronto vas a ver acá mis trabajos de diseño gráfico.",
     "tagline": "Identidades, piezas y diseños.",
+    "location": "Buenos Aires, Argentina",
     "does": [],
     "ctaLabel": "Contactame",
     "ctaUrl": "mirco.moreyra72@gmail.com",

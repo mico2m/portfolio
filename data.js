@@ -99,7 +99,8 @@ window.PORTFOLIO = {
       }
     ],
     "alsoTitle": "También hago esto",
-    "tagline": "¡Hola! Soy Mirco y tengo +8 años de experiencia editando videos utilizando múltiples programas.",
+    "tagline": "¡Hola! soy Mirco y tengo +8 años de experiencia editando videos utilizando multiples programas.",
+    "location": "Buenos Aires, Argentina",
     "intro": {
       "on": false,
       "showPhoto": true,
@@ -155,7 +156,7 @@ window.PORTFOLIO = {
     },
     "programs": {
       "on": true,
-      "title": "HERRAMIENTAS PRINCIPALES",
+      "title": "PROGRAMAS QUE DOMINO",
       "mode": "custom",
       "list": [
         "premiere",
@@ -210,7 +211,7 @@ window.PORTFOLIO = {
   },
   "videos": [
     {
-      "title": "LIONEL SCALONI, DESTINADO A SER CAMPEÓN | CONTRA TODO PRONÓSTICO",
+      "title": "LIONEL SCALONI, DESTINADO A SER CAMPEÓN | CONTRA TODO PRONOSTICO",
       "client": "ETER Escuela de Comunicación",
       "category": [
         "Documental"
@@ -225,7 +226,7 @@ window.PORTFOLIO = {
         "premiere",
         "photoshop"
       ],
-      "description": "Este video-podcast fue realizado como parte de un trabajo universitario de la carrera de Producción Audiovisual en ETER Escuela de Comunicación y adaptado al formato audiovisual para su publicación en la plataforma de YouTube.",
+      "description": "Este video-podcast fue realizado como parte de un trabajo universitario de la carrera de Producción Audiovisual en ETER Escuela de Comunicación y adaptado al formato audiovisual para su publicación en la plataforma de YouTube,",
       "featured": true,
       "coverW": 800,
       "coverSmall": "covers/lionel-scaloni-destinado-a-ser-campe-088500c4-s.webp",
@@ -320,7 +321,7 @@ window.PORTFOLIO = {
       "tools": [
         "premiere"
       ],
-      "description": "Un gameplay con amigos del juego HaxBall, un juego multijugador de navegador."
+      "description": "Un Gameplays con amigos del juego HaxBall, un juego multijugador de navegador."
     },
     {
       "title": "SUPER MARIO 64 MULTIJUGADOR",
@@ -355,7 +356,7 @@ window.PORTFOLIO = {
       "description": ""
     },
     {
-      "title": "EL POLICÍA, EL ALBAÑIL Y EL COLECTIVERO | GTA V ONLINE",
+      "title": "EL POLICIA, EL ALBAÑIL Y EL COLECTIVERO | GTA V ONLINE",
       "client": "",
       "category": [
         "Gameplays"
@@ -409,15 +410,10 @@ window.PORTFOLIO = {
         "premiere",
         "blender"
       ],
-      "description": "¿Qué costo tiene grabar un cortometraje un día antes de la fecha de entrega?",
-      "review": {
-        "text": "Tu trabajo es genial! Quiero enviarlo al concurso de cortos ¿Me dejas? Espero que sí.",
-        "author": "Marisa Paz",
-        "role": "Profesora"
-      }
+      "description": "¿Que costo tiene grabar un cortometraje un día antes de la fecha de entrega?"
     },
     {
-      "title": "RENOVACIÓN DE BELTRÁN",
+      "title": "RENOVACIÓN DE BELTRAN",
       "client": "DE POTRERO",
       "category": [
         "Reels"
@@ -454,7 +450,7 @@ window.PORTFOLIO = {
         "aftereffects",
         "photoshop"
       ],
-      "description": "Fernando Peña fue un conductor de radio y actor (que detestaba a los actores) que se caracterizó por su humor ácido y su capacidad de interpretar múltiples personajes. Con una personalidad sin filtros, Peña hizo estallar de risa a los oyentes durante más de una década.\nEn este video repasamos su trayectoria y conmemoramos su figura histórica en la radio y televisión argentina.",
+      "description": "Fernando Peña fue un conductor de radio y actor (que detestaba a los actores) que se caracterizó por su humor ácido y su capacidad de interpretar múltiples personajes. Con una personalidad sin filtros, Peña hizo estallar de risa a los oyentes durante mas de una década.\nEn este video repasamos su trayectoria y conmemoramos su figura histórica en la radio y televisión Argentina.",
       "featured": true,
       "coverW": 800,
       "coverSmall": "covers/el-hombre-de-las-mil-voces-minibio-d-29d8d2fb-s.webp",
@@ -647,30 +643,25 @@ window.PORTFOLIO = {
       "title": "TomiiGD - TU VEZ (Videoclip)",
       "client": "TomiiGD(Artista)",
       "category": [
-        "Música"
+        "Musica"
       ],
       "year": 2026,
       "date": "2026-12-15",
       "duration": "3:06",
       "orientation": "horizontal",
       "video": "https://www.youtube.com/watch?v=D969ZeF_ukk",
-      "cover": "covers/tomiigd-tu-vez-videoclip-4b06640a-m.webp",
+      "cover": "covers/tomiigd-tu-vez-videoclip-6b67102f-m.webp",
       "tools": [
         "premiere",
         "aftereffects",
         "blender"
       ],
       "description": "",
-      "review": {
-        "text": "Que buena onda!!!!!!! Quedó brutal locoo",
-        "author": "TomiiGD",
-        "role": "Artista"
-      },
       "featured": true,
       "coverW": 800,
-      "coverSmall": "covers/tomiigd-tu-vez-videoclip-4b06640a-s.webp",
+      "coverSmall": "covers/tomiigd-tu-vez-videoclip-6b67102f-s.webp",
       "coverSmallW": 400,
-      "lqip": "data:image/webp;base64,UklGRpACAABXRUJQVlA4WAoAAAAgAAAAFwAADQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggogAAALAEAJ0BKhgADgA/AWqsTysmJCIwCAFgIAlsAJ0yhHciwKEBhYACsoky9K1ZuSAA/HcfGIoHgqnjdyuybAqRFlPrIvEot0z8FWS68Lj+bhwoNQWTlpNpTZguM2E/8cbjLT6UFQG8bq2lyJx75a0tIJcis9ednKODGFJyWKh2c2z6B1bFC/NLCk0X705ABDK1LluMwwSsGODGfrhNAkqsPVUAAA=="
+      "lqip": "data:image/webp;base64,UklGRpQCAABXRUJQVlA4WAoAAAAgAAAAFwAADQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggpgAAAJAEAJ0BKhgADgA/AWisTqsmJCIwCAFgIAlsAJ0yhHciwAChMt1ZBFY7ot/PAAD8dx8YigeCqeN3K7JsCjBowSh3HFdU+P+9aeu+JFOwKw191LcTUNm4+e2vH7tVk+HPlJzoP9PtJIjhwlD8WHC6VUs/W4/mKoOMXvQ0+dvmczPA0C53fG9YS6YDdbGU692vbyYQQJWDejyLh64+gETW/8yj9IKIAAA="
     },
     {
       "title": "CELESTINO ROMAGNOLI Y SU MUSEO DE MEMORIAS",
@@ -687,7 +678,7 @@ window.PORTFOLIO = {
       "tools": [
         "premiere"
       ],
-      "description": "Celestino, un inmigrante italiano de 1940, nos cuenta cómo fue su pequeña vida en Italia, cómo tuvo que adaptarse al pisar el suelo argentino y rehacer su vida en más de una ocasión.\n\nEste trabajo fue realizado para la materia Iluminación y Cámara de la carrera de Producción Audiovisual del instituto ETER Escuela de Comunicación.",
+      "description": "Celestino, un inmigrante italiano de 1940 nos cuenta como fue su pequeña vida en Italia, como tuvo que adaptarse al pisar el suelo Argentino y rehacer su vida en mas de una ocasión.\n\nEste trabajo fue realizado para la materia Iluminación y Cámara de la carrera de Producción Audiovisual del instituto ETER Escuela de Comunicación.",
       "featured": true,
       "coverW": 800,
       "coverSmall": "covers/celestino-romagnoli-y-su-museo-de-me-1912a3d4-s.webp",
