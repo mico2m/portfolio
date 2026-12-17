@@ -641,6 +641,8 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .simple .chip:hover{background:none; color:var(--text)}
 .simple .chip.on{background:#fff; color:#0c0c0d; border-color:#fff; box-shadow:none}
 .simple .grid{gap:34px 22px}
+.gh{grid-column:1/-1; margin:18px 0 -14px; font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,.1)}
+.gh:first-child{margin-top:0}
 .simple .card,.simple .card.gold{padding:0; background:none; border:0; box-shadow:none; border-radius:0; overflow:visible}
 .simple .card:hover{transform:none}
 .simple .card.reveal{translate:0 16px; scale:1}
@@ -1194,6 +1196,18 @@ const io = "IntersectionObserver" in window
 function renderGrid() {
   const list = VIDEOS.filter(inCat);
   if (!CONFIG.showFilters) list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));   // destacados en las primeras filas y debajo los demás
+  if (!CONFIG.showFilters) { // sin filtros: videos divididos con título por tipo (Destacados primero)
+    const sec = [], by = {}, put = (t, v) => { (by[t] || (by[t] = (sec.push(t), []))).push(v); };
+    list.forEach(v => { if (v.featured) put("Destacados", v); });
+    list.forEach(v => { if (!v.featured) put((v.category && v.category[0]) || "Otros", v); });
+    const nodes = [];
+    sec.forEach(t => { nodes.push(h("h2", { class: "gh" }, t)); by[t].forEach(v => nodes.push(renderCard(v))); });
+    $("#grid").replaceChildren(...nodes);
+    nodes.forEach((c, i) => { if (c.classList.contains("gh")) return; c.classList.add("reveal"); c.style.setProperty("--d", (i % 6) * 70 + "ms"); io ? io.observe(c) : c.classList.add("in"); });
+    $("#empty").hidden = list.length > 0;
+    fitTitles();
+    return;
+  }
   const items = ((active === FEAT && hasFeat) || active === "Todos") ? list.map(v => ({ v })) : groupItems(list); // stacks solo en las categorías: no en «Más relevantes» ni en «Todos»
   const cards = items.map(it => it.g ? renderStack(it.g) : renderCard(it.v));
   $("#grid").replaceChildren(...cards);
