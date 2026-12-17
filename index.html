@@ -702,6 +702,10 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .hero .role[hidden]{display:none}
 .hero .role{background:none; border:0; padding:0; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; border-radius:0; width:auto}
 .simple #programs{margin-bottom:44px}
+/* «Programas que utilizo» es un título más */
+.simple #programs .kick{display:flex; align-items:center; gap:14px; font-size:24px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#fff; padding:0 0 12px; margin:0 0 20px; border-bottom:1px solid rgba(255,255,255,.1); text-align:left}
+.simple #programs .kick .gn{display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:#fff; color:#000; font-size:15px; font-weight:700; letter-spacing:0; line-height:1; flex:none}
+
 .simple .hero{flex-direction:row; flex-wrap:wrap; align-items:baseline; column-gap:18px}
 .simple .hero #heroText,.simple .hero .avail,.simple .hero .count,.simple .hero .bubbles{flex:0 0 100%}
 .simple .hero .avatar{flex:none; margin:0 calc(100% - 68px) 22px 0}
@@ -712,7 +716,7 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .landing .lgrid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:56px; align-items:center}
 .landing .lgrid.solo{grid-template-columns:1fr}
 .landing .lleft .hero{padding:0 0 22px}
-.landing .lleft #programs{margin:0; padding:0}
+.landing .lleft #programs{margin:30px 0 0; padding:0}
 .landing .reel{position:relative; width:100%; aspect-ratio:16/9; border-radius:18px; overflow:hidden; background:#000; box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .landing .reel iframe,.landing .reel video{position:absolute; inset:0; width:100%; height:100%; border:0; object-fit:cover; pointer-events:none}
 .landing .reel{cursor:pointer}
@@ -2084,8 +2088,8 @@ function applyBlocks() {
   { const cnt = {}; VIDEOS.forEach(v => (v.tools || []).forEach(t => { if (typeof t === "string" && TOOLS[t]) cnt[t] = (cnt[t] || 0) + 1; }));
     const cnt2 = {}; VIDEOS.filter(v => !UNI || v._sec === "main").forEach(v => (v.tools || []).forEach(t => { if (typeof t === "string" && TOOLS[t]) cnt2[t] = (cnt2[t] || 0) + 1; }));
     const keys = PR.mode === "custom" ? (Array.isArray(PR.list) ? PR.list : []).filter(k => TOOLS[k]) : Object.keys(cnt2).sort((a, b) => cnt2[b] - cnt2[a]);
-    if (PR.on !== false && sec("programs", (PR.title || "").trim() || "Programas que uso", keys.length)) {
-    const pk = $("#programs .kick"); if (pk) { pk.classList.add("rise"); pk.style.setProperty("--d", ".5s"); }
+    if (PR.on !== false && sec("programs", (PR.title || "").trim() || "Programas que utilizo", keys.length)) {
+    const pk = $("#programs .kick"); if (pk) { pk.classList.add("rise"); pk.style.setProperty("--d", ".5s"); pk.append(h("span", { class: "gn" }, String(keys.length))); }
     keys.forEach((k, i) => $("#progRow").append(h("div", { class: "prog rise", style: "--d:" + (0.58 + i * 0.07).toFixed(2) + "s" }, toolBadge(k), h("span", {}, TOOLS[k].name))));
     }
   }
