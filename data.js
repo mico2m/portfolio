@@ -25,7 +25,12 @@ window.PORTFOLIO = {
       },
       "bg": {
         "img": "assets/fondo-eb90cb3d.webp",
-        "op": 26
+        "op": 65,
+        "gi": 79,
+        "gs": 35,
+        "x": 28,
+        "scale": 126,
+        "y": 56
       },
       "hide": {
         "avatar": true
