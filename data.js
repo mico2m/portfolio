@@ -656,6 +656,11 @@ window.PORTFOLIO = {
         "blender"
       ],
       "description": "",
+      "review": {
+        "text": "¡Quedó brutal!",
+        "author": "TomiiGD",
+        "role": "Artista"
+      },
       "featured": true,
       "coverW": 800,
       "coverSmall": "covers/tomiigd-tu-vez-videoclip-4b06640a-s.webp",
