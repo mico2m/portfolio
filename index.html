@@ -2330,6 +2330,7 @@ if (window.__PV) {
     if (mode !== "move" || e.button) return;
     const he = e.target.closest(".pve");
     if (he && selKey) { const el = document.querySelector(OBJ[selKey][0]), t = TF[selKey] = TF[selKey] || {}, r = el.getBoundingClientRect(), sc = t.s || 1; e.preventDefault(); e.stopPropagation();
+      try { document.documentElement.setPointerCapture(e.pointerId); } catch (er) {}
       drag = { edge: he.dataset.side, sx: e.clientX, sy: e.clientY, items: [{ k: selKey, el, x0: t.x || 0, y0: t.y || 0, s0: sc, w0: r.width / sc, h0: r.height / sc }], oth: [], F: frame(), r0: null }; return; }
     const hn = e.target.closest(".pvh");
     const f = hn ? (selKey && { k: selKey, el: document.querySelector(OBJ[selKey][0]) }) : (!e.target.closest(".card") && find(e.target));
@@ -2338,12 +2339,14 @@ if (window.__PV) {
     e.preventDefault(); e.stopPropagation();
     if (!hn && !selKeys.includes(f.k)) { if (e.shiftKey) setSel([...selKeys, ...grp(f.k)]); else select(f.k); }
     const keys = hn ? [f.k] : selKeys.slice(), items = keys.map(k => { const el = document.querySelector(OBJ[k][0]), t = TF[k] = TF[k] || {}; return { k, el, x0: t.x || 0, y0: t.y || 0, s0: t.s || 1 }; }).filter(i => i.el), r = f.el.getBoundingClientRect();
+    try { document.documentElement.setPointerCapture(e.pointerId); } catch (er) {}
     drag = { scale: !!hn, sx: e.clientX, sy: e.clientY, items, w0: r.width, r0: union(items), oth: others(keys), F: frame() };
   }, true);
   document.addEventListener("pointermove", e => {
     if (!drag) return; e.preventDefault();
+    if (!(e.buttons & 1)) { end(); return; }   // si el botón se soltó fuera de la vista previa, se termina el arrastre (antes quedaba "pegado")
     if (drag.edge) { const it = drag.items[0], t = TF[it.k], sd = drag.edge, sc = it.s0, dx = snap(e.clientX - drag.sx), dy = snap(e.clientY - drag.sy);
-      if (sd === "r") t.w = Math.max(30, Math.round(it.w0 + dx / sc)); if (sd === "l") { const w = Math.max(30, Math.round(it.w0 - dx / sc)); t.x = it.x0 + (it.w0 - w) * sc; t.w = w; }
+      if (sd === "r") t.w = Math.max(90, Math.round(it.w0 + dx / sc)); if (sd === "l") { const w = Math.max(90, Math.round(it.w0 - dx / sc)); t.x = it.x0 + (it.w0 - w) * sc; t.w = w; }
       if (sd === "b") t.h = Math.max(20, Math.round(it.h0 + dy / sc)); if (sd === "t") { const hh = Math.max(20, Math.round(it.h0 - dy / sc)); t.y = it.y0 + (it.h0 - hh) * sc; t.h = hh; }
       apply(it.k, it.el); refresh(); return; }
     if (drag.scale) { const it = drag.items[0], t = TF[it.k], w = Math.max(10, drag.w0 + (e.clientX - drag.sx)); t.s = Math.min(6, Math.max(.2, it.s0 * w / drag.w0)); apply(it.k, it.el); refresh(); return; }
@@ -2360,7 +2363,7 @@ if (window.__PV) {
     refresh();
   }, true);
   const end = () => { if (!drag) return; justDragged = performance.now(); const ks = drag.items.map(i => i.k); drag = null; SN = null; ks.forEach(send); refresh(); };
-  document.addEventListener("pointerup", end, true); document.addEventListener("pointercancel", end, true);
+  document.addEventListener("pointerup", end, true); document.addEventListener("pointercancel", end, true); document.addEventListener("lostpointercapture", () => setTimeout(() => { if (drag) end(); }, 0), true); addEventListener("blur", end);
   addEventListener("keydown", e => {
     if (mode !== "move" || !selKeys.length || !/^Arrow/.test(e.key)) return; e.preventDefault();
     const st = e.shiftKey ? (grid.size || 16) : 1;
