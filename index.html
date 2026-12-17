@@ -1641,7 +1641,7 @@ function openCase(v) {
     reviewBlock(v),
     blocks.length ? h("div", { class: "cblocks" }, blocks) : null,
     toolsBlock(v),
-    h("div", { class: "mactions" }, h("button", { class: "btn share-project", type: "button", onclick: () => shareProject(v) }, shareIcon(), "Compartir proyecto")));
+    h("div", { class: "mactions" }, h("button", { class: "btn share-project", type: "button", onclick: () => shareProject(v) }, shareIcon(), "Compartir")));
   galGo = null; syncProjectUrl(v);
   clearTimeout(closeT);
   $("#overlay").classList.remove("closing");
@@ -1683,7 +1683,7 @@ function openModal(v) {
     paras.length ? h("div", { class: "desc" }, paras) : null,
     reviewBlock(v),
     toolsBlock(v),
-    h("div", { class: "mactions" }, h("button", { class: "btn share-project", type: "button", onclick: () => shareProject(v) }, shareIcon(), "Compartir proyecto"))
+    h("div", { class: "mactions" }, h("button", { class: "btn share-project", type: "button", onclick: () => shareProject(v) }, shareIcon(), "Compartir"))
   );
   const body = $("#mbody");
   body.className = "mbody" + (o === "v" ? " vert" : "");
