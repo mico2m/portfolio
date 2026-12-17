@@ -2305,7 +2305,7 @@ if (window.__PV) {
   const snap = v => grid.on && grid.snap ? Math.round(v / grid.size) * grid.size : v;
   const select = (k, pt) => setSel(k ? [k] : [], pt);
   tag();
-  addEventListener("message", e => { const d = e.data; if (!d || d.src !== "pfb") return; if (d.t === "tool") { mode = d.mode || "select"; grid = Object.assign(grid, d.grid || {}); if (d.guide) gd = Object.assign(gd, d.guide); if (d.sels) { selKeys = d.sels.filter(k => OBJ[k]); selKey = selKeys[selKeys.length - 1] || ""; } else if (d.sel !== undefined) { selKey = d.sel; selKeys = d.sel ? [d.sel] : []; } tag(); refresh(); } else if (d.t === "align" && selKeys.length) doAlign(d.dir, d.to); });
+  addEventListener("message", e => { const d = e.data; if (!d || d.src !== "pfb") return; if (d.t === "tool") { mode = d.mode || "select"; grid = Object.assign(grid, d.grid || {}); if (d.guide) gd = Object.assign(gd, d.guide); if (d.sels) { selKeys = d.sels.filter(k => OBJ[k]); selKey = selKeys[selKeys.length - 1] || ""; } else if (d.sel !== undefined) { selKey = d.sel; selKeys = d.sel ? [d.sel] : []; } tag(); refresh(); } else if (d.t === "align" && selKeys.length) doAlign(d.dir, d.to); else if (d.t === "dist" && selKeys.length) doDist(d.dir, d.mode); });
   addEventListener("scroll", refresh, { passive: true }); addEventListener("resize", refresh); setTimeout(refresh, 400); setTimeout(refresh, 1500);
   document.addEventListener("mousemove", e => { if (mode === "off" || drag) return; const f = find(e.target); place(hov, f && f.k !== selKey ? f.el : null, f ? OBJ[f.k][1] : ""); }, true);
   let justDragged = 0;
@@ -2362,6 +2362,16 @@ if (window.__PV) {
       apply(k, el); send(k); });
     refresh();
   });
+  const doDist = (dir, mode) => {   // distribuir: separación (o centros) iguales entre 3 o más objetos; el primero y el último quedan quietos
+    const list = selEls().map(o => Object.assign(o, { r: abs(o.el) })); if (list.length < 3) return; const H = dir === "h";
+    list.sort((a, b) => H ? a.r.x - b.r.x : a.r.y - b.r.y);
+    const pos = o => H ? o.r.x : o.r.y, size = o => H ? o.r.w : o.r.h, first = list[0], last = list[list.length - 1];
+    if (mode === "c") { const c0 = pos(first) + size(first) / 2, c1 = pos(last) + size(last) / 2, st = (c1 - c0) / (list.length - 1);
+      list.forEach((o, i) => { if (i === 0 || i === list.length - 1) return; const want = c0 + st * i - size(o) / 2, d = want - pos(o), t = TF[o.k] = TF[o.k] || {}; if (H) t.x = Math.round((t.x || 0) + d); else t.y = Math.round((t.y || 0) + d); }); }
+    else { const span = pos(last) + size(last) - pos(first), total = list.reduce((a, o) => a + size(o), 0), gap = (span - total) / (list.length - 1); let cur = pos(first) + size(first) + gap;
+      list.forEach((o, i) => { if (i === 0 || i === list.length - 1) return; const d = cur - pos(o), t = TF[o.k] = TF[o.k] || {}; if (H) t.x = Math.round((t.x || 0) + d); else t.y = Math.round((t.y || 0) + d); cur += size(o) + gap; }); }
+    list.forEach(o => { apply(o.k, o.el); send(o.k); }); refresh();
+  };
   const doAlign = (dir, to) => {
     const list = selEls(); if (!list.length) return; const F = frame(), U = union(list);
     let b; if (to === "sel") b = U && { l: U.x, r: U.x + U.w, t: U.y, b: U.y + U.h };
