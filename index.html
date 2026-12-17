@@ -231,6 +231,11 @@ nav a:hover{background:rgba(255,255,255,.14)}
   .mbody:not(.case) .minfo > .meta{order:2; margin:-8px 0 2px; padding:0 6px}
   .mbody:not(.case) .mleft > :first-child{order:3}
   .mbody:not(.case) .mleft > .facts{order:4; margin:0}
+  /* datos en una sola línea de texto, sin cajas ni rótulos */
+  .mbody .facts,.case .facts,.mleft .facts{display:flex !important; flex-wrap:wrap; gap:2px 0 !important; padding:0 6px; margin:0 !important}
+  .mbody .facts .fact,.case .facts .fact{background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; border-radius:0; min-height:0 !important; font-size:14px; color:var(--muted); -webkit-backdrop-filter:none; backdrop-filter:none}
+  .mbody .facts .fact small,.case .facts .fact small{display:none}
+  .mbody .facts .fact + .fact::before,.case .facts .fact + .fact::before{content:"·"; margin:0 8px}
   nav a{padding:7px 11px; font-size:13px}
 }
 
