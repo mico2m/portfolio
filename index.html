@@ -789,6 +789,8 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .cpad{box-sizing:border-box; display:flex; align-items:center; justify-content:center; border:2px solid #fff; background:transparent; color:#fff; font-weight:700; font-size:17px; letter-spacing:.02em; transition:background .08s, color .08s}
 .cpad.on{background:#fff; color:#000}
 @keyframes eggs{0%{transform:scale(1)}25%{transform:scale(.82)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+.cmsg{position:absolute; left:0; white-space:nowrap; opacity:0; transition:opacity .9s ease; color:#fff; font-size:15px; font-weight:500; letter-spacing:.02em; pointer-events:none}
+.cmsg.vis{opacity:1}
 .cp.hit > .cpad{animation:eggs .35s ease-out; transform-origin:center center; will-change:transform}
 @keyframes cpin{from{opacity:0;transform:scale(.7)}}
 .simple .prog.eggt > :first-child{animation:eggt .18s ease-out}
@@ -2217,18 +2219,26 @@ function applyBlocks() {
           }); });
         };
         const swapTxt = (sp, txt) => { const a = sp.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards", easing: "ease" }); a.onfinish = () => { sp.textContent = txt; const b = sp.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: "ease" }); b.onfinish = () => { a.cancel(); b.cancel(); }; }; };   // los textos cambian con un fundido (Web Animations: gana sobre cualquier animación CSS del elemento)
+        const KP = [7, 8, 9, 4, 5, 6, 1, 2, 3];   // las teclas siguen la disposición del teclado numérico: 7 8 9 / 4 5 6 / 1 2 3
+        const SEQ = String(EG.seq || "7 7 8 7 4 9").split(/[^1-9]+/).filter(Boolean).map(n => KP.indexOf(+n)).filter(i => i >= 0), MSG = String(EG.msg || "").trim() || "Mi cumpleaños es el 17 de Octubre :)";
+        const secret = i => {   // secuencia secreta (por defecto el «Feliz cumpleaños»): aparece un mensaje debajo, suavemente
+          if (!SEQ.length || !MSG.trim() || M.said || !M.grid) return; M.hist = (M.hist || []).concat(i).slice(-SEQ.length);
+          if (M.hist.length === SEQ.length && M.hist.every((v, k) => v === SEQ[k])) {
+            M.said = true; const g = M.grid, w = M.wrap, m = h("div", { class: "cmsg" }, MSG); m.style.top = (g.offsetHeight + 22) + "px"; w.append(m);
+            w.style.height = (g.offsetHeight + 22 + m.offsetHeight) + "px"; requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add("vis")));
+          }
+        };
         const idle = () => { clearTimeout(M.t); M.t = setTimeout(() => end(0), DUR); };   // vuelve a la normalidad solo si la persona deja de tocar
         const hit = el => { el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 800); };
-        const play = cell => { try { strum(chordOf(+cell.dataset.i)); } catch (e) {} hit(cell); if (M.on) idle(); const pd = cell.firstElementChild; if (pd) { pd.classList.add("on"); clearTimeout(pd._t); pd._t = setTimeout(() => pd.classList.remove("on"), LIT); } };   // al tocarlo se rellena de blanco con texto negro; suena UNA vez
+        const play = cell => { try { strum(chordOf(+cell.dataset.i)); } catch (e) {} hit(cell); if (M.on) { idle(); secret(+cell.dataset.i); } const pd = cell.firstElementChild; if (pd) { pd.classList.add("on"); clearTimeout(pd._t); pd._t = setTimeout(() => pd.classList.remove("on"), LIT); } };   // al tocarlo se rellena de blanco con texto negro; suena UNA vez
         const end = ms => {
           if (!M.on) return; M.on = false; clearTimeout(M.t); clearTimeout(M.bt);
           try { const c = M.ctx; if (ms > 0) { const t = c.currentTime, g = M.master.gain; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(g.value, 0.0001), t); g.linearRampToValueAtTime(0.0001, t + ms / 1000); } setTimeout(() => { try { c.close(); } catch (e) {} }, ms > 0 ? ms + 150 : 3500); } catch (e) {}   // sin corte: si no hay que bajar el sonido (ms = 0), cada nota termina sola
           if (M.kk) { swapTxt(M.kk, M.k0); M.kk = null; }
-          const g = M.grid, w = M.wrap; M.grid = M.wrap = null;
+          const g = M.grid, w = M.wrap; M.grid = M.wrap = null; M.said = false; M.hist = []; const mg = w.querySelector(".cmsg"); if (mg) mg.classList.remove("vis");
           w.style.height = row.offsetHeight + "px"; g.classList.remove("vis"); row.classList.remove("out");   // la altura, los pads y los íconos cambian a la vez, con fundido
           setTimeout(() => { row.style.cssText = ""; w.replaceWith(row); g.remove(); }, 480);
         };
-        const KP = [7, 8, 9, 4, 5, 6, 1, 2, 3];   // las teclas siguen la disposición del teclado numérico: 7 8 9 / 4 5 6 / 1 2 3
         const begin = el => {
           try { AC = AC || window.AudioContext || window.webkitAudioContext; M.ctx = new AC(); if (M.ctx.state === "suspended") M.ctx.resume(); M.master = M.ctx.createGain(); M.master.gain.value = VOL * 0.6; M.master.connect(M.ctx.destination); } catch (e) { return; }
           M.on = true;
