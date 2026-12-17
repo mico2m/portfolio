@@ -1634,7 +1634,9 @@ function openCase(v) {
   galGo = null; syncProjectUrl(v);
   clearTimeout(closeT);
   $("#overlay").classList.remove("closing");
+  const loadFrames = frameAfterOpen();
   $("#overlay").classList.add("open");
+  loadFrames();
   $("#overlay").setAttribute("aria-hidden", "false");
   $(".panel", $("#overlay")).scrollTop = 0;
   document.body.classList.add("locked");
@@ -1679,9 +1681,17 @@ function openModal(v) {
   syncProjectUrl(v);
   clearTimeout(closeT);
   $("#overlay").classList.remove("closing");
+  const loadFrames = frameAfterOpen();
   $("#overlay").classList.add("open");
+  loadFrames();
   $("#overlay").setAttribute("aria-hidden", "false");
   document.body.classList.add("locked");
+}
+/* los videos se cargan recién cuando el modal ya es visible: si el iframe nace dentro de un contenedor oculto, YouTube calcula mal el tamaño del reproductor */
+function frameAfterOpen() {
+  const fr = [...document.querySelectorAll("#mbody iframe")].map(f => [f, f.getAttribute("src")]);
+  fr.forEach(([f]) => f.removeAttribute("src"));
+  return () => requestAnimationFrame(() => requestAnimationFrame(() => fr.forEach(([f, u]) => { if (u && f.isConnected) f.setAttribute("src", u); })));
 }
 let closeT;
 function closeModal() {
