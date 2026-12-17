@@ -295,6 +295,7 @@ body.edit .fab{display:block}
 .social b{letter-spacing:-.03em}
 .filters{scroll-margin-top:90px}
 #grid{min-height:calc(100vh - 170px)} /* deja siempre espacio para que el paneo pueda subir los filtros, aunque la sección tenga pocos videos */
+.simple #grid{min-height:0}   /* en el diseño simple no hace falta: con zoom out dejaba un hueco enorme antes de "Trabajemos juntos" */
 
 /* ---------- Animaciones ---------- */
 :root{--ease:cubic-bezier(.2,.9,.25,1)}
@@ -736,8 +737,8 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .landing > *:not(.lbg){position:relative; z-index:1}
 @keyframes lbgin{from{opacity:0}}
 @media(max-width:720px){.landing .lbg{filter:brightness(.72)}}
-.landing .lbg{animation:lbgin 2s ease-out .15s backwards; position:absolute; top:0; bottom:0; left:50%; width:min(100vw,2400px); transform:translateX(-50%); z-index:0; pointer-events:none; background-repeat:no-repeat; -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 var(--fade,78%),transparent 100%); mask-image:linear-gradient(to bottom,#000 0,#000 var(--fade,78%),transparent 100%)}
-@media(min-width:2401px){.landing .lbg{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 var(--fade,78%),transparent 100%),linear-gradient(to right,transparent,#000 12%,#000 88%,transparent); -webkit-mask-composite:source-in; mask-image:linear-gradient(to bottom,#000 0,#000 var(--fade,78%),transparent 100%),linear-gradient(to right,transparent,#000 12%,#000 88%,transparent); mask-composite:intersect}}   /* pantallas muy anchas / zoom out: la foto se queda junto al contenido y se funde en los costados */
+.landing .lbg{animation:lbgin 2s ease-out .15s backwards; position:absolute; top:0; bottom:0; left:50%; width:min(100vw,1920px); transform:translateX(-50%); z-index:0; pointer-events:none; background-repeat:no-repeat; -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 var(--fade,78%),transparent 100%); mask-image:linear-gradient(to bottom,#000 0,#000 var(--fade,78%),transparent 100%)}
+@media(min-width:1921px){.landing .lbg{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 var(--fade,78%),transparent 100%),linear-gradient(to right,transparent,#000 12%,#000 88%,transparent); -webkit-mask-composite:source-in; mask-image:linear-gradient(to bottom,#000 0,#000 var(--fade,78%),transparent 100%),linear-gradient(to right,transparent,#000 12%,#000 88%,transparent); mask-composite:intersect}}   /* pantallas muy anchas / zoom out: la foto se queda junto al contenido y se funde en los costados */
 .simple #programs{margin-bottom:44px}
 /* «Programas que utilizo» es un título más */
 .simple #programs .kick{display:flex; align-items:center; gap:14px; font-size:24px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#fff; padding:0; margin:0 0 20px; border:0; text-align:left}
@@ -754,7 +755,7 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 @media(max-width:560px){.simple #programs{width:100%}}
 /* portada */
 .simple .landing{min-height:100vh; min-height:100svh; display:flex; flex-direction:column; justify-content:center; padding:32px 0 28px; box-sizing:border-box}
-@media(min-width:2401px){.simple .landing{min-height:min(100svh,1000px)}}   /* pantallas muy anchas (>2400 px, zoom out fuerte): la portada no crece más allá de 1000 px de alto */
+@media(min-width:1921px){.simple .landing{min-height:min(100svh,1000px)}}   /* pantallas muy anchas (>1920 px, zoom out): la portada no crece más allá de 1000 px de alto */
 .landing .lgrid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:56px; align-items:center}
 .landing .lgrid.solo{grid-template-columns:1fr}
 .landing .lleft .hero{padding:0 0 22px}
