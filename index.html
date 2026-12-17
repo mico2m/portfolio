@@ -655,7 +655,15 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .sc{border:1px solid rgba(255,255,255,.18); background:transparent; color:var(--muted); border-radius:99px; padding:7px 14px; font:inherit; font-size:13px; cursor:pointer}
 .sc small{margin-left:7px; opacity:.7; font-size:11px}
 .sc.on{background:#fff; color:#000; border-color:#fff}
-.gsg{display:grid; grid-template-columns:repeat(var(--cols,4),minmax(0,1fr)); gap:34px 22px; align-items:start}
+.gsw{position:relative}
+.gsg{display:flex; gap:22px; align-items:flex-start; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; scroll-behavior:smooth}
+.gsg::-webkit-scrollbar{display:none}
+.gsg > *{flex:0 0 calc((100% - (var(--cols,4) - 1) * 22px) / var(--cols,4)); min-width:0; scroll-snap-align:start}
+.gar{position:absolute; top:calc(var(--ah,90px)); transform:translateY(-50%); z-index:5; width:44px; height:44px; border-radius:50%; border:0; background:#fff; color:#000; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 18px rgba(0,0,0,.5); padding:0}
+.gar[hidden]{display:none}
+.gar svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round}
+.gar.l{left:-14px}
+.gar.r{right:-14px}
 .simple .card,.simple .card.gold{padding:0; background:none; border:0; box-shadow:none; border-radius:0; overflow:visible}
 .simple .card:hover{transform:none}
 .simple .card.reveal{translate:0 16px; scale:1}
@@ -1229,7 +1237,11 @@ function renderGrid() {
       if (names.length > 1) body.append(h("div", { class: "gsub" },
         ...["", ...names].map(n => h("button", { type: "button", class: "sc" + ((sel === n || (!sel && !n) || (sel && !cnt[sel] && !n)) ? " on" : ""), onclick: () => { GSEL[t] = n; renderGrid(); } }, n ? n : "Todos", h("small", {}, String(n ? cnt[n] : all.length))))));
       const inner = h("div", { class: "gsg" }, ...shown.map(renderCard));
-      body.append(inner);
+      const bp = h("button", { type: "button", class: "gar l", "aria-label": "Anterior", onclick: () => inner.scrollBy({ left: -inner.clientWidth, behavior: "smooth" }) }, ico("prev"));
+      const bn = h("button", { type: "button", class: "gar r", "aria-label": "Siguiente", onclick: () => inner.scrollBy({ left: inner.clientWidth, behavior: "smooth" }) }, ico("next"));
+      const upd = () => { const m = inner.scrollWidth - inner.clientWidth > 4; bp.hidden = !m || inner.scrollLeft < 4; bn.hidden = !m || inner.scrollLeft > inner.scrollWidth - inner.clientWidth - 4; };
+      inner.addEventListener("scroll", upd, { passive: true }); setTimeout(upd, 60); setTimeout(upd, 600); addEventListener("resize", upd);
+      body.append(h("div", { class: "gsw" }, inner, bp, bn));
       nodes.push(h("section", { class: "gs" + (open ? "" : " closed") }, head, body));
     });
     $("#grid").replaceChildren(...nodes);
