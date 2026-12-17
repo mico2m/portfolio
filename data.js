@@ -22,9 +22,10 @@ window.PORTFOLIO = {
       }
     ],
     "alsoTitle": "También hago esto",
+    "title": "Editor de Video",
     "tagline": "¡Hola! soy Mirco y tengo +8 años de experiencia editando videos utilizando multiples programas.",
     "intro": {
-      "on": false,
+      "on": true,
       "showPhoto": true,
       "hint": true,
       "card": {
@@ -78,15 +79,18 @@ window.PORTFOLIO = {
     },
     "programs": {
       "on": true,
-      "title": "",
+      "title": "Programas que utilizo",
       "mode": "auto",
       "list": []
     },
     "blocks": [
       {
         "type": "header",
-        "id": "6emgcdv",
-        "hide": true
+        "id": "6emgcdv"
+      },
+      {
+        "type": "programs",
+        "id": "prg0001"
       },
       {
         "type": "projects",
