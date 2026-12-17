@@ -703,7 +703,7 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .hero .role{background:none; border:0; padding:0; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; border-radius:0; width:auto}
 .simple #programs{margin-bottom:44px}
 /* «Programas que utilizo» es un título más */
-.simple #programs .kick{display:flex; align-items:center; gap:14px; font-size:24px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#fff; padding:0 0 12px; margin:0 0 20px; border-bottom:1px solid rgba(255,255,255,.1); text-align:left}
+.simple #programs .kick{display:flex; align-items:center; gap:14px; font-size:24px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#fff; padding:0; margin:0 0 20px; border:0; text-align:left}
 .simple #programs .kick .gn{display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:#fff; color:#000; font-size:15px; font-weight:700; letter-spacing:0; line-height:1; flex:none}
 
 .simple .hero{flex-direction:row; flex-wrap:wrap; align-items:baseline; column-gap:18px}
@@ -2089,7 +2089,7 @@ function applyBlocks() {
     const cnt2 = {}; VIDEOS.filter(v => !UNI || v._sec === "main").forEach(v => (v.tools || []).forEach(t => { if (typeof t === "string" && TOOLS[t]) cnt2[t] = (cnt2[t] || 0) + 1; }));
     const keys = PR.mode === "custom" ? (Array.isArray(PR.list) ? PR.list : []).filter(k => TOOLS[k]) : Object.keys(cnt2).sort((a, b) => cnt2[b] - cnt2[a]);
     if (PR.on !== false && sec("programs", (PR.title || "").trim() || "Programas que utilizo", keys.length)) {
-    const pk = $("#programs .kick"); if (pk) { pk.classList.add("rise"); pk.style.setProperty("--d", ".5s"); pk.append(h("span", { class: "gn" }, String(keys.length))); }
+    const pk = $("#programs .kick"); if (pk) { pk.classList.add("rise"); pk.style.setProperty("--d", ".5s"); }
     keys.forEach((k, i) => $("#progRow").append(h("div", { class: "prog rise", style: "--d:" + (0.58 + i * 0.07).toFixed(2) + "s" }, toolBadge(k), h("span", {}, TOOLS[k].name))));
     }
   }
