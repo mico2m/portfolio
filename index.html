@@ -769,7 +769,7 @@ body.simple{--text:#f2f2ef; --muted:#8d8d93; --stroke:rgba(255,255,255,.12); bac
 .landing .reel.act{cursor:default}
 .landing .reel.act iframe,.landing .reel.act video{pointer-events:auto}
 .landing .lgrid{position:relative}
-.landing .lright{position:absolute; top:0; bottom:0; right:calc(var(--rx,48px) * -1); width:min(54%,700px); display:flex; align-items:center; z-index:7; opacity:0; pointer-events:none; transition:opacity 1.1s ease .5s}
+.landing .lright{position:absolute; top:0; bottom:0; right:calc(var(--rx,48px) * -1); width:min(54%,700px); display:flex; align-items:center; z-index:7; opacity:0; pointer-events:none; transition:opacity var(--rvt,.35s) ease}
 .landing.reelon .lright{opacity:1; pointer-events:auto}
 .landing > .reeldim{position:absolute !important; top:0; bottom:0; left:50%; width:100vw; margin:0 0 0 -50vw; height:auto; z-index:6 !important; background:rgba(0,0,0,var(--rdim,.86)); opacity:0; pointer-events:none; transition:opacity var(--rdt,2s) ease; cursor:pointer}
 .landing.reelon > .reeldim{opacity:1; pointer-events:auto}
@@ -2409,7 +2409,7 @@ window.__applyUI();
     });
     let reelOn = false, pulseT = 0, pulsing = false;
     const dim = h("div", { class: "reeldim" });
-    const closeReel = () => { if (!reelOn) return; reelOn = false; landing.classList.remove("reelon"); const m = media; media = null; setTimeout(() => { if (m && m.parentNode) m.remove(); }, 900); };
+    const closeReel = () => { if (!reelOn) return; reelOn = false; landing.classList.remove("reelon"); const m = media; media = null; setTimeout(() => { if (m && m.parentNode) m.remove(); }, (FX.rt > 0 ? FX.rt : 0.35) * 1000 + 100); };
     const stopPulse = () => { pulsing = false; clearTimeout(pulseT); document.querySelectorAll(".lbtn.pulse").forEach(b => b.classList.remove("pulse")); setTimeout(() => document.querySelectorAll(".lbtn.pulsing").forEach(b => b.classList.remove("pulsing")), 700); };
     const startPulse = () => {   // al terminar el video, los botones se llenan de blanco un rato y se apagan, hasta que se baja a ver los trabajos
       stopPulse(); const sec = v => Math.max(0.3, parseFloat(v) || 0) * 1000, ON = FX.on > 0 ? sec(FX.on) : 3000, OFF = FX.off > 0 ? sec(FX.off) : 2000;
@@ -2418,7 +2418,7 @@ window.__applyUI();
       const tick = on => { if (!pulsing) return; tg.forEach(b => b.classList.toggle("pulse", on)); pulseT = setTimeout(() => tick(!on), on ? ON : OFF); };
       tick(true);
     };
-    const reelEnd = () => { if (!reelOn) return; closeReel(); setTimeout(startPulse, 900); };
+    const reelEnd = () => { if (!reelOn) return; closeReel(); setTimeout(startPulse, (FX.rt > 0 ? FX.rt : 0.35) * 1000 + 100); };
     const openReel = () => {
       if (reelOn) return; stopPulse(); reelOn = true; if (media && media.parentNode) media.remove(); media = mkMedia(); reel.replaceChildren(...(media ? [media] : [])); landing.classList.add("reelon");
       if (media && media.tagName === "VIDEO") media.play().catch(() => {});
@@ -2501,6 +2501,7 @@ window.__applyUI();
           if (!mq.matches) { el.style.backgroundSize = (n(bg.scale) || 100) + "% auto"; el.style.backgroundPosition = (n(bg.x) ?? 50) + "% " + (n(bg.y) ?? 0) + "%"; return; }
           el.style.backgroundSize = (n(bg.ms) > 0 ? n(bg.ms) + "% auto" : "cover"); el.style.backgroundPosition = (n(bg.mx) ?? 62) + "% " + (n(bg.my) ?? 30) + "%"; };
         fit(); if (mq.addEventListener) mq.addEventListener("change", fit); else if (mq.addListener) mq.addListener(fit); } } }
+    landing.style.setProperty("--rvt", String(FX.rt > 0 ? FX.rt : 0.35) + "s");
     landing.style.setProperty("--rx", String(FX.x ?? 48) + "px");
     landing.style.setProperty("--rdim", String((FX.dim ?? 86) / 100)); landing.style.setProperty("--rdt", String(FX.fade > 0 ? FX.fade : 2) + "s");
     hero.before(landing); hero.style.display = ""; left.append(hero); if (prog) { if ((CONFIG.programs || {}).on !== false) prog.style.display = ""; left.append(prog); }   // la portada siempre muestra presentación y programas
