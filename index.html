@@ -4,15 +4,15 @@
 <script>try{history.scrollRestoration="manual"}catch(e){}addEventListener("pageshow",function(e){if(e.persisted)location.reload();else scrollTo(0,0)});</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mirco Moreyra · Editor de video</title>
+<title>Mirco Moreyra | Portfolio</title>
 <meta name="description" content="Adaptado de cualquier tipo de contenido.">
 <meta name="theme-color" content="#0a0a17">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Mirco Moreyra · Editor de video">
+<meta property="og:title" content="Mirco Moreyra | Portfolio">
 <meta property="og:description" content="Adaptado de cualquier tipo de contenido.">
 <meta property="og:image" content="https://mircomoreyra-portfolio.netlify.app/assets/foto-63edbc9b.jpg">
 <meta name="twitter:card" content="summary">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a17'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%236d4aff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='800' font-size='30' letter-spacing='-2' fill='%23fff'%3EMM%3C/text%3E%3C/svg%3E">
 <style>
 :root{
   --text:#f5f6ff; --muted:rgba(245,246,255,.66);
@@ -1100,9 +1100,13 @@ function fmtDur(raw) {
 const durOf = v => hasVid(v) ? fmtDur(v.duration) : "";
 
 /* ---------- Cabecera ---------- */
-document.title = `${CONFIG.name} · ${CONFIG.title}`;
+{   // título e ícono de la pestaña: se cambian desde el builder (por defecto «Nombre | Portfolio» y las iniciales)
+  document.title = String(CONFIG.pageTitle || "").trim() || `${CONFIG.name} | Portfolio`;
+  const lk = document.querySelector('link[rel="icon"]'), ini = String(CONFIG.name || "").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
+  if (lk && CONFIG.favicon) lk.href = CONFIG.favicon;
+  else if (lk && ini) lk.href = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#000'/><text x='32' y='43' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='800' font-size='" + (ini.length > 1 ? 30 : 38) + "' letter-spacing='-2' fill='#fff'>" + ini.replace(/[<>&]/g, "") + "</text></svg>");
+}
 $("#heroName").textContent = CONFIG.name;
-if (CONFIG.title) document.title = CONFIG.name + " · " + CONFIG.title;
 if (CONFIG.theme !== "glass") document.body.classList.add("simple");
 $("#heroText").textContent = CONFIG.tagline;
 { const loc = CONFIG.location === undefined ? "Buenos Aires, Argentina" : String(CONFIG.location).trim(); $("#heroLoc").textContent = loc; $("#heroLoc").hidden = !loc; }   // ubicación (se cambia desde el builder; vacía = oculta)
