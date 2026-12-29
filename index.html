@@ -1396,7 +1396,6 @@ const io = "IntersectionObserver" in window
 const GSEL = {}, GCLOSED = {};
 function renderGrid() {
   const list = VIDEOS.filter(inCat);
-  if (!CONFIG.showFilters) list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));   // destacados en las primeras filas y debajo los demás
   if (!CONFIG.showFilters) { // sin filtros: títulos principales por formato (Destacados, Videos, Reels); cada uno se pliega y se desglosa por subcategoría
     const secs = [], by = {}, put = (t, v) => { (by[t] || (by[t] = (secs.push(t), []))).push(v); };
     const UI = CONFIG.ui || {}, SID = { "Destacados": "feat", "Videos horizontales": "h", "Videos verticales": "v" }, DEFT = { feat: "Destacados", h: "Videos horizontales", v: "Videos verticales" };
