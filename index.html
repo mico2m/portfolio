@@ -1070,8 +1070,8 @@ function dateParts(v) { // devuelve {y, mo, d} si v.date es una fecha completa v
   return t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d ? { y, mo, d } : null;
 }
 const numDate = v => { const p = dateParts(v); const z = n => String(n).padStart(2, "0"); return p ? z(p.d) + "/" + z(p.mo) + "/" + z(p.y % 100) : ""; };   // DD/MM/AA
-// valor para ordenar: fecha completa tal cual; solo año = 31 de diciembre de ese año; sin fecha = 0
-const vSort = v => { const p = dateParts(v); return p ? Date.UTC(p.y, p.mo - 1, p.d) : (Number(v.year) ? Date.UTC(Number(v.year), 11, 31) : 0); };
+// valor para ordenar: fecha completa tal cual; solo año = 1 de enero de ese año (queda debajo de los que tienen fecha completa); sin fecha = 0
+const vSort = v => { const p = dateParts(v); return p ? Date.UTC(p.y, p.mo - 1, p.d) : (Number(v.year) ? Date.UTC(Number(v.year), 0, 1) : 0); };
 // texto para mostrar: "15 mar 2026" / "15 de marzo de 2026" (long) o solo "2026"
 const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const fmtDate = (v, long) => {
