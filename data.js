@@ -697,7 +697,10 @@ window.PORTFOLIO = {
       "orientation": "horizontal",
       "video": "https://youtu.be/PGvrmatHeZo?si=KEktuJGRZpdrnkIq",
       "cover": "covers/piratas-del-jengibre-sea-of-thieves-f59815be-m.webp",
-      "tools": [],
+      "tools": [
+        "premiere",
+        "aftereffects"
+      ],
       "description": "",
       "coverW": 800,
       "coverSmall": "covers/piratas-del-jengibre-sea-of-thieves-f59815be-s.webp",
